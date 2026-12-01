@@ -22,6 +22,7 @@ import { EXTRACT, SOURCES, addSiteBar } from './scripts/site-bar.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, 'dist');
 const PORT = 4173;
+const HOST = '127.0.0.1'; // (startServer says why it is not "localhost")
 
 // Routes to pre-render — every page × every language prefix (this mirrors
 // LANGS in src/data/languages.js; keep the two lists in sync when adding a
@@ -102,7 +103,13 @@ function startServer(shell) {
         res.end('Not found');
       }
     });
-    server.listen(PORT, () => resolve(server));
+    // On 127.0.0.1, and the pages are opened there too (HOST below), never
+    // "localhost": that name can resolve to [::1], where another local server
+    // (a preview from another checkout) may already be on this port, and the
+    // capture would then be that other site, with its own CSS link. A port
+    // that is taken on 127.0.0.1 fails the build instead of capturing it.
+    server.once('error', (err) => { throw err; });
+    server.listen(PORT, HOST, () => resolve(server));
   });
 }
 
@@ -154,7 +161,7 @@ async function prerender() {
   const bars = {};
 
   for (const route of ALL_ROUTES) {
-    const url = `http://localhost:${PORT}${route}`;
+    const url = `http://${HOST}:${PORT}${route}`;
     console.log(`  → Rendering ${route}`);
 
     // Two attempts. A first-pass timeout is nearly always a slow upstream

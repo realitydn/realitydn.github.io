@@ -891,6 +891,42 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check('site bar: the script the report loads is in public/', existsSync(new URL('../public/site-bar/bar.js', import.meta.url)));
 }
 
+// ── the photos in the opened cards: light cuts, fetched in turn (1.12.26) ────
+{
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { GALLERY } = await import('../src/data/events.js');
+  const { cutsOf } = await import('../src/data/photo-cuts.js');
+  const { warmProps } = await import('../src/lib/warm.js');
+  // a JPEG's width, from its frame header
+  const jpegWidth = (buf) => {
+    for (let i = 2; i + 9 < buf.length;) {
+      if (buf[i] !== 0xff) return 0;
+      const m = buf[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return buf.readUInt16BE(i + 7);
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+    return 0;
+  };
+  const pub = (p) => new URL(`../public${p}`, import.meta.url);
+  const cuts = GALLERY.map((g) => cutsOf(g.src));
+  const files = cuts.flatMap((c) => (c ? c.srcSet.split(', ').map((s) => s.split(' ')) : []));
+  check('photo cuts: every gallery photo has its two cuts', cuts.every(Boolean) && files.length === GALLERY.length * 2);
+  check('photo cuts: every cut is on disk', files.every(([p]) => existsSync(pub(p))));
+  check('photo cuts: each width in srcSet is the file\'s own', files.every(([p, w]) => existsSync(pub(p)) && jpegWidth(readFileSync(pub(p))) === parseInt(w, 10)));
+  check('photo cuts: none is wider than 800', files.every(([, w]) => parseInt(w, 10) <= 800));
+  eq('photo cuts: hero.jpg is gallery photo a', cutsOf('/images/hero.jpg') && cutsOf('/images/hero.jpg').src, '/images/gallery/cut/a-400.jpg');
+  eq('photo cuts: a photo with none is drawn from its original', cutsOf('/images/other.jpg'), null);
+  const cold = warmProps(false, { src: 'a.jpg', srcSet: 'a.jpg 400w', sizes: '50vw' });
+  check('warm: before its turn a photo has no address', !cold.src && !cold.srcSet && cold.sizes === '50vw');
+  const hot = warmProps(true, { src: 'a.jpg', srcSet: 'a.jpg 400w', sizes: '50vw' });
+  eq('warm: on its turn, sizes and loading are set before the address', Object.keys(hot).join(), 'sizes,loading,srcSet,src');
+  eq('warm: on its turn it is fetched at once', hot.loading, 'eager');
+  // the four opened cards with photos ask for their turn; none keeps a bare lazy photo
+  const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  const withPhotos = ['components/deck/sections/BuildingSection.jsx', 'components/deck/sections/FirstSection.jsx', 'components/GallerySection.jsx', 'components/deck/sections/VisitCardSection.jsx'];
+  check('warm: the cards with photos wait for their turn', withPhotos.every((p) => /useWarm\(/.test(read(p)) && /warmProps\(/.test(read(p)) && !/loading="lazy"/.test(read(p))));
+}
+
 // ── summary ──────────────────────────────────────────────────────────────────
 if (failures.length) {
   console.error(`\nselftest: ${failures.length} FAILED, ${passed} passed`);

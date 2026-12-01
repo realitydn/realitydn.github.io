@@ -5,6 +5,12 @@ import Expand from '../Expand';
 import InfoHostSection from '../../InfoHostSection';
 import { HERO_PHOTOS } from '../../../data/hero-photos';
 import { URLS } from '../../../data/translations';
+import { cutsOf } from '../../../data/photo-cuts';
+import { useWarm, warmProps } from '../../../lib/warm';
+
+// How wide the photo of the front is drawn (measured 1.12.26): 256–326 px on
+// a phone, 636 at 768, 354 at 1024, 461 at 1280, 498 from 1440.
+const PHOTO_SIZES = '(min-width: 1440px) 500px, (min-width: 1280px) 460px, (min-width: 1024px) 360px, (min-width: 768px) 640px, 84vw';
 
 // 02 · First time here?, opened (reworked 25.11.26).
 //
@@ -46,6 +52,7 @@ export default function FirstSection({ card, no, t, lang }) {
   const list = Array.isArray(steps) ? steps : [];
   const missions = t.use('infoHost.welcomeMissions');
   const photo = HERO_PHOTOS[0];
+  const [warm, arrived] = useWarm(Number(no), photo ? 1 : 0);
   return (
     <DeckSection card={card} no={no} t={t} live={fill(S('count'), { n: list.length })}>
       <ol className="dk-stepgrid">
@@ -76,13 +83,15 @@ export default function FirstSection({ card, no, t, lang }) {
         </Expand>
         {photo ? (
           <figure className="dk-photo">
+            {/* a light cut, fetched once the first screen is done (lib/warm.js) */}
             <img
-              src={photo.src}
+              {...warmProps(warm, { ...(cutsOf(photo.src) || { src: photo.src }), sizes: PHOTO_SIZES })}
               alt={photo.alt}
               width={photo.width}
               height={photo.height}
-              loading="lazy"
               decoding="async"
+              onLoad={arrived}
+              onError={arrived}
             />
           </figure>
         ) : null}

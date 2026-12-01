@@ -4,6 +4,7 @@ import { fill, Pulse, isStill } from '../parts';
 import VisitSection from '../../VisitSection';
 import useNow from '../../../hooks/useNow';
 import { openNow } from '../../../data/deck/open-hours';
+import { useWarm, warmProps } from '../../../lib/warm';
 
 // 09 · Find us, opened — the address, whether we're open right now, the visit
 // section the site has always had (the facts ticket, directions, the map),
@@ -12,6 +13,7 @@ import { openNow } from '../../../data/deck/open-hours';
 export default function VisitCardSection({ card, no, t, lang }) {
   const now = useNow();
   const { open, until } = openNow(now);
+  const [warm, arrived] = useWarm(Number(no), 1); // the QR: fetched when its turn comes (lib/warm.js)
   const S = (k) => t.use(`deck.status.${k}`);
   return (
     <DeckSection
@@ -32,12 +34,13 @@ export default function VisitCardSection({ card, no, t, lang }) {
           {/* Ink modules on a cream tile, never inverted. The asset is the
               repo's own (brand-assets/qr/); it encodes https://realitydn.com. */}
           <img
-            src="/images/reality-qr-ink.svg"
+            {...warmProps(warm, { src: '/images/reality-qr-ink.svg' })}
             alt={t.use('deck.visit.qrAlt')}
             width="132"
             height="132"
-            loading="lazy"
             decoding="async"
+            onLoad={arrived}
+            onError={arrived}
           />
           <div>
             <p className="dk-label">realitydn.com</p>

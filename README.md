@@ -185,6 +185,17 @@ down the page.
   25.11.26, `Calendar.jsx` (with `CardsCarousel.jsx`) are no longer rendered
   on the home page: the full calendar is in the webapp, and *What's
   happening* highlights the next few events and links there.
+- **The photos in the opened cards (1.12.26)** (the event posters, the
+  photo on *First time here?*, the Inside carousel, the QR on *Find us*)
+  have no address until their turn (`src/lib/warm.js`): the first screen
+  fetches the shopfront alone, then, once the page has loaded and is idle
+  (or the reader scrolls past the first screen or follows a link down the
+  page), they are fetched card by card in reading order. The carousel
+  draws 400 / 800 px cuts (`public/images/gallery/cut/`,
+  `src/data/photo-cuts.js`: a new gallery photo needs its two cuts there);
+  the lightbox keeps the originals. Left to `loading="lazy"` the browser
+  fetched all 25 photos (3.3 MB) with the first screen of the production
+  build, and none of the gallery until Inside opened on the dev server.
 - **The word is "webapp" (25.11.26).** On the home page the app is always
   called the webapp, never just "the app": "app" reads as something to
   install, and that puts some people off.

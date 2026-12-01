@@ -25,7 +25,7 @@ export default function InsideSection({ card, no, t }) {
       <div className="dk-intro">
         {(Array.isArray(intro) ? intro : []).map((p, i) => <p key={i}>{p}</p>)}
       </div>
-      <GallerySection t={t} embedded />
+      <GallerySection t={t} embedded card={Number(no)} />
       <div className="dk-walls">
         <h3 className="dk-label">{S('walls')}</h3>
         <p className="dk-small">

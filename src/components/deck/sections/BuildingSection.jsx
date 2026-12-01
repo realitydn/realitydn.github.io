@@ -10,6 +10,7 @@ import { fmtTime, pickTitle, pickLocName, pickPoster, dateKey } from '../../../d
 import { fmtDayDate, fmtDM, cfStr } from '../../../data/cal-feed';
 import { categoryOf, isDealEvent } from '../../../data/event-category';
 import { URLS } from '../../../data/translations';
+import { useWarm, warmProps } from '../../../lib/warm';
 
 // 01 · What's happening, opened (reworked 25.11.26).
 //
@@ -82,6 +83,8 @@ export default function BuildingSection({ card, no, t, lang }) {
       tomorrowKey: dateKey(new Date(now + 86400000).toISOString()),
     };
   }, [events, state.nowEvents, now]);
+  // the posters: fetched when this card's turn comes (lib/warm.js)
+  const [warm, arrived] = useWarm(Number(no), picks.filter((ev) => pickPoster(ev.posters)).length);
 
   const n = state.onCount;
   const status = n === 0 ? S('nothingOn') : n === 1 ? S('roomOn') : fill(S('roomsOn'), { n });
@@ -118,7 +121,8 @@ export default function BuildingSection({ card, no, t, lang }) {
         </span>
         <span className="dk-pick-p">
           {img ? (
-            <img src={img} alt={C('posterAlt').replace('{title}', title)} loading="lazy" decoding="async" />
+            // fetched once the first screen is done (lib/warm.js)
+            <img {...warmProps(warm, { src: img })} alt={C('posterAlt').replace('{title}', title)} decoding="async" onLoad={arrived} onError={arrived} />
           ) : (
             <span className="dk-pick-np" aria-hidden="true">{fmtDM(ev.startsAt)}</span>
           )}

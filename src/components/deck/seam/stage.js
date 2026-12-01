@@ -130,19 +130,33 @@ export function createStage(seam) {
   // painted: the card stays exactly where it was, and what was added runs on
   // below the foot of the frame. (A card that gets shorter keeps its end at
   // the foot, which is what you would expect.)
+  //
+  // The same holds AFTER the rest, while the next card is rising over this one
+  // (2.12.26: a fold tapped there jumped away by exactly the distance past the
+  // rest). In both cases the card is held where the old height puts it until
+  // it is measured, so: read where it is now, measure, and move the page so
+  // that the card's natural top is that same spot. It is then simply in place
+  // (not held), with the tapped bar under the finger. In the rest that is the
+  // scroll back to where the rest began, as before; a card held at the top
+  // (one shorter than the frame) stays at the top. A card the next one has
+  // covered completely is not on screen, and is left alone.
   const keepStill = () => {
     if (!st.H.length) return;
     st.read();
     const foot = st.vh - (st.m || 0);
+    const frame = foot - (st.strip || 0);
     for (let i = 0; i < st.n; i++) {
-      const past = foot - (st.top[i] + st.H[i]);           // how far into this card's rest the page is
-      if (past <= 0.5 || past > st.gap[i] + 0.5) continue; // the page is not resting on it
+      const past = foot - (st.top[i] + st.H[i]);            // how far past this card's end the page is
+      if (past <= 0.5 || past >= st.gap[i] + frame) continue; // not held by its end, or covered
       if (secs[i].offsetHeight > st.H[i] + 0.5) {
+        const was = secs[i].getBoundingClientRect().top;      // still where the old height holds it
         st.measure();
-        window.scrollBy({ top: -past, behavior: 'instant' });
+        st.read();
+        const by = st.top[i] - was;
+        if (Math.abs(by) > 0.5) window.scrollBy({ top: by, behavior: 'instant' });
         tick();
+        return;
       }
-      return;
     }
   };
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { keepStill(); remeasure(); }) : null;

@@ -398,6 +398,10 @@
     .dk-chips > span { gap: 4px; padding: 6px 4px; font-size: 10px; letter-spacing: .01em; }
     .dk-chips svg { width: 13px; height: 13px; }
   }
+  /* a name that still does not fit (the webapp in Russian or Ukrainian, any
+     name on the narrowest cards) ends in an ellipsis, as on the phone card,
+     not cut mid-letter at the chip's border */
+  .dk-chips > span > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* The compact card. !important because an "extra" keeps whatever display its
    own rule gives it (grid, flex, -webkit-box) at every other width. */

@@ -102,6 +102,14 @@ export default function useDialog({ open, onClose, containerRef, initialFocusRef
       document.removeEventListener('keydown', onKey);
       if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
         trigger.focus({ preventScroll: true });
+        // With a #fragment in the address the close goes back through history
+        // to it, and the browser then resets focus to <body> (2.12.26). Put it
+        // back once that has happened, unless the reader has moved it.
+        const again = () => {
+          if (document.activeElement === document.body && document.contains(trigger)) trigger.focus({ preventScroll: true });
+        };
+        requestAnimationFrame(again);
+        setTimeout(again, 120);
       }
     };
     // containerRef / initialFocusRef are refs — stable by definition.

@@ -987,6 +987,13 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check('fix 10: closing a dialog holds the page where it was through the browser\'s fragment scroll', /const y = window\.scrollY;[\s\S]{0,400}const hold = \(\) =>[\s\S]{0,400}addEventListener\('scroll', hold/.test(src('src/hooks/useDialog.js')));
   // 11 · card 08's chips
   check('fix 11: card 08\'s chips take the tighter set on cards under 300px', /@container \(max-width: 300px\) \{\s*\.dk-chips > span \{[^}]*font-size: 10px/.test(src('src/deck.css')));
+  check('fix 11: a chip name that still does not fit ends in an ellipsis, from 761px too', /@media \(min-width: 761px\) \{[\s\S]*?\.dk-chips > span > span \{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}[\s\S]*?\n\}/.test(src('src/deck.css')));
+  // 10 · focus comes back after the browser's own reset to <body>
+  check('fix 10: closing a dialog puts focus back again if the browser left it on <body>', /document\.activeElement === document\.body && document\.contains\(trigger\)\) trigger\.focus\(\{ preventScroll: true \}\)/.test(src('src/hooks/useDialog.js')));
+  // 12 · a fold tapped while the next card rises stays under the finger
+  const stage = src('src/components/deck/seam/stage.js');
+  check('fix 12: keepStill also holds a card past its rest, until the next card covers it', /past <= 0\.5 \|\| past >= st\.gap\[i\] \+ frame/.test(stage) && !/past > st\.gap\[i\] \+ 0\.5/.test(stage));
+  check('fix 12: the card is put back where the old height held it', /const was = secs\[i\]\.getBoundingClientRect\(\)\.top;[\s\S]{0,120}st\.measure\(\);\s*st\.read\(\);\s*const by = st\.top\[i\] - was;/.test(stage));
 }
 
 // ── summary ──────────────────────────────────────────────────────────────────

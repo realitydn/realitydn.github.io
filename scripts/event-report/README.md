@@ -170,18 +170,24 @@ the workflow.**
 **Yes, an unattended weekly job may commit the regenerated files straight to `main` and
 push**, on these conditions:
 
-1. Start from a clean, up-to-date checkout of `main` (`git pull --ff-only`). Stop if
-   that fails.
+1. `git fetch origin`, then `git checkout --detach origin/main`. Stop if either fails,
+   or if `git status --porcelain` isn't empty (the tree must be clean).
 2. Run `python -X utf8 scripts/event-report/build.py`. If it exits non-zero, stop.
    Commit nothing, push nothing; report the error.
 3. Stage **only** `public/event-report/index.html`, `public/event-report/vn/index.html`
    and `public/event-report/stats.json`. Never `git add -A`.
 4. If nothing changed, stop: no empty commits.
-5. Commit as `Event report: figures to d.m.yy`, then `git push origin main`. If the push
-   is rejected, stop; don't force-push and don't retry in a loop.
+5. Commit as `Event report: figures to d.m.yy`, then `git push origin HEAD:main`. If the
+   push is rejected, stop; don't force-push and don't retry in a loop.
+
+The steps work from a detached worktree, which is how the job runs. Don't use
+`git pull --ff-only` (it refuses on a detached HEAD) or a bare `git push origin main`.
+That pushes the local `main` branch, not the commit just made. It's rejected when that
+branch is behind, and when it's level git answers "Everything up-to-date" and exits 0.
+Either way the new figures never leave the machine.
 
 These steps didn't change when the page became the full report (1.12.26): it's still one
-command and the same three files.
+command and the same three files. They were corrected on 1.12.26 for a detached worktree.
 
 A push to `main` deploys the site (about two minutes), so the page updates on its own.
 The job never edits anything else in this repo: code, `supplement.py` and the Vietnamese

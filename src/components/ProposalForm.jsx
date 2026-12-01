@@ -30,11 +30,13 @@ import { Field, ChoiceGroup, LinkList, ReviewList, StepProgress, SubmitAlert, St
 //               option labels, never the raw codes
 // }
 // Per-instance props: type (draft key + id prefix), extra (payload fields),
-// reviewFooter (optional node under the submit buttons).
+// reviewFooter (optional node under the submit buttons), draftFrom (older
+// draft keys to restore from: useProposalForm).
 
-export default function ProposalForm({ spec, type, extra = {}, reviewFooter = null, t, lang, onSuccess }) {
+export default function ProposalForm({ spec, type, extra = {}, reviewFooter = null, draftFrom, t, lang, onSuccess }) {
   const form = useProposalForm({
     type,
+    draftFrom,
     initial: spec.initial,
     validate: spec.validate,
     kind: spec.kind,

@@ -642,7 +642,40 @@ export default {
       "short": "for public events",
       "free": "to host a public community event.",
       "from": "Private rooms from {price} an hour.",
-      "live": "Free for public community events · rooms from {price} an hour"
+      "live": "Free for public community events · rooms from {price} an hour",
+      "kinds": {
+        "public": {
+          "name": "Public community event",
+          "price": "Free to host",
+          "for": "Open to everyone: a club, a class, a game night, a talk."
+        },
+        "private": {
+          "name": "Private or paid event",
+          "price": "Rooms from {price} an hour",
+          "for": "A room to yourselves, or something to sell."
+        },
+        "art": {
+          "name": "Art show",
+          "price": "30% commission on pieces sold",
+          "for": "Visual art on our walls, ideally for a full month."
+        }
+      },
+      "propose": {
+        "public": "Propose a public event",
+        "private": "Propose a private event",
+        "art": "Propose an exhibition"
+      },
+      "rules": {
+        "public": "Rules for public events",
+        "private": "Rules and room rates",
+        "art": "How art shows work"
+      },
+      "proposing": "You're proposing",
+      "changeTo": "Change to",
+      "kept": {
+        "event": "An art show has its own questions. Your event answers are saved.",
+        "art": "An event has its own questions. Your art show answers are saved."
+      }
     },
     "connect": {
       "ways": "{n} links",

@@ -627,7 +627,40 @@ export default {
       "short": "cho sự kiện công khai",
       "free": "để tổ chức sự kiện cộng đồng công khai.",
       "from": "Thuê phòng riêng từ {price} mỗi giờ.",
-      "live": "Miễn phí cho sự kiện cộng đồng công khai · thuê phòng từ {price} mỗi giờ"
+      "live": "Miễn phí cho sự kiện cộng đồng công khai · thuê phòng từ {price} mỗi giờ",
+      "kinds": {
+        "public": {
+          "name": "Sự kiện cộng đồng công khai",
+          "price": "Tổ chức miễn phí",
+          "for": "Mở cho mọi người: câu lạc bộ, lớp học, đêm board game, buổi trò chuyện."
+        },
+        "private": {
+          "name": "Sự kiện riêng tư hoặc trả phí",
+          "price": "Thuê phòng từ {price} mỗi giờ",
+          "for": "Bạn cần một phòng riêng, hoặc có sản phẩm, dịch vụ muốn giới thiệu."
+        },
+        "art": {
+          "name": "Triển lãm nghệ thuật",
+          "price": "Hoa hồng 30% trên tác phẩm bán được",
+          "for": "Tác phẩm thị giác treo tại REALITY, tốt nhất là trọn một tháng."
+        }
+      },
+      "propose": {
+        "public": "Đề xuất sự kiện công khai",
+        "private": "Đề xuất sự kiện riêng tư",
+        "art": "Đề xuất triển lãm"
+      },
+      "rules": {
+        "public": "Quy định cho sự kiện công khai",
+        "private": "Quy định và giá thuê phòng",
+        "art": "Triển lãm diễn ra thế nào"
+      },
+      "proposing": "Bạn đang đề xuất",
+      "changeTo": "Đổi sang",
+      "kept": {
+        "event": "Triển lãm có bộ câu hỏi riêng. Phần bạn đã điền cho sự kiện vẫn được lưu.",
+        "art": "Sự kiện có bộ câu hỏi riêng. Phần bạn đã điền cho triển lãm vẫn được lưu."
+      }
     },
     "connect": {
       "ways": "{n} liên kết",

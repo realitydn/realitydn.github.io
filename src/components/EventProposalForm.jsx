@@ -3,11 +3,17 @@ import { pathFor } from '../data/languages';
 import { isEmail, isPublicLink } from '../hooks/useProposalForm';
 import ProposalForm from './ProposalForm';
 
-// EventProposalForm — the public AND private/paid event pitch (InfoHostSection
-// mounts it for both tabs). `type` says which: it keys the saved draft and
-// rides in the payload as eventType, so the Control Room can tell a private
-// hire from a community event. The hub's proposal `kind` stays 'event' — its
-// schema only accepts 'event' | 'art' (REALITYApp src/app/api/proposals).
+// EventProposalForm — the public AND private/paid event pitch. `type` says
+// which, and rides in the payload as eventType, so the Control Room can tell
+// a private hire from a community event. The hub's proposal `kind` stays
+// 'event' — its schema only accepts 'event' | 'art' (REALITYApp
+// src/app/api/proposals).
+//
+// ONE FORM, ONE DRAFT for both (1.12.26). The host card keeps a single
+// instance of this and changes `type` on it, so a visitor who switches
+// between public and private keeps everything typed: the questions are the
+// same. Only the public-links block differs (a private hire is not listed);
+// what was typed there stays in the form but is not sent for a private event.
 //
 // A config over ProposalForm (see there for the spec format): the fields,
 // steps, validation and review rows below are all that is event-specific.
@@ -112,8 +118,9 @@ export default function EventProposalForm({ t, lang, type = 'public', onSuccess 
   return (
     <ProposalForm
       spec={type === 'private' ? PRIVATE_SPEC : PUBLIC_SPEC}
-      type={`event-${type}`}
-      extra={{ eventType: type }}
+      type="event"
+      draftFrom={type === 'private' ? ['event-private', 'event-public'] : ['event-public', 'event-private']}
+      extra={type === 'private' ? { eventType: type, publicLinks: [] } : { eventType: type }}
       t={t}
       lang={lang}
       onSuccess={onSuccess}

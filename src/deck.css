@@ -753,24 +753,87 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 .ih-embed .ih-panels-embed > div { padding-bottom: 0; }
 .dk-rules .ih-panels-embed > div { padding-top: 0; }
 .ih-embed-tabs { margin-bottom: 4px; }
-/* 06 the host card opens on its action: the invitation, and the card body's
-   one red thing (InfoHostSection.jsx). Side by side where there is room; on a
-   phone the button is the full width, right under the invitation. */
-.dk-host-top {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 40px;
-  margin: 0 0 22px; padding: 0 0 22px; border-bottom: 2px solid #0d0905;
-}
-.dk-host-ask { flex: 1 1 280px; margin: 0; max-width: 34ch; font: 600 19px/1.35 var(--mont); }
+/* 06 THE HOST CARD (sections/HostCard.jsx, 1.12.26): one choice, then
+   everything that follows from it.
+     .dk-host-ask    the invitation
+     .dk-hks       the three kinds, a radio group; the one picked carries a
+                     hard print in its own colour (the minors' lane)
+     .dk-host-work   that kind's rules (a fold; laid out beside the form from
+                     1100px) and the form's place
+     .dk-propose     the action: the card body's ONE red thing
+     .dk-host-for    the form's header: which kind this proposal is for, and
+                     the other two to change to */
+.dk-host-ask { margin: 0 0 20px; max-width: 34ch; font: 600 19px/1.35 var(--mont); }
 :lang(vi) .dk-host-ask { line-height: 1.45; }
-.dk-propose { flex: none; min-height: 56px; padding: 14px 30px; font-size: 15px; }
-@media (max-width: 620px) {
-  .dk-host-top { gap: 12px; margin-bottom: 18px; padding-bottom: 18px; }
-  .dk-host-ask { flex-basis: 100%; font-size: 17px; }
-  .dk-propose { width: 100%; white-space: normal; }
+.dk-hks { min-width: 0; margin: 0; padding: 0; border: 0; }
+.dk-hks-q {
+  margin: 0 0 12px; padding: 0;
+  font: 700 13px/1.35 var(--mont); letter-spacing: .14em; text-transform: uppercase; color: var(--blue-text);
+}
+:lang(vi) .dk-hks-q { line-height: 1.5; }
+.dk-hks-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.dk-hk {
+  position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 12px; align-content: start;
+  margin: 0; padding: 13px 14px 14px; border: 2px solid rgba(13, 9, 5, .3); background: #fffbf1; color: #0d0905; cursor: pointer;
+  /* a <label>: the site's form labels are small capitals, these are sentences */
+  text-transform: none; letter-spacing: normal;
+  transition: transform var(--dur-tap, 120ms) var(--ease-snap), box-shadow var(--dur-tap, 120ms) var(--ease-snap);
+}
+.dk-hk::before { /* the square that says "picked" */
+  content: ''; grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 2px;
+  border: 2px solid #0d0905; background: transparent;
+}
+.dk-hk > span { grid-column: 2; min-width: 0; }
+.dk-hk.is-on { border-color: #0d0905; box-shadow: 5px 5px 0 var(--kind); }
+.dk-hk.is-on::before { background: var(--kind); }
+.dk-hk:not(.is-on):hover { border-color: #0d0905; }
+/* the radio itself covers the tile: the whole tile is the target, and the
+   arrow keys move between the three as the browser does it */
+.dk-hk-in { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.dk-hk:has(.dk-hk-in:focus-visible) { outline: 2px solid #0d0905; outline-offset: 3px; }
+.dk-hk-n { font: 700 16px/1.25 var(--mont); letter-spacing: .01em; }
+.dk-hk-p { font: 600 13px/1.4 var(--grotesk); font-variant-numeric: tabular-nums; }
+.dk-hk-f { margin-top: 2px; font: 400 14px/1.45 var(--grotesk); color: var(--fg-dim); }
+:lang(vi) .dk-hk-n { line-height: 1.4; }
+
+.dk-host-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+.dk-host-rules[hidden], .dk-host-form[hidden], .dk-host-form [hidden] { display: none; }
+.dk-host-lede { margin: 0 0 16px; color: var(--fg-dim); }
+.dk-host-rules-in > :last-child { margin-bottom: 0; }
+.dk-propose { width: 100%; min-height: 56px; padding: 14px 30px; font-size: 15px; white-space: normal; }
+
+.dk-host-for { margin: 4px 0 0; }
+.dk-host-for-l { margin: 0 0 6px; font: 700 12px/1.3 var(--mont); letter-spacing: .16em; text-transform: uppercase; color: var(--blue-text); }
+.dk-host-for-k {
+  display: flex; align-items: baseline; gap: 12px; margin: 0;
+  font: 700 22px/1.2 var(--mont); letter-spacing: .01em; outline: none;
+}
+.dk-host-for-k::before { content: ''; flex: none; width: 16px; height: 16px; border: 2px solid #0d0905; background: var(--kind); transform: translateY(1px); }
+:lang(vi) .dk-host-for-k { line-height: 1.35; }
+.dk-host-for-p { margin: 4px 0 0 28px; font: 600 13px/1.4 var(--grotesk); font-variant-numeric: tabular-nums; }
+.dk-host-sw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.dk-host-sw-l { margin-right: 4px; font: 400 13px/1.3 var(--grotesk); color: var(--fg-dim); }
+.dk-host-sw-b {
+  min-height: 44px; padding: 10px 14px; border: 2px solid rgba(13, 9, 5, .3); background: transparent; color: #0d0905; cursor: pointer;
+  font: 700 12px/1.2 var(--mont); letter-spacing: .08em; text-transform: uppercase; text-align: left;
+}
+.dk-host-sw-b:hover { border-color: #0d0905; }
+.dk-host-kept { margin: 12px 0 0; font: 400 13px/1.45 var(--grotesk); color: var(--fg-dim); }
+@media (min-width: 761px) {
+  .dk-hks-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .dk-hk { padding: 16px 18px 18px; }
+  .dk-propose { width: auto; min-width: 320px; }
 }
 @media (min-width: 1100px) {
   .dk-host-ask { font-size: 22px; }
+  .dk-hk-n { font-size: 18px; }
+  /* the action and the form on the left, the rules of the kind picked beside them */
+  .dk-host-work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 56px; align-items: start; margin-top: 30px; }
+  .dk-host-top { grid-column: 1; grid-row: 1; }
+  .dk-host-form { grid-column: 1; grid-row: 2; }
+  .dk-host-rules { grid-column: 2; grid-row: 1 / span 2; }
   .dk-propose { min-height: 64px; padding: 16px 40px; font-size: 16px; }
+  .dk-host-for-k { font-size: 26px; }
 }
 .ih-embed-tabs > div { margin-top: 0; padding-left: 0; }
 .gallery-embed > div > div.py-14 { padding-top: 4px; padding-bottom: 20px; }

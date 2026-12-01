@@ -96,8 +96,12 @@
 
 /* ── The live line: what the building is doing this minute. A link to card
    01. On a desktop it sits in the row; below 1024px it is a ruled row of
-   its own under the bar. One line, never two: what does not fit ends in an
-   ellipsis, the rooms before the song. ── */
+   its own under the bar. Its first line says what is on (the rooms in use,
+   what starts next, or the hours). From 761px, while a song is playing, the
+   song is a second, smaller line under it; on a phone the song is in card
+   01 only (Donald 1.12.26). Both fit the 48px the row already has, so the
+   bar's height (--mh-h) does not change. Each line is one line: what does
+   not fit ends in an ellipsis. ── */
 .mh-live {
   display: flex; align-items: center; min-width: 0; min-height: 48px;
   font: 500 13px/1.3 var(--grotesk); color: var(--fg); text-decoration: none;
@@ -108,12 +112,16 @@
 .mh-row > svg { flex: none; margin-left: auto; }
 @media (min-width: 761px) { .mh-row { padding: 0 32px; } }
 @media (max-width: 340px) { .mh-row { padding: 0 10px; } }
-.mh-seg { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
-.mh-seg + .mh-seg { margin-left: 14px; padding-left: 14px; border-left: 1.5px solid var(--hairline); }
-.mh-song { flex-shrink: 1; }
-.mh-ev { flex-shrink: 40; }
-.mh-row.has-song .mh-ev { display: none; }
+.mh-lines { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; min-width: 0; }
+.mh-seg { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mh-song { display: none; margin-top: 2px; font-size: 12px; }
+@media (min-width: 761px) { .mh-song { display: block; } }
+/* space permitting: where the line is narrow (1024px in the longer
+   languages), the song steps out rather than show a word of a title */
+.mh-live { container-type: inline-size; }
+@container (max-width: 239px) { .mh-song { display: none; } }
 .mh-k { font: 700 12px/1 var(--mont); letter-spacing: .1em; text-transform: uppercase; margin-right: 8px; }
+.mh-song .mh-k { font-size: 11px; letter-spacing: .14em; }
 .mh-t { font-weight: 600; }
 .mh-a { color: var(--fg-dim); margin-left: 6px; }
 .mh-a::before { content: '— '; }

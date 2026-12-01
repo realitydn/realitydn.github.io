@@ -893,6 +893,14 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check('top bar: its height is a token (--mh-h) at both sizes', (css.match(/--mh-h: \d+px;/g) || []).length === 2);
   check('top bar: the card strip is gone', !existsSync(new URL('../src/components/deck/DeckHand.jsx', import.meta.url)) && !/dk-hand/.test(css));
   check('site bar: the script the report loads is in public/', existsSync(new URL('../public/site-bar/bar.js', import.meta.url)));
+  // Donald 1.12.26: the song is a sign of life, but it does not crowd a
+  // phone's bar the whole time. It is a second line under what is on, from
+  // 761px only, and below that neither the site nor the report asks for it.
+  const hdr = readFileSync(new URL('../src/components/Header.jsx', import.meta.url), 'utf8');
+  const barJs = readFileSync(new URL('../public/site-bar/bar.js', import.meta.url), 'utf8');
+  check('top bar: the song is hidden on a phone, a second line from 761px', /\.mh-song \{ display: none;/.test(css) && /@media \(min-width: 761px\) \{ \.mh-song \{ display: block; \} \}/.test(css));
+  check('top bar: the song comes after what is on, in both bars', /\{now\}\s*\{track \?/.test(hdr) && /box\.appendChild\(song\)/.test(barJs));
+  check('top bar: below 761px neither bar asks for the song', /SONG_MQ = '\(min-width: 761px\)'/.test(hdr) && barJs.includes("matchMedia('(min-width: 761px)')"));
 }
 
 // ── summary ──────────────────────────────────────────────────────────────────

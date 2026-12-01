@@ -27,18 +27,23 @@ import {
 //   1  the invitation, then the three kinds as a choice (a radio group): what
 //      each is, what it costs, who it is for. `#proposal` is this block.
 //   2  ONE action, directly under the choice, the card body's one red thing:
-//      "Propose a public event". Once pressed, the form's HEADER stands in
-//      its place: it says which kind the proposal is for and offers the other
-//      two there, so the kind can be changed with the choice off screen.
+//      "Propose a public event".
 //   3  that kind's rules (and, for a private event, the room rates): behind a
 //      bar on a phone and a tablet, laid out beside the form on a desktop.
 //   4  the form.
+//
+// THE CHOICE SHOWS ONCE. It is the same radio group throughout. With the form
+// shut it is three tiles with their costs and who each is for. Once the form
+// is open it folds down into the form's header: "You're proposing", the three
+// kinds as a row of chips with the one picked filled in, and that kind's line
+// under them. So the header says which kind the proposal is for, shows that
+// there are three, and is where the kind is changed; nothing is said twice.
 //
 // NOTHING TYPED IS LOST BY CHANGING KIND. A public and a private event are
 // the same questions, so they are one form (EventProposalForm, one instance):
 // what was typed carries straight over. An art show has different questions
 // (ArtExhibitionForm); both forms stay mounted once opened, each keeps its own
-// saved draft, and a line under the header says the other one's answers are
+// saved draft, and a line in the header says the other one's answers are
 // saved when there are any.
 //
 // `/#proposal` (the webapp's "hold an event" link) lands on the choice with
@@ -62,10 +67,8 @@ export default function HostCard({ t, lang }) {
   const [mounted, setMounted] = useState({}); // { event, art }: forms opened so far (they stay)
   const [sent, setSent] = useState(null); // the kind just sent → the thank-you
   const [kept, setKept] = useState(null); // 'event' | 'art': that form's answers are saved
-  const topRef = useRef(null); // the action, or the form's header in its place
+  const pickRef = useRef(null); // the choice and all that follows from it (#proposal)
   const formRef = useRef(null);
-  const headRef = useRef(null);
-  const fromHeader = useRef(false);
 
   // /#proposal: the form is open on arrival. (Where the page lands is
   // useHashLanding's and the seam's job; this only sets the state.)
@@ -76,14 +79,6 @@ export default function HostCard({ t, lang }) {
       setMounted((m) => ({ ...m, event: true }));
     }
   }, []);
-
-  // Changing kind from the form's own header: the button just pressed is gone
-  // (it named the other kind), so focus goes to the header's heading.
-  useEffect(() => {
-    if (!fromHeader.current) return;
-    fromHeader.current = false;
-    if (headRef.current) headRef.current.focus({ preventScroll: true });
-  }, [kind]);
 
   const choose = (next) => {
     if (next === kind) return;
@@ -104,8 +99,10 @@ export default function HostCard({ t, lang }) {
     setKept(null);
     setOpen(true);
     setMounted((m) => ({ ...m, [groupOf(kind)]: true }));
+    // The tiles fold down into the header and the form opens under it: put
+    // the header where the reader is looking, as /#proposal does.
     requestAnimationFrame(() => {
-      if (topRef.current) topRef.current.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+      if (pickRef.current) pickRef.current.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
     });
   };
 
@@ -170,9 +167,9 @@ export default function HostCard({ t, lang }) {
       <p className="dk-host-ask">{t.use('proposal.subtitle')}</p>
 
       {/* 1 · the choice. `#proposal` is here, so the webapp's link lands on it. */}
-      <div id="proposal" className="dk-host-pick">
-        <fieldset className="dk-hks">
-          <legend className="dk-hks-q">{ih('hostPrompt')}</legend>
+      <div id="proposal" className="dk-host-pick" ref={pickRef}>
+        <fieldset className={`dk-hks${open ? ' is-header' : ''}`}>
+          <legend className="dk-hks-q">{open ? S('proposing') : ih('hostPrompt')}</legend>
           <div className="dk-hks-row">
             {KINDS.map((k) => (
               <label key={k} className={`dk-hk${k === kind ? ' is-on' : ''}`} style={{ '--kind': EVENT_ACCENTS[k] }}>
@@ -190,37 +187,20 @@ export default function HostCard({ t, lang }) {
               </label>
             ))}
           </div>
+          {/* the header's line for the kind picked (the tiles carry it themselves) */}
+          {open ? <p className="dk-hks-now"><b>{priceOf(kind)}</b> {S(`kinds.${kind}.for`)}</p> : null}
+          {open && kept ? <p className="dk-host-kept" role="status">{S(`kept.${kept}`)}</p> : null}
         </fieldset>
 
         <div className="dk-host-work">
-          {/* 2 · the action; once pressed, the form's header in its place */}
-          <div className="dk-host-top" ref={topRef}>
-            {!open ? (
+          {/* 2 · the action (gone once the form is open) */}
+          {!open ? (
+            <div className="dk-host-top">
               <button type="button" className="btn-action dk-btn dk-propose" onClick={propose}>
                 {S(`propose.${kind}`)}
               </button>
-            ) : (
-              <div className="dk-host-for" style={{ '--kind': EVENT_ACCENTS[kind] }}>
-                <p className="dk-host-for-l">{S('proposing')}</p>
-                <h3 className="dk-host-for-k" ref={headRef} tabIndex={-1}>{S(`kinds.${kind}.name`)}</h3>
-                <p className="dk-host-for-p">{priceOf(kind)}</p>
-                <div className="dk-host-sw" role="group" aria-label={S('changeTo')}>
-                  <span className="dk-host-sw-l" aria-hidden="true">{S('changeTo')}</span>
-                  {KINDS.filter((k) => k !== kind).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      className="dk-host-sw-b"
-                      onClick={() => { fromHeader.current = true; choose(k); }}
-                    >
-                      {S(`kinds.${k}.name`)}
-                    </button>
-                  ))}
-                </div>
-                {kept ? <p className="dk-host-kept" role="status">{S(`kept.${kept}`)}</p> : null}
-              </div>
-            )}
-          </div>
+            </div>
+          ) : null}
 
           {/* 3 · the rules of the kind picked. All three are in the page (and
               in the static HTML); the other two are hidden. */}

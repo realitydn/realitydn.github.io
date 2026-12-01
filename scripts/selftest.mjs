@@ -754,7 +754,7 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     const hosts = await Promise.all(langs.map(async (l) => (await import('../src/data/locales/' + l + '.js')).default.deck.host));
     check('host card: every language names the three kinds, their action and their rules', hosts.every((h) => T.PROPOSAL_KINDS.every((k) => h.kinds[k].name && h.kinds[k].price && h.kinds[k].for && h.propose[k] && h.rules[k])));
     check('host card: the private kind\'s price line has a place for the figure', hosts.every((h) => h.kinds.private.price.includes('{price}')));
-    check('host card: the form\'s header words and both "answers are saved" lines are there', hosts.every((h) => h.proposing && h.changeTo && h.kept.event && h.kept.art));
+    check('host card: the form\'s header words and both "answers are saved" lines are there', hosts.every((h) => h.proposing && h.kept.event && h.kept.art));
   }
 
   // pages and languages

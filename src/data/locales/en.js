@@ -671,7 +671,6 @@ export default {
         "art": "How art shows work"
       },
       "proposing": "You're proposing",
-      "changeTo": "Change to",
       "kept": {
         "event": "An art show has its own questions. Your event answers are saved.",
         "art": "An event has its own questions. Your art show answers are saved."

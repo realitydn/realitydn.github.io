@@ -656,7 +656,6 @@ export default {
         "art": "Triển lãm diễn ra thế nào"
       },
       "proposing": "Bạn đang đề xuất",
-      "changeTo": "Đổi sang",
       "kept": {
         "event": "Triển lãm có bộ câu hỏi riêng. Phần bạn đã điền cho sự kiện vẫn được lưu.",
         "art": "Sự kiện có bộ câu hỏi riêng. Phần bạn đã điền cho triển lãm vẫn được lưu."

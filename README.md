@@ -186,8 +186,9 @@ down the page.
   community event, a private or paid one, an art show), each with what it
   costs and who it is for. Under the choice is the one red action (*Propose a
   public event*), then that kind's rules (a fold; laid out beside the form
-  from 1100px), then the form. The form's header says which kind it is for
-  and offers the other two. Public and private are one form, so switching
+  from 1100px), then the form. Once the form is open the three options fold
+  down into its header ("You're proposing" and the three kinds as chips), so
+  the choice is shown once and is changed there. Public and private are one form, so switching
   between them keeps what was typed; the art show's form is separate, and
   each keeps its own saved draft. `#proposal` lands on the choice with the
   form open under it. **01 What's happening**: a room with nothing on

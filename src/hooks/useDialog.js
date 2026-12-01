@@ -102,6 +102,14 @@ export default function useDialog({ open, onClose, containerRef, initialFocusRef
       document.removeEventListener('keydown', onKey);
       if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
         trigger.focus({ preventScroll: true });
+        // With a #fragment in the address the close goes back through history
+        // to it, and the browser then resets focus to <body> (2.12.26). Put it
+        // back once that has happened, unless the reader has moved it.
+        const again = () => {
+          if (document.activeElement === document.body && document.contains(trigger)) trigger.focus({ preventScroll: true });
+        };
+        requestAnimationFrame(again);
+        setTimeout(again, 120);
       }
     };
     // containerRef / initialFocusRef are refs — stable by definition.
@@ -114,8 +122,27 @@ export default function useDialog({ open, onClose, containerRef, initialFocusRef
     if (!ours(historyKey)) {
       window.history.pushState({ ...(window.history.state || {}), overlay: historyKey }, '');
     }
+    // Going back to an address with a #fragment, Chromium and WebKit scroll
+    // to the fragment again, smoothly, over the next few frames (Inside, after
+    // the bar's menu took the reader there: the page moved ~200-310px up on
+    // closing a photo). The page is locked while the dialog is open, so where
+    // it was on opening is where the reader is: for a moment after the close,
+    // any scroll away from there is put back (which also stops the browser's
+    // own). A wheel or a touch from the reader ends that at once (2.12.26).
+    const y = window.scrollY;
     const onPop = () => {
-      if (!ours(historyKey) && onCloseRef.current) onCloseRef.current();
+      if (ours(historyKey)) return;
+      if (onCloseRef.current) onCloseRef.current();
+      const hold = () => { if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' }); };
+      const stop = () => {
+        window.removeEventListener('scroll', hold);
+        window.removeEventListener('wheel', stop);
+        window.removeEventListener('touchstart', stop);
+      };
+      window.addEventListener('scroll', hold, { passive: true });
+      window.addEventListener('wheel', stop, { passive: true });
+      window.addEventListener('touchstart', stop, { passive: true });
+      setTimeout(stop, 800);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

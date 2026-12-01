@@ -129,14 +129,20 @@ export function fmtDayHeading(iso, lang = 'EN') {
 // 'VN' → *_vi and every other language reads the EN field (deliberate: event
 // titles/descriptions are authored bilingually; RU/UK/KO/JA get EN content
 // with a localized UI around it).
+// The first of these that is a non-empty STRING. A feed field of another
+// type (an object where a title should be) is skipped: rendered, it threw
+// React error #31 and blanked every page, since the bar reads the events feed
+// on every page (2.12.26).
+const text = (...vals) => vals.find((v) => typeof v === 'string' && v) || '';
+
 export function pickTitle(ev, lang) {
   if (!ev) return '';
-  return (lang === 'VN' ? ev.title_vi : ev.title_en) || ev.title_en || ev.title_vi || '';
+  return text(lang === 'VN' ? ev.title_vi : ev.title_en, ev.title_en, ev.title_vi);
 }
 
 export function pickDescription(ev, lang) {
   if (!ev) return '';
-  return (lang === 'VN' ? ev.description_vi : ev.description_en) || ev.description_en || ev.description_vi || '';
+  return text(lang === 'VN' ? ev.description_vi : ev.description_en, ev.description_en, ev.description_vi);
 }
 
 // Name + qualifier split (feed additive fields qualifier_en/_vi, hub mig 0054):
@@ -145,12 +151,12 @@ export function pickDescription(ev, lang) {
 // only. Empty = the name renders alone, exactly as before the field existed.
 export function pickQualifier(ev, lang) {
   if (!ev) return '';
-  return (lang === 'VN' ? ev.qualifier_vi || ev.qualifier_en : ev.qualifier_en) || '';
+  return lang === 'VN' ? text(ev.qualifier_vi, ev.qualifier_en) : text(ev.qualifier_en);
 }
 
 export function pickLocName(loc, lang) {
   if (!loc) return '';
-  return (lang === 'VN' ? loc.name_vi : loc.name_en) || loc.name_en || loc.name_vi || '';
+  return text(lang === 'VN' ? loc.name_vi : loc.name_en, loc.name_en, loc.name_vi);
 }
 
 // needsRsvp(ev) — a LIMITED-SPOT event (feed additive field `rsvpCapacity`,

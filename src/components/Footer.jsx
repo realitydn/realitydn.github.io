@@ -96,10 +96,12 @@ export default function Footer({ lang }) {
               href={URLS.WA}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-4"
+              className="flex items-center gap-4 min-w-0"
               style={{ color: 'inherit' }}
             >
-              <div className="text-right hidden sm:block">
+              {/* min-w-0: the words may wrap. At 768 the Russian line was
+                  22px too long for the row and pushed the page sideways. */}
+              <div className="text-right hidden sm:block min-w-0">
                 <div className="eyebrow text-[11px]" style={{ color: 'var(--fg-dim)' }}>
                   {F.joinCommunity}
                 </div>
@@ -107,7 +109,7 @@ export default function Footer({ lang }) {
                   {F.scanWA}
                 </div>
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center flex-none">
                 <InkMotionMark form="square" module={24} />
                 <div className="tkt qr-tkt w-24 h-24 flex items-center justify-center">
                   <img
@@ -134,6 +136,11 @@ export default function Footer({ lang }) {
           <div className="max-w-7xl mx-auto px-4 py-4">
             <p className="text-center text-xs font-body" style={{ color: 'var(--fg-faint)' }}>
               © {new Date().getFullYear()} REALITY · 86 Mai Thúc Lân, Đà Nẵng · realitydn.com
+            </p>
+            {/* What the site counts (lib/track.js + Cloudflare Web Analytics):
+                the one place the site says so. */}
+            <p className="text-center text-xs font-body mt-1" style={{ color: 'var(--fg-faint)' }}>
+              {F.counting || STR.EN.footer.counting}
             </p>
           </div>
         </div>

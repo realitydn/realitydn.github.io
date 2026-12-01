@@ -1,8 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
-import LangMenu from '../components/LangMenu';
+import PageFrame from '../components/PageFrame';
 import { pathFor } from '../data/languages';
 import { scrollBehavior } from '../hooks/motion';
 
@@ -101,33 +98,8 @@ export default function EventGuidelines({ lang, t }) {
   );
 
   return (
-    <div className="min-h-screen bg-cream">
-      {/* Header */}
-      <header className="py-4 sticky top-0 z-40 bg-cream" style={{ borderBottom: '3px solid var(--fg)' }}>
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              to={homeHref}
-              className="p-2 -ml-2 hover:bg-ink/5 transition-colors inline-flex items-center"
-              aria-label={t.use('backHome')}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M19 12H5M12 19l-7-7 7-7" />
-              </svg>
-            </Link>
-            <Link to={homeHref} aria-label={t.use('a11y.home')}>
-              <Logo color="var(--fg)" />
-            </Link>
-          </div>
-          <div className="flex items-center gap-3">
-            <LangMenu lang={lang} />
-            <ThemeToggle lang={lang} compact />
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="py-12 md:py-16">
+    <PageFrame lang={lang} t={t}>
+      <main id="main-content" tabIndex={-1} className="py-12 md:py-16">
         <section className="section max-w-3xl mx-auto px-4 space-y-12">
           {/* Page Title */}
           <div>
@@ -244,6 +216,6 @@ export default function EventGuidelines({ lang, t }) {
           </section>
         </section>
       </main>
-    </div>
+    </PageFrame>
   );
 }

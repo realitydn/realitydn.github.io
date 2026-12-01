@@ -4,13 +4,38 @@ import CardsCarousel from './CardsCarousel';
 import Reveal from './Reveal';
 import useDialog from '../hooks/useDialog';
 import { GALLERY } from '../data/events';
+import { cutsOf } from '../data/photo-cuts';
+import { useWarm, warmProps } from '../lib/warm';
 
-export default function GallerySection({ t }) {
+// How many slides show at rest: one and a bit on a phone, two and a bit on a
+// tablet, three and a bit on a desktop (CardsCarousel's slide widths). These
+// are fetched together, first.
+const AT_REST = 4;
+// How wide a slide is drawn (measured 1.12.26 in the opened Inside card):
+// 207–267 px on a phone (about 68% of the screen), 280 at 768, 398 at 1024,
+// 332 at 1280, 358 from 1440 (the card stops growing).
+const SIZES = '(min-width: 1280px) 360px, (min-width: 1024px) 400px, (min-width: 768px) 290px, 70vw';
+
+// `embedded` (the deck home page, 23.11.26): the carousel sits inside the
+// opened "Inside" card, which supplies the frame, the heading and the
+// #gallery anchor. The lightbox is unchanged.
+// `card`: the number of the card it is in (its place in lib/warm.js's queue).
+export default function GallerySection({ t, embedded = false, card = 5 }) {
+  const Wrap = embedded ? 'div' : 'section';
   // One piece of state: the open photo ({ src, alt }) or null.
   const [photo, setPhoto] = useState(null);
   const plateRef = useRef(null);
   const closeRef = useRef(null);
   const fallbackAlt = t.use('a11y.galleryImage');
+
+  // THE CAROUSEL'S PHOTOS (1.12.26): light cuts (data/photo-cuts.js), fetched
+  // when its turn comes (lib/warm.js), in the carousel's order: the slides
+  // showing at rest first (AT_REST at once), then one more each time one
+  // arrives. The next card's turn comes once the slides at rest are in. The
+  // lightbox keeps the original.
+  const [warm, cardArrived] = useWarm(card, AT_REST);
+  const [ready, setReady] = useState(AT_REST);
+  const arrived = () => { setReady((n) => n + 1); cardArrived(); };
 
   // The shared modal contract (focus trap, Escape, focus back to the tapped
   // photo, counted scroll lock, back gesture closes) — see useDialog.
@@ -22,46 +47,55 @@ export default function GallerySection({ t }) {
     historyKey: photo ? `photo:${photo.src}` : null,
   });
 
-  const renderGalleryCard = (img) => (
-    <button
-      type="button"
-      className="card gal-card cursor-pointer overflow-hidden block w-full text-left p-0"
-      onClick={() => setPhoto({ src: img.src, alt: img.alt || fallbackAlt })}
-      aria-label={img.alt ? `${t.use('a11y.openImage')}: ${img.alt}` : t.use('a11y.openImage')}
-    >
-      <div className="aspect-[4/5] relative bg-cream">
-        <img
-          src={img.src}
-          alt={img.alt || fallbackAlt}
-          className="w-full h-full object-cover"
-          loading="lazy"
-          decoding="async"
-          width="400"
-          height="500"
-        />
-      </div>
-    </button>
-  );
+  const renderGalleryCard = (img) => {
+    const i = GALLERY.indexOf(img);
+    const cut = cutsOf(img.src) || { src: img.src };
+    // its turn has come: warm, and within the first `ready`
+    const state = warm && i < ready;
+    return (
+      <button
+        type="button"
+        className="card gal-card cursor-pointer overflow-hidden block w-full text-left p-0"
+        onClick={() => setPhoto({ src: img.src, alt: img.alt || fallbackAlt })}
+        aria-label={img.alt ? `${t.use('a11y.openImage')}: ${img.alt}` : t.use('a11y.openImage')}
+      >
+        <div className="aspect-[4/5] relative bg-cream">
+          <img
+            {...warmProps(state, { ...cut, sizes: SIZES })}
+            alt={img.alt || fallbackAlt}
+            className="w-full h-full object-cover"
+            decoding="async"
+            width="400"
+            height="500"
+            onLoad={state ? arrived : undefined}
+            onError={state ? arrived : undefined}
+          />
+        </div>
+      </button>
+    );
+  };
 
   return (
     <>
       {/* A paper band in the canon stack (ink pass 22.08.26): the band is
           full-bleed with its 3px ink top rule; the max-w wrapper moved inside
           so the content stays constrained. The grid itself is untouched. */}
-      <section id="gallery" className="band b-paper section">
-        <div className="max-w-7xl mx-auto px-4 pt-12 pb-6">
-          <Reveal className="mb-2">
-            <h2 className="h-section text-3xl md:text-5xl text-ink">
-              {t.use('galleryTitle')}
-            </h2>
-          </Reveal>
+      <Wrap id={embedded ? undefined : 'gallery'} className={embedded ? 'gallery-embed' : 'band b-paper section'}>
+        <div className={embedded ? undefined : 'max-w-7xl mx-auto px-4 pt-12 pb-6'}>
+          {!embedded && (
+            <Reveal className="mb-2">
+              <h2 className="h-section text-3xl md:text-5xl text-ink">
+                {t.use('galleryTitle')}
+              </h2>
+            </Reveal>
+          )}
           <CardsCarousel
             items={GALLERY}
             renderCard={renderGalleryCard}
             t={t}
           />
         </div>
-      </section>
+      </Wrap>
 
       {/* Lightbox — .lbx ink plate on the darker scrim (canon 22.08.26). The
           photo is the subject: frame + caption row only, nothing decorative.

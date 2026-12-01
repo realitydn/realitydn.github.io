@@ -3,17 +3,22 @@
 Three panels behind a tab bar (this week, the last 30 days, all time). With JavaScript
 off the panels simply stack, so every figure is in the HTML for readers and crawlers.
 Charts are SVG with their numbers also written out in text. The only scripting is the
-tab bar and the Day/Night toggle.
+tab bar, the Day/Night toggle and the travel of a fold as it opens.
 
 Styling: the REALITY Year 2 tokens (assets/reality-tokens.css, rev 6.10.26, from the
-reality-brand skill) plus assets/report.css. Reading surfaces are cream tickets in both
-themes; the page, headings and navigation are the theme's ink or paper.
+reality-brand skill) plus assets/report.css. The design is realitydn.com's home page,
+"the deck" (src/deck.css): each section is framed as the deck frames an OPENED CARD (a
+cream frame with a hard print, a coloured band with its number, title and the window it
+counts), and a long list keeps its short head in view with the rest behind a FOLD, a
+real <details> (so it opens with no JavaScript, by keyboard, and find-in-page reaches
+it where the browser allows). The page itself, the masthead, the tabs and the headline
+figures are the theme's ink or paper; what you read sits on cream in both themes.
 """
 
 import html
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from report import BUCKETS, DOW
@@ -26,6 +31,10 @@ DEFAULT_VIEW = 'month'
 
 DAY_CLASS = {'Monday': 'd-mon', 'Tuesday': 'd-tue', 'Wednesday': 'd-wed', 'Thursday': 'd-thu',
              'Friday': 'd-fri', 'Saturday': 'd-sat', 'Sunday': 'd-sun'}
+
+# How many rows of a long list stay in view above its fold. A list folds only when that
+# would hide at least four rows: a fold that hides one or two is just an extra tap.
+FOLD_HEAD = {'move': 6, 'most_run': 10}
 
 
 def _asset(name):
@@ -53,6 +62,7 @@ class Page:
         self.p, self.loc, self.urls = p, loc, urls
         self.S = STRINGS[loc]
         self.groups = {m['key']: m['group'] for m in p['mix']}
+        self.no, self.span = 0, ''   # the open panel's card count, and the window it counts
 
     def _(self, key, **kw):
         return t(self.loc, key, **kw)
@@ -97,11 +107,35 @@ class Page:
         return self._('times_one') if n == 1 else self._('times', n=self.n(n))
 
     # pieces -----------------------------------------------------------
+    def begin(self, span):
+        """A new panel: its cards are numbered from 01, and each band shows `span`."""
+        self.no, self.span = 0, span
+
     def section(self, ident, title, note, body):
+        """One section as an opened card (the deck's .dk-sec / .dk-open / .dk-oh): the band
+        holds its number in this panel, its title and the dates it counts; the body is cream.
+        The id, the <section> and its heading are what deep links (#regulars) land on."""
+        self.no += 1
         note_html = f'<p class="s-note">{note}</p>' if note else ''
-        return (f'<section class="section" id="{ident}" aria-labelledby="{ident}-h">\n'
-                f'<h2 id="{ident}-h">{esc(title)}</h2>\n<div class="s-rule"></div>\n'
-                f'{note_html}\n{body}\n</section>')
+        live = f'<p class="sec-live">{esc(self.span)}</p>' if self.span else ''
+        return (f'<section class="section" id="{ident}" aria-labelledby="{ident}-h">\n<div class="sec">\n'
+                f'<header class="sec-h"><span class="sec-no" aria-hidden="true">{self.no:02d}</span>'
+                f'<h2 id="{ident}-h">{esc(title)}</h2>{live}</header>\n'
+                f'<div class="sec-b">{note_html}\n{body}\n</div>\n</div>\n</section>')
+
+    def fold(self, label, body, meta='', cls='', attrs='', mark=False, close=False):
+        """The deck's fold (components/deck/Expand.jsx): a bar, and under it what it holds.
+        A real <details>: shut in the HTML, it opens with no script, by Enter or Space, says
+        expanded/collapsed to a screen reader, and find-in-page opens it where the browser
+        allows. The script only adds the travel of its lower edge (and none under reduced
+        motion). `close` adds a second way to shut a long one, at its end (script only)."""
+        mk = '<i class="fold-mark" aria-hidden="true"></i>' if mark else ''
+        m = f'<span class="fold-m">{esc(meta)}</span>' if meta else ''
+        x = (f'<p class="fold-end"><button type="button" class="fold-x"><span class="fold-pm" aria-hidden="true">'
+             f'</span>{esc(self._("fold_close"))}</button></p>') if close else ''
+        return (f'<details class="fold{" " + cls if cls else ""}"{attrs}><summary>{mk}'
+                f'<span class="fold-l">{esc(label)}</span>{m}<span class="fold-pm" aria-hidden="true"></span>'
+                f'</summary><div class="fold-b"><div class="fold-in">{body}{x}</div></div></details>')
 
     def series_ticket(self, c, facts, size='tk-sm'):
         tag, href = ('a', f' href="{esc(c["url"])}"') if c.get('url') else ('div', '')
@@ -256,6 +290,7 @@ class Page:
         return self.section(ident, self._('growth_title'), esc(self._(note)), body)
 
     def agenda(self):
+        """The head: how many each day, as seven bars. The fold: every event, day by day."""
         days = self.p['week']
         cols = ''
         for d in days:
@@ -265,8 +300,22 @@ class Page:
             cols += (f'<div class="tk tk-sm ag {DAY_CLASS[d["dow"]]}"><h3 class="ag-h"><i class="dot"></i>'
                      f'{esc(self.S["days_short"][d["dow"]])} {self.dm(d["date"])}'
                      f'<span class="ag-n">{len(d["events"])}</span></h3><ul>{items}</ul></div>')
-        return self.section('week-agenda', self._('agenda_title'), esc(self._('agenda_note')),
-                            f'<div class="agenda">{cols}</div>')
+        count = {d['date']: len(d['events']) for d in days}
+        start = date.fromisoformat(self.p['views']['week']['start'])
+        week = [start + timedelta(days=i) for i in range(7)]
+        peak = max(count.values(), default=0) or 1
+        cells = ''
+        for d in week:
+            n, dow = count.get(d.isoformat(), 0), DOW[d.weekday()]
+            cells += (f'<li class="{DAY_CLASS[dow]}"><span class="wk-l"><b>{esc(self.S["days_short"][dow])}</b> '
+                      f'{self.dm(d.isoformat())}</span><span class="wk-n">{n}</span><span class="wk-bar" '
+                      f'aria-hidden="true"><i style="height:{n / peak * 100:.0f}%"></i></span></li>')
+        total = sum(count.values())
+        body = (f'<p class="lbl" id="week-agenda-days">{esc(self._("per_day"))}</p>'
+                f'<ol class="wk" aria-labelledby="week-agenda-days">{cells}</ol>'
+                + self.fold(self._('fold_days'), f'<div class="agenda">{cols}</div>',
+                            meta=self._('chip_base', n=self.n(total)), close=True))
+        return self.section('week-agenda', self._('agenda_title'), esc(self._('agenda_note')), body)
 
     def mix(self, key, ident, thin_at):
         rows = self.p['views'][key]['mix']
@@ -306,8 +355,15 @@ class Page:
         empty = self._('move_empty_week' if key == 'week' else 'move_empty_month')
 
         def col(title, note, items):
-            inner = (f'<ul class="mv-list">{"".join(items)}</ul>' if items
-                     else f'<p class="mv-empty">{esc(empty)}</p>')
+            if not items:
+                inner = f'<p class="mv-empty">{esc(empty)}</p>'
+            elif len(items) > FOLD_HEAD['move'] + 3:
+                inner = (f'<ul class="mv-list">{"".join(items[:FOLD_HEAD["move"]])}</ul>'
+                         + self.fold(self._('fold_series', n=self.n(len(items))),
+                                     f'<ul class="mv-list">{"".join(items[FOLD_HEAD["move"]:])}</ul>',
+                                     cls='fold-tk'))
+            else:
+                inner = f'<ul class="mv-list">{"".join(items)}</ul>'
             return (f'<div class="tk tk-sm mv-col"><h3>{esc(title)}</h3>'
                     f'<p class="mv-note">{esc(note)}</p>{inner}</div>')
 
@@ -321,12 +377,18 @@ class Page:
                 f'{col(self._("move_return"), self._("move_return_note"), ret)}</div>')
         return self.section(ident, self._('move_title'), None, body)
 
-    def bars(self, items):
+    def bars(self, items, head=None):
+        """Ranked bars. With `head`, a long list shows its first rows and folds the rest
+        (on the same scale, so a bar in the fold still reads against the top one)."""
         peak = max((c['runs'] for c in items), default=1)
-        return '<div class="tk tk-lg tp">' + ''.join(
-            f'<div class="tp-row" data-cat="{c["group"]}"><div class="tp-name"><i class="mk"></i>'
-            f'{self.series_link(c)}</div><div class="tp-track"><span style="width:{c["runs"] / peak * 100:.0f}%">'
-            f'</span></div><div class="tp-n">{self.n(c["runs"])}</div></div>' for c in items) + '</div>'
+        rows = [f'<div class="tp-row" data-cat="{c["group"]}"><div class="tp-name"><i class="mk"></i>'
+                f'{self.series_link(c)}</div><div class="tp-track"><span style="width:{c["runs"] / peak * 100:.0f}%">'
+                f'</span></div><div class="tp-n">{self.n(c["runs"])}</div></div>' for c in items]
+        if head and len(rows) > head + 3:
+            return (f'<div class="tk tk-lg tp">{"".join(rows[:head])}</div>'
+                    + self.fold(self._('fold_series', n=self.n(len(rows))),
+                                f'<div class="tk tk-lg tp">{"".join(rows[head:])}</div>'))
+        return f'<div class="tk tk-lg tp">{"".join(rows)}</div>'
 
     def grid(self, grid, top, ident, title, note, caption, open_call):
         peak = max(max(v.values()) for v in grid.values()) or 1
@@ -369,6 +431,8 @@ class Page:
         return self.section(ident, title, esc(note), body)
 
     def regulars(self):
+        """One fold per weekday, stacked like the deck's menu chapters: the bars are the
+        summary (the day, how many series meet on it); a reader opens the day they want."""
         regs = self.p['regulars']
         out = ''
         for d in DOW:
@@ -379,12 +443,15 @@ class Page:
                 ' · '.join(x for x in (self._('cadence_' + r['cadence']), r['time']) if x),
                 ' · '.join((self._('since', d=self.dmy(r['first'])), self.runs(r['runs']))),
             ]) for r in day)
-            out += (f'<div class="day {DAY_CLASS[d]}"><h3 class="day-h"><i class="dot"></i>'
-                    f'{esc(self.S["days"][d])}</h3><div class="st-grid">{cards}</div></div>')
+            out += self.fold(self.S['days'][d], f'<div class="st-grid">{cards}</div>',
+                             meta=self._('n_series', n=self.n(len(day))),
+                             cls=f'fold-sub {DAY_CLASS[d]}', mark=True)
         return self.section('regulars', self._('regulars_title'),
-                            esc(self._('regulars_note', n=len(regs))), out)
+                            esc(self._('regulars_note', n=len(regs))), f'<div class="folds">{out}</div>')
 
     def categories(self):
+        """The share bar, then one fold per category: its name and lifetime count on the
+        bar; the month-by-month line, the four facts and its most-run series inside."""
         p = self.p
         total = p['total'] or 1
         live = [m for m in p['mix'] if m['events']]
@@ -398,13 +465,14 @@ class Page:
             facts = ''.join(f'<div><dd class="cf-n">{v}</dd><dt class="cf-l">{esc(self._(k))}</dt></div>' for v, k in (
                 (self.n(c['last30']), 'cat_last30'), (c['index'] if c['index'] else '—', 'cat_index'),
                 (self.n(c['distinct']), 'cat_distinct'), (self.n(c['once']), 'cat_once')))
-            cards += f'''<article class="tk tk-sm cm" data-cat="{c['key']}">
-  <h3 class="tk-top"><span>{esc(self.group(c['key']))}</span><span>{esc(self._('mix_share', p=share if share else '<1'))}</span></h3>
-  <div class="cm-body"><p class="cm-count">{self.n(c['events'])}</p>{self.mini_line(c['monthly'])}
-  <dl class="cf">{facts}</dl><ul class="cm-top">{tops}</ul></div>
-</article>'''
+            inner = (f'<div class="cm"><div class="cm-a"><p class="cm-count">{self.n(c["events"])}'
+                     f'<span class="cm-share">{esc(self._("mix_share", p=share if share else "<1"))}</span></p>'
+                     f'{self.mini_line(c["monthly"])}<dl class="cf">{facts}</dl></div>'
+                     f'<ul class="cm-top">{tops}</ul></div>')
+            cards += self.fold(self.group(c['key']), inner, meta=self._('chip_base', n=self.n(c['events'])),
+                               cls='fold-sub', attrs=f' data-cat="{c["key"]}"', mark=True)
         body = (f'<div class="tk tk-sm mixbar" role="img" aria-label="{esc(self._("mix_alt", total=self.n(p["total"])))}">{bar}</div>'
-                f'<div class="cm-grid">{cards}</div>')
+                f'<div class="folds">{cards}</div>')
         return self.section('categories', self._('cat_title'), esc(self._('cat_note')), body)
 
     def structure(self):
@@ -462,28 +530,35 @@ class Page:
         body = f'<div class="tk tk-sm method"><p>{esc(self._("method_note"))}</p>{table}</div>'
         return self.section('method', self._('method_title'), None, body)
 
+    def window(self, key):
+        v = self.p['views'][key]
+        return f"{self.dm(v['start'])} – {self.dmy(v['end'])}"
+
     def panels(self):
-        p = self.p
-        return {
-            'week': '\n'.join([
-                self.headline('week'), self.agenda(), self.line('week', 'week-line'),
-                self.mix('week', 'week-mix', 4), self.movement('week', 'week-new')]),
-            'month': '\n'.join([
-                self.headline('month'), self.line('month', 'month-line'),
-                self.mix('month', 'month-mix', 8), self.movement('month', 'month-new'),
-                self.section('month-top', self._('top_title'), esc(self._('top_note')),
-                             self.bars(p['views']['month']['top'])),
-                self.grid(p['grid'], p['grid_top'], 'month-grid', self._('when_title'),
-                          self._('when_note'), self._('when_caption'), True)]),
-            'all': '\n'.join([
-                self.headline_all(), self.line('all', 'all-line'), self.regulars(), self.categories(),
-                self.grid(p['grid_all'], p['grid_all_top'], 'all-grid', self._('grid_title_all'),
-                          self._('grid_note_all'), self._('grid_caption_all'), False),
-                self.structure(),
-                self.section('most-run', self._('most_title'), esc(self._('most_note')),
-                             self.bars(p['most_run_25'])),
-                self.method()]),
-        }
+        # Built in reading order, one panel at a time: section() numbers the cards.
+        p, out = self.p, {}
+        self.begin(self.window('week'))
+        out['week'] = '\n'.join([
+            self.headline('week'), self.agenda(), self.line('week', 'week-line'),
+            self.mix('week', 'week-mix', 4), self.movement('week', 'week-new')])
+        self.begin(self.window('month'))
+        out['month'] = '\n'.join([
+            self.headline('month'), self.line('month', 'month-line'),
+            self.mix('month', 'month-mix', 8), self.movement('month', 'month-new'),
+            self.section('month-top', self._('top_title'), esc(self._('top_note')),
+                         self.bars(p['views']['month']['top'])),
+            self.grid(p['grid'], p['grid_top'], 'month-grid', self._('when_title'),
+                      self._('when_note'), self._('when_caption'), True)])
+        self.begin(f"{self.dmy(p['opened'])} – {self.dmy(p['cutoff'])}")
+        out['all'] = '\n'.join([
+            self.headline_all(), self.line('all', 'all-line'), self.regulars(), self.categories(),
+            self.grid(p['grid_all'], p['grid_all_top'], 'all-grid', self._('grid_title_all'),
+                      self._('grid_note_all'), self._('grid_caption_all'), False),
+            self.structure(),
+            self.section('most-run', self._('most_title'), esc(self._('most_note')),
+                         self.bars(p['most_run_25'], head=FOLD_HEAD['most_run'])),
+            self.method()])
+        return out
 
     # page -------------------------------------------------------------
     def jsonld(self, title, desc):
@@ -628,10 +703,13 @@ JS = """
   }
   var names=['week','month','all'],start='';
   try{start=(location.hash||'').slice(1);}catch(e){}
-  // A deep link to a section (#regulars) opens the panel that holds it.
+  // A deep link to a section (#regulars) opens the panel that holds it, and any fold it sits in.
   var target=start&&document.getElementById(start),inView=target&&target.closest&&target.closest('.view');
   show(names.indexOf(start)>-1?start:(inView?inView.dataset.view:'month'),false,!!inView);
-  if(inView){target.scrollIntoView();}
+  if(inView){
+    for(var n=target;n&&n!==inView;n=n.parentNode){if(n.tagName==='DETAILS')n.open=true;}
+    target.scrollIntoView();
+  }
   tabs.forEach(function(t,i){
     t.addEventListener('click',function(){show(t.dataset.view);});
     t.addEventListener('keydown',function(e){
@@ -657,6 +735,51 @@ JS = """
     var mode=root.getAttribute('data-theme')==='dark'?'light':'dark';
     set(mode,true);
     try{localStorage.setItem('reality-theme',mode);}catch(e){}
+  });
+})();
+(function(){
+  // THE FOLD's one motion, as on the home page (src/components/deck/fold.js): the panel's
+  // lower edge is a hard ink line that travels down and uncovers the content, which does
+  // not move; closing, it travels back up. Height only: no fade, no overshoot. Under
+  // reduced motion, or with no Web Animations, a fold is simply open or shut. With no
+  // script at all, <details> opens and shuts by itself.
+  var still=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
+  var running=typeof WeakMap==='function'?new WeakMap():null;
+  function bodyOf(d){for(var c=d.firstElementChild;c;c=c.nextElementSibling){if(c.classList.contains('fold-b'))return c;}return null;}
+  function isOpen(d){return d.open&&!d.classList.contains('is-closing');}
+  function set(d,open,animate){
+    var b=bodyOf(d),prev=running&&running.get(d);
+    if(!prev&&d.open===open)return;
+    var caught=prev&&b?b.getBoundingClientRect().height:null;
+    if(prev){running['delete'](d);prev.cancel();}
+    if(!animate||!b||!running||typeof b.animate!=='function'||(still&&still.matches)){
+      d.classList.remove('is-moving','is-closing');d.open=open;return;
+    }
+    d.open=true;
+    var full=b.offsetHeight,from=caught!=null?caught:(open?0:full),to=open?full:0,dist=Math.abs(to-from);
+    d.classList.add('is-moving');d.classList.toggle('is-closing',!open);
+    var a=b.animate([{height:from+'px'},{height:to+'px'}],{
+      duration:open?Math.round(Math.min(560,280+dist*0.14)):Math.round(Math.min(360,200+dist*0.08)),
+      easing:open?'cubic-bezier(0.16,1,0.3,1)':'cubic-bezier(0.3,0,0.2,1)'});
+    running.set(d,a);
+    a.onfinish=function(){
+      if(running.get(d)!==a)return;
+      running['delete'](d);d.classList.remove('is-moving','is-closing');if(!open)d.open=false;
+    };
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    // Enter and Space on a focused bar arrive here as a click too.
+    var bar=t.closest('details.fold > summary');
+    if(bar){e.preventDefault();set(bar.parentNode,!isOpen(bar.parentNode),true);return;}
+    var x=t.closest('.fold-x');
+    if(x){
+      // Shut it where it stands and put its bar where the reader is looking.
+      var d=x.closest('details.fold'),s=d&&d.querySelector('summary');
+      if(!s)return;
+      set(d,false,false);s.scrollIntoView({block:'center'});
+      try{s.focus({preventScroll:true});}catch(err){s.focus();}
+    }
   });
 })();
 """.strip()

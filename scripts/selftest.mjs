@@ -939,6 +939,56 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check('warm: the cards with photos wait for their turn', withPhotos.every((p) => /useWarm\(/.test(read(p)) && /warmProps\(/.test(read(p)) && !/loading="lazy"/.test(read(p))));
 }
 
+// ── pre-launch fixes (2.12.26): one check or more for each ───────────────────
+{
+  const { readFileSync } = await import('node:fs');
+  const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  // 1 · desktop menu: the card gets its new height before the page is read
+  check('fix 1: a menu tab gives its card the new --seam-h before reading the panel', /showTab\(tab\)\) return;[\s\S]{0,600}setProperty\('--seam-h'[\s\S]{0,300}getComputedStyle\(side\)/.test(src('src/components/MenuSection.jsx')));
+  // 2 · the private form ignores the links field it does not show
+  check('fix 2: the private proposal form drops the hidden links field\'s error', /const PRIVATE_SPEC = \{[\s\S]{0,400}validate: \(step, d\) => \{\s*const \{ publicLinks, \.\.\.rest \} = validate\(step, d\);\s*return rest;/.test(src('src/components/EventProposalForm.jsx')));
+  // 3 · a stray "%" in the address
+  // (useHashLanding imports the deck's fold module, which plain node cannot
+  // load: its decode is checked in the source; the browser check loads /#100%)
+  check('fix 3: the landing\'s decode of the #hash is caught', /try \{ raw = decodeURIComponent\(hash\.replace\(\/\^#\/, ''\)\); \} catch \{ return null; \}/.test(src('src/hooks/useHashLanding.js')));
+  check('fix 3: the seam\'s hash fix catches a malformed #hash',/try \{ id = decodeURIComponent\(window\.location\.hash/.test(src('src/components/deck/seam/stage.js')));
+  // 4 · Safari 13: media queries with addListener only
+  const { onMediaChange } = await import('../src/lib/media.js');
+  const calls = [];
+  const oldMq = { addListener: (f) => calls.push(['add', f]), removeListener: (f) => calls.push(['remove', f]) };
+  const off = onMediaChange(oldMq, () => {});
+  off();
+  eq('fix 4: an old media query is listened to with addListener, and let go', calls.map((c) => c[0]).join(), 'add,remove');
+  const deckFiles = ['src/components/deck/Expand.jsx', 'src/components/deck/wide.js', 'src/components/deck/ambient.js'];
+  check('fix 4: no bare mq.addEventListener left in the deck', deckFiles.every((p) => !/\bmq\.addEventListener\(/.test(src(p))));
+  // 5 · a feed field of the wrong type
+  const FH = await import('../src/data/feed-helpers.js');
+  const bad = { en: 'x' };
+  eq('fix 5: an object for a title is skipped for the next string', FH.pickTitle({ title_en: bad, title_vi: 'Tên' }, 'EN'), 'Tên');
+  eq('fix 5: only objects: an empty title, not an object', FH.pickTitle({ title_en: bad, title_vi: bad }, 'VN'), '');
+  check('fix 5: description, qualifier and room name give strings only', FH.pickDescription({ description_en: bad }, 'EN') === '' && FH.pickQualifier({ qualifier_en: bad }, 'EN') === '' && FH.pickLocName({ name_en: bad, name_vi: 'Phòng' }, 'EN') === 'Phòng');
+  const { fundraisersView } = await import('../src/data/deck/fundraisers.js');
+  const fv = fundraisersView({ fundraisers: [{ title: bad, recipient: bad, heldOn: '2026-11-01', amountVnd: 5 }, null, 'x'] });
+  check('fix 5: a fundraiser row\'s text fields of the wrong type become null; junk rows go', fv.rows.length === 1 && fv.rows[0].title === null && fv.rows[0].recipient === null && fv.rows[0].heldOn === '2026-11-01');
+  // 6 · On the walls
+  const inside = src('src/components/deck/sections/InsideSection.jsx');
+  check('fix 6: Inside shows no gap box and no lone "On the walls" heading', !/import \{[^}]*\bGap\b/.test(inside) && !/S\('gapWalls'\)/.test(inside) && !/S\('walls'\)/.test(inside) && /href="#host"/.test(inside));
+  // 7 · the event pop-up says webapp
+  const { cfStr } = await import('../src/data/cal-feed.js');
+  const WORD = { EN: 'webapp', VN: 'webapp', RU: 'веб-прилож', UK: 'вебзастос', KO: '웹앱', JA: 'ウェブアプリ' };
+  check('fix 7: the pop-up\'s three webapp lines say the webapp, in all six languages', Object.entries(WORD).every(([l, w]) => ['rsvpInApp', 'appKicker', 'openApp'].every((k) => cfStr(l)[k].toLowerCase().includes(w))));
+  // 8 · event report: long series names wrap
+  const rcss = src('scripts/event-report/assets/report.css');
+  check('fix 8: the report\'s series names wrap a long word', /\.tp-name\{[^}]*overflow-wrap:anywhere/.test(rcss) && /\.ag li\{[^}]*overflow-wrap:anywhere/.test(rcss));
+  check('fix 8: the built report pages carry it', ['public/event-report/index.html', 'public/event-report/vn/index.html'].every((p) => /\.tp-name\{[^}]*overflow-wrap:anywhere/.test(src(p))));
+  // 9 · the lightbox fits its plate
+  check('fix 9: the lightbox has one column no wider than its plate', /\.lbx \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(src('src/index.css')));
+  // 10 · closing a dialog keeps the reader where they were
+  check('fix 10: closing a dialog holds the page where it was through the browser\'s fragment scroll', /const y = window\.scrollY;[\s\S]{0,400}const hold = \(\) =>[\s\S]{0,400}addEventListener\('scroll', hold/.test(src('src/hooks/useDialog.js')));
+  // 11 · card 08's chips
+  check('fix 11: card 08\'s chips take the tighter set on cards under 300px', /@container \(max-width: 300px\) \{\s*\.dk-chips > span \{[^}]*font-size: 10px/.test(src('src/deck.css')));
+}
+
 // ── summary ──────────────────────────────────────────────────────────────────
 if (failures.length) {
   console.error(`\nselftest: ${failures.length} FAILED, ${passed} passed`);

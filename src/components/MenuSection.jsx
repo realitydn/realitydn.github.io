@@ -232,6 +232,13 @@ export default function MenuSection({ lang, t, embedded = false }) {
       // under the card's header (at once: it reads as a tab switch).
       const show = (tab) => {
         if (!showTab(tab)) return;
+        // The card is now taller or shorter, but the Seam only re-reads its
+        // height a frame later (ResizeObserver): until then the sticky rule
+        // holds it at the OLD height, a taller card is pushed up, and the
+        // reading below would scroll the page back by the difference
+        // (~350px). Give the card its new height now (2.12.26).
+        const sec = tab.closest('.dk-sec');
+        if (sec && document.documentElement.hasAttribute('data-seam')) sec.style.setProperty('--seam-h', `${sec.offsetHeight}px`);
         const side = tab.closest('.dk-board-side');
         const panel = document.getElementById(tab.getAttribute('aria-controls'));
         if (!side || !panel) return;

@@ -391,6 +391,13 @@
     .dk-card .dk-t { font-size: 17px; }
     .dk-steps > span { font-size: 14px; }
   }
+  /* card 08's four chips take the same tighter set on any card under 300px:
+     in the wider set "INSTAGRAM" was cut at 810px and at most widths up to
+     1405px (2.12.26) */
+  @container (max-width: 300px) {
+    .dk-chips > span { gap: 4px; padding: 6px 4px; font-size: 10px; letter-spacing: .01em; }
+    .dk-chips svg { width: 13px; height: 13px; }
+  }
 }
 /* The compact card. !important because an "extra" keeps whatever display its
    own rule gives it (grid, flex, -webkit-box) at every other width. */

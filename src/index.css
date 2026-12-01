@@ -1086,7 +1086,10 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
    The ONE plate that does not invert with the theme: ink in both, like its
    scrim. Literals, not var(--fg) — at night --fg is cream, which painted the
    caption cream-on-cream. (Day values unchanged: --fg is ink there.) */
-.lbx { inset: 32px; border-width: 3px; display: grid; grid-template-rows: 1fr auto; padding: 0; background: #0d0905; color: #fffbf1; border-color: #0d0905; }
+/* (grid-template-columns: one column no wider than the plate. Left to auto,
+   the column took the content's width and the frame overhung a 390px phone
+   by ~40px, cut off at the screen edge; 2.12.26) */
+.lbx { inset: 32px; border-width: 3px; display: grid; grid-template-rows: 1fr auto; grid-template-columns: minmax(0, 1fr); padding: 0; background: #0d0905; color: #fffbf1; border-color: #0d0905; }
 .lbx .lbx-frame { position: relative; overflow: hidden; border-bottom: 3px solid var(--on-ink); }
 .lbx .lbx-cap { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 18px; font-family: var(--grotesk); font-size: 14px; font-variant-numeric: tabular-nums; }
 

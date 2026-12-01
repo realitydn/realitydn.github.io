@@ -75,7 +75,10 @@ const OPENS_ON_LOAD = {
 // or null when the hash is empty / not one of ours.
 export function landingTarget(hash) {
   if (!hash || hash === '#') return null;
-  const raw = decodeURIComponent(hash.replace(/^#/, '')).split('?')[0].trim().toLowerCase();
+  // (a stray "%" in the address, /#100%, must not throw: it blanked the page)
+  let raw;
+  try { raw = decodeURIComponent(hash.replace(/^#/, '')); } catch { return null; }
+  raw = raw.split('?')[0].trim().toLowerCase();
   if (!raw) return null;
   const id = ALIASES[raw] || raw;
   return { id, ...(PANELS[raw] || {}) };

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isStill } from './parts';
+import { onMediaChange } from '../../lib/media';
 
 // wide.js — HOW MUCH A CARD SHOWS DEPENDS ON THE SCREEN (25.11.26).
 //
@@ -44,8 +45,7 @@ export function useWide(size) {
     const mq = window.matchMedia(WIDE[size]);
     const sync = () => setOn(mq.matches);
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    return onMediaChange(mq, sync);
   }, [size]);
   return on;
 }

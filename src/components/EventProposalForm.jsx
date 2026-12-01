@@ -111,7 +111,17 @@ const PUBLIC_SPEC = {
   ...SPEC,
   steps: [[...SPEC.steps[0], PUBLIC_LINKS], SPEC.steps[1], SPEC.steps[2]],
 };
-const PRIVATE_SPEC = { ...SPEC, review: SPEC.review.filter((n) => n !== 'publicLinks') };
+// The private form has no links field (and sends none), so a value left in
+// it from the public form, or in a saved draft, must not stop step 1 with an
+// error the visitor cannot see (2.12.26).
+const PRIVATE_SPEC = {
+  ...SPEC,
+  review: SPEC.review.filter((n) => n !== 'publicLinks'),
+  validate: (step, d) => {
+    const { publicLinks, ...rest } = validate(step, d);
+    return rest;
+  },
+};
 
 export default function EventProposalForm({ t, lang, type = 'public', onSuccess }) {
   const f = (k) => t.use(`eventForm.${k}`);

@@ -228,7 +228,8 @@ export function createStage(seam) {
     // browser do its jump (the app listens for it), then correct it before
     // the next paint.
     const fix = () => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      let id = '';
+      try { id = decodeURIComponent(window.location.hash.replace(/^#/, '')); } catch { return; } // a stray "%"
       const el = id ? document.getElementById(id) : null;
       if (el && secsEl.contains(el)) el.scrollIntoView({ block: 'start' });
     };

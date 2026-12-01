@@ -47,6 +47,7 @@ import { createContext, createElement, useContext, useEffect, useMemo, useRef, u
 import { FACES, beatsOf, onBeat, pacesVersion } from '../../lib/beat';
 import { prefersReducedMotion } from '../../hooks/motion';
 import { isStill } from './parts';
+import { onMediaChange } from '../../lib/media';
 
 const SETTLE_MS = 900; // a face's first performance waits for the page to land
 const PULSE = 'dk-pulse';
@@ -266,8 +267,7 @@ export function useCompact() {
     const mq = window.matchMedia(COMPACT);
     const on = () => setCompact(mq.matches);
     on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
+    return onMediaChange(mq, on);
   }, []);
   return compact;
 }

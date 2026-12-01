@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { setFold, isFoldOpen } from './fold';
 import { isStill } from './parts';
 import { WIDE } from './wide';
+import { onMediaChange } from '../../lib/media';
 
 // Expand — the one fold on the deck page. A bar you tap; what it holds opens
 // under it (fold.js has the motion). Used wherever a card keeps the long
@@ -51,9 +52,9 @@ export default function Expand({
       }
     };
     sync();
-    mq.addEventListener('change', sync);
+    const off = onMediaChange(mq, sync);
     return () => {
-      mq.removeEventListener('change', sync);
+      off();
       d.classList.remove('is-flat');
     };
   }, [flatFrom]);

@@ -64,7 +64,18 @@ export const FUNDRAISER_STANDINS = [
   },
 ];
 
-const rowsOf = (doc) => (doc && Array.isArray(doc.fundraisers) ? doc.fundraisers.filter(Boolean) : []);
+// The card prints these as text: a field of another type in the feed (an
+// object where a title should be) becomes null rather than reaching React,
+// where it threw error #31 and blanked the page (2.12.26).
+const TEXT_FIELDS = ['title', 'title_vi', 'recipient', 'recipient_vi', 'summary', 'summary_vi', 'heldOn', 'handedOverOn'];
+const cleanRow = (r) => {
+  const out = { ...r };
+  for (const k of TEXT_FIELDS) if (k in out && typeof out[k] !== 'string') out[k] = null;
+  return out;
+};
+const rowsOf = (doc) => (doc && Array.isArray(doc.fundraisers)
+  ? doc.fundraisers.filter((r) => r && typeof r === 'object').map(cleanRow)
+  : []);
 const newestFirst = (a, b) => String(b.heldOn || '').localeCompare(String(a.heldOn || ''));
 
 // fundraisersView(doc, built) → what the card renders. `doc` is the feed as

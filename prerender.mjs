@@ -15,6 +15,9 @@ import { createServer } from 'http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+// The site's top bar on the event report (a page React doesn't render): taken
+// from the rendered guidelines pages below, see scripts/site-bar.mjs.
+import { EXTRACT, SOURCES, addSiteBar } from './scripts/site-bar.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, 'dist');
@@ -147,6 +150,8 @@ async function prerender() {
   // the loop, so every route after it silently never shipped — one slow page
   // could cost the other fourteen.
   const failed = [];
+  // the rendered top bar + card strip, per language, for the event report
+  const bars = {};
 
   for (const route of ALL_ROUTES) {
     const url = `http://localhost:${PORT}${route}`;
@@ -192,6 +197,8 @@ async function prerender() {
         // Wait a beat for any React effects to settle
         await new Promise((r) => setTimeout(r, 500));
 
+        if (SOURCES[route]) bars[SOURCES[route]] = await page.evaluate(EXTRACT).catch(() => null);
+
         let html = (await page.content()).replace(NOSCRIPT_RE, '');
         const preloads = [...chunks]
           .filter((p) => !html.includes(`"${p}"`))
@@ -228,6 +235,14 @@ async function prerender() {
 
   await browser.close();
   server.close();
+
+  // The event report wears the same bar. Never fails the build: if anything
+  // is missing, the report keeps its own header and the log says why.
+  try {
+    for (const line of await addSiteBar(DIST, bars)) console.log(`  ${line}`);
+  } catch (err) {
+    console.warn(`  site bar: not added to the event report — ${err.message}`);
+  }
 
   if (failed.length) {
     // Loud on purpose. There is no SPA catch-all in _redirects any more, so

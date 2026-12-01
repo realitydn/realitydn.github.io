@@ -865,6 +865,32 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   }
 }
 
+// ── the top bar on the event report (scripts/site-bar.mjs), 1.12.26 ─────────
+{
+  const B = await import('./site-bar.mjs');
+  const { readFileSync, existsSync } = await import('node:fs');
+  const header = '<header class="mh"><div class="mh-in"><span class="mh-lang"><!--site-bar:lang--></span><span class="mh-lg"><!--site-bar:theme--></span></div><div id="mobile-nav" class="mh-sheet" hidden><!--site-bar:theme--></div></header>';
+  const strip = '<nav class="dk-hand"><a href="/#events" class="dk-hand-a k-ink">x</a></nav>';
+  const page = '<!doctype html><html lang="vi" data-theme="light"><head><title>t</title></head><body>\n<div class="wrap">report</div>\n</body></html>';
+  const strings = await B.barStrings('VN');
+  check('site bar: the Vietnamese words are there', strings.playing && strings.open && strings.till.includes('{time}') && strings.theme && strings.theme.night);
+  const out = B.injectBar(page, { header, strip, code: 'VN', strings, cssHref: '/site-bar/bar.css?v=1', jsHref: '/site-bar/bar.js?v=1' });
+  check('site bar: the page is marked, so the report hides its own header', /<html class="has-site-bar" lang="vi"/.test(out));
+  check('site bar: one stylesheet, one script', (out.match(/\/site-bar\/bar\.css/g) || []).length === 1 && (out.match(/\/site-bar\/bar\.js/g) || []).length === 1);
+  check('site bar: the bar and the strip come first in <body>', /<body>\n<header class="mh" data-site-bar="[^"]+">[\s\S]*<\/header>\n<nav class="dk-hand">[\s\S]*<\/nav>\n\n<div class="wrap">/.test(out));
+  check('site bar: no placeholder is left', !out.includes('<!--site-bar:'));
+  eq('site bar: both Night switches are plain ones', (out.match(/data-site-theme/g) || []).length, 2);
+  check('site bar: the language list is the report\'s two, Vietnamese marked', out.includes('href="/event-report/" hreflang="en"') && /href="\/event-report\/vn\/" hreflang="vi" lang="vi" aria-current="page"/.test(out));
+  eq('site bar: a page that has it already is left alone', B.injectBar(out, { header, strip, code: 'VN', strings, cssHref: 'a', jsHref: 'b' }), out);
+  eq('site bar: a page without a <body> is left alone', B.injectBar('<p>x</p>', { header, strip, code: 'EN', strings, cssHref: 'a', jsHref: 'b' }), '<p>x</p>');
+  check('site bar: the words go in as data, escaped', !/data-site-bar="[^"]*"[^>]*"playing"/.test(out) && out.includes('&quot;playing&quot;'));
+  // The stylesheet the report gets is the bar's own file: it must not lean on
+  // a token only the site defines (the report has the brand's tokens only).
+  const css = readFileSync(new URL('../src/components/masthead.css', import.meta.url), 'utf8');
+  eq('site bar: masthead.css uses no site-only token', (css.match(/var\(--(lead|tkt-edge|kc|kon|action)\b/g) || []).join(), '');
+  check('site bar: the script the report loads is in public/', existsSync(new URL('../public/site-bar/bar.js', import.meta.url)));
+}
+
 // ── summary ──────────────────────────────────────────────────────────────────
 if (failures.length) {
   console.error(`\nselftest: ${failures.length} FAILED, ${passed} passed`);

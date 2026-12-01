@@ -98,7 +98,7 @@ function FirstScreen({ sel, now, handle }) {
   const words = String(t.use('heroTitle')).split(' / ');
   return (
     <div onClickCapture={stay}>
-      <Header lang="EN" mobileOpen={false} setMobileOpen={() => {}} t={t} deck={DECK} />
+      <Header lang="EN" mobileOpen={false} setMobileOpen={() => {}} t={t} home />
       <div className="dk">
         <section className="dk-hero">
           <div className="dk-hero-top">

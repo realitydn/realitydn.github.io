@@ -45,7 +45,9 @@ npm run build    # vite build + Puppeteer prerender (all 6 locales)
 │   │                    # MenuSection, VisitSection, GallerySection, InfoHostSection,
 │   │                    # EventProposalForm, ArtExhibitionForm, GetAppStrip, LangMenu,
 │   │                    # ThemeToggle, Footer, SEO, …
-│   │   └── deck/        # THE HOME PAGE — see "The home page: the deck" below
+│   │   ├── deck/        # THE HOME PAGE — see "The home page: the deck" below
+│   │   ├── masthead.css # the top bar + the card strip: every page, the event report too
+│   │   └── PageFrame.jsx  # the bar, the strip and the footer round every other page
 │   ├── deck.css         # the home page's styles (after index.css)
 │   ├── data/
 │   │   ├── deck/        # the home page's own data: event-audit.js (the event figures, read
@@ -75,6 +77,33 @@ down the page.
 
 - **Reorder, drop or recolour a card:** edit the list in `deck.js`. The
   numbers, the strip and the page follow.
+- **The top bar (1.12.26, Donald's pick "C · Now" of five options).**
+  `components/Header.jsx`: the wordmark in its box (and the ink strip from
+  640px), a live line, the webapp, the three socials, language and Night. On a
+  phone the live line is a ruled row of its own and the rest sits in a menu
+  (the webapp, the nine cards three across, the socials, Night). The live line
+  says what the building is doing this minute: the song on the speakers (the
+  now-playing feed), else the rooms in use and what's on in the first, else
+  what starts next. It links to card 01. The hero keeps its own "Open now", so
+  the line falls back to the hours only when neither feed has anything. The
+  bar scrolls away; the card strip (`deck/DeckHand.jsx`) is the sticky
+  navigation. Its styles are one self-contained file, `components/masthead.css`.
+- **Every other page wears the same bar and strip** (`components/PageFrame.jsx`:
+  the guidelines, the host guide, the 404 page), with the footer. There, the
+  strip's tabs, the menu's cards and the live line go to the home page's cards
+  (`/#menus`, `/vn/#menus` …). On the 404 page the language menu points at
+  each language's home.
+- **The event report** (`/event-report/`, `/event-report/vn/`) is plain HTML
+  written each week by `scripts/event-report/`, not a React page. The build
+  gives it the same bar: while `prerender.mjs` renders the guidelines pages it
+  takes their rendered bar and strip, and `scripts/site-bar.mjs` puts them on
+  the two report pages with the report's own two languages, copies
+  `masthead.css` to `dist/site-bar/bar.css`, and hides the report's own
+  wordmark row and floating Night button. `public/site-bar/bar.js` makes the
+  bar work there (the menu, the language list, Night, the live line: the song
+  or the hours; the rooms need the site's own code). If anything is missing,
+  the build says so and the report keeps its own header. On the dev server the
+  report is the raw file; look at it with `npm run build` and `npm run preview`.
 - **Change what a card shows:** each card is two small files —
   `deck/faces/<Name>Face.jsx` (the card on the table) and
   `deck/sections/<Name>Section.jsx` (the opened card).

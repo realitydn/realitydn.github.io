@@ -87,18 +87,18 @@ function HomePage({ lang }) {
           overlay, info, rules, host + both forms, menus, visit, gallery, the
           app strip, the "Come find out." call) now lives inside a card; the
           old Hero and DarkCTA components are no longer rendered.
-          The masthead scrolls away here (`deck`): the strip is the page's
-          sticky navigation, and two stuck bars would eat a phone's screen. */}
+          The top bar scrolls away (on every page): the strip is the sticky
+          navigation, and two stuck bars would eat a phone's screen. */}
       <Header
         lang={lang}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
         t={t}
-        deck={DECK}
+        home
       />
       <main id="main-content" tabIndex={-1} className="dk">
         <DeckHero t={t} lang={lang} />
-        <DeckHand t={t} />
+        <DeckHand t={t} lang={lang} />
         <div className="dk-secs">
           {DECK.map((card, i) => (
             <card.Section key={card.key} card={card} no={cardNo(i)} t={t} lang={lang} />

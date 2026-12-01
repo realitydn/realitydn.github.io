@@ -61,7 +61,7 @@ const PANELS = {
 //      and on a change of the address bar alike.
 //   2. A page LOADED on one of the hashes below also opens the fold named
 //      beside it: someone sent to /#info was sent to the answer to "can I
-//      just join in?". (A link on the page itself, such as the strip, only
+//      just join in?". (A link on the page itself, such as the bar's menu, only
 //      goes to the card: the card is the short version on purpose, and the
 //      fold is the next thing on it.) Since 25.11.26 the events card has no
 //      fold and the menu's chapters are the card itself, so /#events and

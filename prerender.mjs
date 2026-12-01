@@ -150,7 +150,7 @@ async function prerender() {
   // the loop, so every route after it silently never shipped — one slow page
   // could cost the other fourteen.
   const failed = [];
-  // the rendered top bar + card strip, per language, for the event report
+  // the rendered top bar, per language, for the event report
   const bars = {};
 
   for (const route of ALL_ROUTES) {

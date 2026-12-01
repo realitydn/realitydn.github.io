@@ -451,8 +451,8 @@
   .dk-hero-h1 { font-size: clamp(38px, 4.3vw, 62px); }
 }
 
-/* ── 5. The hand (the card strip) lives in components/masthead.css: every
-   page wears it, the event report included. ── */
+/* ── 5. (The card strip is gone, 1.12.26: the top bar stays at the top
+   and its menu holds the cards. components/masthead.css.) ── */
 
 /* ── 6. An opened card ── */
 .dk-secs { overflow-x: clip; padding-bottom: 24px; }
@@ -463,8 +463,9 @@
   --dk-edge: var(--tkt-edge);
   --dk-px: 6px;
 }
-section.dk-sec { scroll-margin-top: 50px; }
-.dk-anchor { display: block; height: 0; scroll-margin-top: 80px; }
+/* landings clear the top bar (--mh-h, masthead.css) */
+section.dk-sec { scroll-margin-top: var(--mh-h); }
+.dk-anchor { display: block; height: 0; scroll-margin-top: calc(var(--mh-h) + 30px); }
 
 /* The card is a DAY SCOPE in both themes: a ticket is cream at night too.
    Re-declaring the Day tokens here (the .tkt trick) makes every nested
@@ -703,7 +704,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 .dk-qr { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 .dk-qr img { flex: none; width: 132px; height: 132px; background: #fffbf1; border: 2px solid #0d0905; }
 .dk-qr > div { flex: 1; min-width: 200px; display: grid; gap: 8px; }
-.dk-rules { scroll-margin-top: 70px; }
+.dk-rules { scroll-margin-top: calc(var(--mh-h) + 20px); }
 
 /* ── 8. The old sections, embedded in a card. Their own frames (band, rule,
    heading, outer padding) are left out by each component's `embedded` /
@@ -1040,7 +1041,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 .dk-board { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 64px; align-items: start; }
 .dk-board-side {
   position: sticky;
-  top: calc(var(--seam-strip, 54px) + var(--seam-hh, 0px) + 24px);
+  top: calc(var(--seam-strip, var(--mh-h)) + var(--seam-hh, 0px) + 24px);
 }
 @media (max-height: 700px) { .dk-board-side { position: static; } }
 .dk-board-tabs { display: grid; }

@@ -7,7 +7,7 @@ import { LANGS, pathFor } from '../data/languages';
 // Cloudflare Pages serves with a real 404 status for any path that has no
 // file — so a typo is a 404, not a soft-404 copy of the homepage. The copy
 // localizes by URL prefix once React runs; the baked HTML is English.
-// It wears the site's top bar and card strip (PageFrame). Its language menu
+// It wears the site's top bar (PageFrame). Its language menu
 // (langHome) and the list below point at each language's home page: this
 // path's twins don't exist in any language either.
 export default function NotFound({ lang, t }) {

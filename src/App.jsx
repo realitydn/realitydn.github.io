@@ -2,7 +2,6 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import DeckHero from "./components/deck/DeckHero";
-import DeckHand from "./components/deck/DeckHand";
 import { DECK, cardNo } from "./components/deck/deck";
 import Footer from "./components/Footer";
 import SEO from "./components/SEO";
@@ -82,13 +81,13 @@ function HomePage({ lang }) {
       </a>
       {/* THE DECK (23.11.26). The home page is one list of cards —
           components/deck/deck.js — drawn three times: face up on the table
-          in the hero, as the sticky strip, and opened, one section each, down
-          the page. Everything the old stack of bands held (calendar + event
-          overlay, info, rules, host + both forms, menus, visit, gallery, the
-          app strip, the "Come find out." call) now lives inside a card; the
-          old Hero and DarkCTA components are no longer rendered.
-          The top bar scrolls away (on every page): the strip is the sticky
-          navigation, and two stuck bars would eat a phone's screen. */}
+          in the hero, in the top bar's menu, and opened, one section each,
+          down the page. Everything the old stack of bands held (calendar +
+          event overlay, info, rules, host + both forms, menus, visit,
+          gallery, the app strip, the "Come find out." call) now lives inside
+          a card; the old Hero and DarkCTA components are no longer rendered.
+          The top bar stays at the top at every scroll, on every page (Donald
+          1.12.26); it replaced the card strip that used to stick here. */}
       <Header
         lang={lang}
         mobileOpen={mobileOpen}
@@ -98,7 +97,6 @@ function HomePage({ lang }) {
       />
       <main id="main-content" tabIndex={-1} className="dk">
         <DeckHero t={t} lang={lang} />
-        <DeckHand t={t} lang={lang} />
         <div className="dk-secs">
           {DECK.map((card, i) => (
             <card.Section key={card.key} card={card} no={cardNo(i)} t={t} lang={lang} />

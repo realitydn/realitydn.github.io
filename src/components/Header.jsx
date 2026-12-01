@@ -20,8 +20,8 @@ import { FRESH_MS, POLL_MS, fetchNowPlaying, nowPlayingView } from '../data/deck
 // Its styles are components/masthead.css, which the event report shares, so
 // change them there.
 //
-//   [REALITY ▦▦▦] | live line …………… | [▯ WEBAPP] [WA] [IG] [FB] [EN▾] [☾]   lg up
-//   [REALITY]                    [▯] [EN▾] [☰]                              below lg
+//   [REALITY ▦▦▦] | live line …………… | [▯ WEBAPP] [WA] [IG] [FB] [EN▾] [☾] [☰]   lg up
+//   [REALITY]                    [▯] [EN▾] [☰]                                  below lg
 //   | live line …………………………………… ↓ |
 //
 // THE LIVE LINE says what the building is doing this minute: the song on
@@ -30,8 +30,13 @@ import { FRESH_MS, POLL_MS, fetchNowPlaying, nowPlayingView } from '../data/deck
 // "Open now · till 02:00", so the line only falls back to the open hours when
 // neither feed has anything. In the static HTML it states the hours.
 //
-// It scrolls away with the page: the card strip under the hero (DeckHand)
-// is the stuck navigation, on the home page and every other page.
+// IT STAYS AT THE TOP at every scroll, on every page, the live line included
+// (Donald 1.12.26: "I want the C to be the topbar at any scroll of the
+// site"). It replaced the card strip that used to stick under the hero, so
+// the nine cards are in its menu, at every width; on the home page the card
+// being read is marked there (aria-current, or the seam's data-seam-cur),
+// which is also what lib/track.js counts. Its height is --mh-h
+// (masthead.css): anything that lands under it clears that.
 //
 // `home`: the deck home page. Elsewhere the live line and the menu's cards
 // link to the home page's cards (/#events, /vn/#menus …), and the wordmark
@@ -83,6 +88,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
 
   // one feed for both lines (the desktop one and the phone row)
   const track = useBarNowPlaying(rootRef);
+  const current = useCurrentCard(home);
   const live = <Live t={t} lang={lang} track={track} />;
   const appUrl = (medium) => `${URLS.APP}/?utm_source=website&utm_medium=${medium}`;
   const socials = [
@@ -137,7 +143,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
             ref={toggleRef}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="mh-btn mh-sm"
+            className="mh-btn"
             aria-label={mobileOpen ? t.use('a11y.closeMenu') : t.use('a11y.openMenu')}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
@@ -152,23 +158,33 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
         {Icons.arrow('currentColor', home ? 'down' : 'right')}
       </a>
 
-      {/* The menu (below 1024px): the webapp, the nine cards three across,
-          then the socials and Night. Always in the page, hidden until opened:
-          the event report's copy of this bar (scripts/site-bar.mjs) is taken
-          from the prerendered HTML, so the menu has to be in it. */}
-      <div id="mobile-nav" className="mh-sheet mh-sm" hidden={!mobileOpen}>
+      {/* The menu, at every width: the nine cards three across. Below
+          1024px it is a sheet under the bar with the webapp first and the
+          socials and Night last (the row has no room for them); from 1024px
+          a panel under the menu button with the cards only. Always in the
+          page, hidden until opened: the event report's copy of this bar
+          (scripts/site-bar.mjs) is taken from the prerendered HTML, so the
+          menu has to be in it. */}
+      <div id="mobile-nav" className="mh-sheet" hidden={!mobileOpen}>
         <nav className="mh-sheet-in" aria-label={t.use('a11y.menu')}>
-          <a href={appUrl('header_menu')} target="_blank" rel="noreferrer" onClick={close} className="mh-btn mh-dark mh-label mh-wide">
+          <a href={appUrl('header_menu')} target="_blank" rel="noreferrer" onClick={close} className="mh-btn mh-dark mh-label mh-wide mh-sm">
             {Icons.app()}<span>{t.use('getApp.title')}</span>
           </a>
           <div className="mh-cards">
             {DECK.map((card) => (
-              <a key={card.key} href={at(card.id)} onClick={close} className="mh-btn">
+              <a
+                key={card.key}
+                href={at(card.id)}
+                onClick={close}
+                data-id={card.id}
+                aria-current={current === card.id ? 'true' : undefined}
+                className="mh-btn"
+              >
                 {t.use(`deck.cards.${card.key}.short`)}
               </a>
             ))}
           </div>
-          <div className="mh-foot">
+          <div className="mh-foot mh-sm">
             {socials.map((s) => (
               <a key={s.key} href={s.href} target="_blank" rel="noreferrer" onClick={close} className="mh-btn" aria-label={s.label}>
                 {s.icon()}
@@ -231,6 +247,35 @@ function Live({ t, lang, track }) {
     );
   }
   return <>{song}{ev}</>;
+}
+
+// The card being read on the home page, for the menu's "you are here" (the
+// seam marks it itself while it runs: deck/seam/stage.js). One
+// IntersectionObserver on a thin reading line 30% down the screen; the card
+// crossing it is current. No scroll listener.
+function useCurrentCard(on) {
+  const [active, setActive] = useState(null);
+  useEffect(() => {
+    if (!on || typeof IntersectionObserver === 'undefined') return undefined;
+    const ids = DECK.map((c) => c.id);
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!els.length) return undefined;
+    const seen = new Set();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) seen.add(e.target.id);
+          else seen.delete(e.target.id);
+        });
+        const hit = ids.filter((id) => seen.has(id));
+        setActive(hit.length ? hit[hit.length - 1] : null);
+      },
+      { rootMargin: '-30% 0px -69% 0px', threshold: 0 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [on]);
+  return active;
 }
 
 // The now-playing feed, asked every POLL_MS while the bar is on screen and

@@ -86,17 +86,20 @@ down the page.
   now-playing feed), else the rooms in use and what's on in the first, else
   what starts next. It links to card 01. The hero keeps its own "Open now", so
   the line falls back to the hours only when neither feed has anything. The
-  bar scrolls away; the card strip (`deck/DeckHand.jsx`) is the sticky
-  navigation. Its styles are one self-contained file, `components/masthead.css`.
-- **Every other page wears the same bar and strip** (`components/PageFrame.jsx`:
+  bar **stays at the top at every scroll**, the live line included (Donald
+  1.12.26); it replaced the card strip, so the nine cards are in its menu at
+  every width, and on the home page the card being read is marked there. Its
+  height is `--mh-h`: anything that lands under it clears that. Its styles are
+  one self-contained file, `components/masthead.css`.
+- **Every other page wears the same bar** (`components/PageFrame.jsx`:
   the guidelines, the host guide, the 404 page), with the footer. There, the
-  strip's tabs, the menu's cards and the live line go to the home page's cards
+  menu's cards and the live line go to the home page's cards
   (`/#menus`, `/vn/#menus` …). On the 404 page the language menu points at
   each language's home.
 - **The event report** (`/event-report/`, `/event-report/vn/`) is plain HTML
   written each week by `scripts/event-report/`, not a React page. The build
   gives it the same bar: while `prerender.mjs` renders the guidelines pages it
-  takes their rendered bar and strip, and `scripts/site-bar.mjs` puts them on
+  takes their rendered bar, and `scripts/site-bar.mjs` puts it on
   the two report pages with the report's own two languages, copies
   `masthead.css` to `dist/site-bar/bar.css`, and hides the report's own
   wordmark row and floating Night button. `public/site-bar/bar.js` makes the

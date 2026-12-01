@@ -297,7 +297,7 @@ export default function Calendar({ lang, embedded = false }) {
       <div className={embedded ? undefined : 'max-w-7xl mx-auto px-4 py-12'}>
       {/* The poster carousel is gone (the feed carries the visual weight now);
           its #events anchor lives on so header nav + old links still land here. */}
-      {!embedded && <div id="events" aria-hidden="true" style={{ scrollMarginTop: '90px' }} />}
+      {!embedded && <div id="events" aria-hidden="true" style={{ scrollMarginTop: 'calc(var(--mh-h, 79px) + 12px)' }} />}
       <div className="mb-8">
         {embedded ? (
           <h3 className="dk-sub">{C.title}</h3>

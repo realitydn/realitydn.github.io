@@ -10,7 +10,8 @@
 //   st.top[i]   viewport y of card i's top, as if nothing were held
 //   st.H[i]     its height                  st.headH[i]  its banner's height
 //   st.gap[i]   the rest after it: the gap in the flow before the next card
-//   st.vh / st.strip                        the screen, and the strip's height
+//   st.vh / st.strip                        the screen, and the top bar's height
+//                                           (the name is from the card strip it replaced)
 //
 // It also keeps everything that lands on an anchor honest while cards are
 // held (see "anchors + focus" below).
@@ -26,7 +27,8 @@ export function createStage(seam) {
   const html = document.documentElement;
   const secsEl = document.querySelector('.dk-secs');
   if (!secsEl) return null;
-  const hand = document.querySelector('.dk-hand');
+  // the top bar (Header.jsx), stuck to the top of the screen: the frame's top
+  const bar = document.querySelector('header.mh');
   const secs = Array.from(secsEl.children).filter((el) => el.classList.contains('dk-sec'));
   if (!secs.length) return null;
   const arts = secs.map((s) => s.querySelector('.dk-open'));
@@ -34,7 +36,7 @@ export function createStage(seam) {
   const bodies = secs.map((s) => s.querySelector('.dk-ob'));
 
   const st = {
-    html, secsEl, hand, secs, arts, heads, bodies, n: secs.length,
+    html, secsEl, bar, secs, arts, heads, bodies, n: secs.length,
     vh: 0, strip: 0,
     H: [], headH: [], off: [], top: [], gap: [],
     touched: false, // has the visitor started scrolling on their own?
@@ -45,7 +47,7 @@ export function createStage(seam) {
 
   st.measure = () => {
     st.vh = window.innerHeight;
-    st.strip = hand && getComputedStyle(hand).display !== 'none' ? hand.offsetHeight : 0;
+    st.strip = bar ? bar.offsetHeight : 0;
     html.style.setProperty('--seam-vh', `${st.vh}px`);
     html.style.setProperty('--seam-strip', `${st.strip}px`);
     secs.forEach((s, i) => {
@@ -82,10 +84,11 @@ export function createStage(seam) {
   };
 
   // ── the frame loop ──
-  // The strip's "you are here" mark, from natural positions (the strip's own
-  // scroll-spy reads rectangles, which are wrong while cards are held). Same
-  // reading line as DeckHand: 30% down the screen.
-  const tabs = hand ? Array.from(hand.querySelectorAll('.dk-hand-a')) : [];
+  // The "you are here" mark on the cards in the bar's menu, from natural
+  // positions (Header's own scroll-spy reads rectangles, which are wrong while
+  // cards are held). Same reading line: 30% down the screen. The menu lists
+  // the cards in the deck's order, as the sections are.
+  const tabs = bar ? Array.from(bar.querySelectorAll('.mh-cards [data-id]')) : [];
   let marked = -2;
   const markCurrent = () => {
     const y = st.vh * 0.3;
@@ -148,12 +151,12 @@ export function createStage(seam) {
   // A held card's rectangle is where it is held, so the browser's own "scroll
   // this into view" lands in the wrong place. While the seam runs, the jump
   // is worked out from the natural position instead. Everything that lands on
-  // an anchor goes through here: the strip, the mobile menu, the hero cards,
+  // an anchor goes through here: the bar's menu and live line, the hero cards,
   // useHashLanding (deep links such as /#proposal), the panel and form
   // scrolls inside the cards, a fold's close button.
   //
   // A LANDING IS HELD FOR A MOMENT. The page is still settling when someone
-  // taps a card on the first screen or a tab in the strip: the scroll there
+  // taps a card on the first screen or one in the bar's menu: the scroll there
   // passes "What's happening", which then asks for the song playing and grows
   // by a line; the feed may still be arriving. Anything that adds height
   // ABOVE the target after the jump was worked out leaves the page short of
@@ -177,7 +180,7 @@ export function createStage(seam) {
       st.measure();
       const y = st.naturalY(this); // (reads the natural tops)
       const h = this.getBoundingClientRect().height;
-      // Clear of the strip, and of the card's banner for anything in its body.
+      // Clear of the bar, and of the card's banner for anything in its body.
       let margin = px(getComputedStyle(this).scrollMarginTop);
       if (i >= 0 && this.closest('.dk-ob')) margin = Math.max(margin, st.strip + st.headH[i] + 8);
       const floor = st.vh - 24;

@@ -205,6 +205,13 @@ STRINGS = {
 
         'week_summary': 'Everything from the last seven days ({n} events)',
 
+        # folds (1.12.26): the bar over a long list, and what it says. Plain; Donald edits.
+        'per_day': 'Events each day',
+        'fold_days': 'Day by day',
+        'fold_series': 'All {n} series',
+        'n_series': '{n} series',
+        'fold_close': 'Close',
+
         'footer_method': (
             'Counted from REALITY’s own calendar: Google Calendar before 8.6.26, and the '
             'webapp’s public events feed since then. Private parties count in the totals but '
@@ -412,6 +419,12 @@ STRINGS = {
         'method_recurring': 'Chuỗi đã diễn ra từ ba lần trở lên',
 
         'week_summary': 'Tất cả sự kiện trong bảy ngày qua ({n} sự kiện)',
+
+        'per_day': 'Số sự kiện mỗi ngày',
+        'fold_days': 'Theo từng ngày',
+        'fold_series': 'Tất cả {n} chuỗi',
+        'n_series': '{n} chuỗi',
+        'fold_close': 'Đóng',
 
         'footer_method': (
             'Đếm từ lịch của chính REALITY: Google Calendar trước 8.6.26, và nguồn sự kiện '

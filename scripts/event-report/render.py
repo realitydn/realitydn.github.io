@@ -139,7 +139,8 @@ class Page:
         months, cur = [], date(t0.year, t0.month, 1)
         while cur <= t1:
             if cur > t0 and cur.month in (1, 4, 7, 10):
-                months.append(f'<span class="xlab" style="left:{px(cur) / W * 100:.2f}%">'
+                minor = ' xlab-q' if cur.month in (4, 10) else ''  # hidden on a narrow phone
+                months.append(f'<span class="xlab{minor}" style="left:{px(cur) / W * 100:.2f}%">'
                               f'{esc(self.month(cur))}</span>')
             cur = date(cur.year + (cur.month == 12), cur.month % 12 + 1, 1)
         win = ''
@@ -530,6 +531,9 @@ class Page:
         views = ''.join(
             f'<div class="view" id="view-{k}" data-view="{k}" role="tabpanel" aria-labelledby="tab-{k}">'
             f'<h2 class="vh">{esc(self._("tab_" + k))}</h2>{panels[k]}</div>' for k in VIEWS)
+        # The site's build (scripts/site-bar.mjs, from PR #29) injects the shared top bar and
+        # hides this page's own header by selector: `.masthead .top-row`, `.masthead
+        # .wordmark-row` and `#theme-toggle`. Keep those names, or the page shows two headers.
         return f'''<!DOCTYPE html>
 <html lang="{self.S['html_lang']}" data-theme="light">
 <head>

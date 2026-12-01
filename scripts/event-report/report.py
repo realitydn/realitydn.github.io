@@ -199,7 +199,7 @@ def build(a, feed_meta, private_patterns):
             if _d(e['date']) < start:
                 last_before[e['series']] = e['date']
         debut = sorted((s for s in in_window - prior if s not in private),
-                       key=lambda s: first_seen[s])
+                       key=lambda s: (first_seen[s], s.lower(), s))  # set order varies run to run
         returning = sorted(s for s in in_window & prior if s not in private and runs_by[s] > 1
                            and (start - _d(last_before[s])).days >= 60)
         return {

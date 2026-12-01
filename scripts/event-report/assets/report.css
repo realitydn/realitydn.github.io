@@ -328,3 +328,19 @@ a.st .st-name::after{content:"\00a0\2197";font-weight:500}
   .tp{padding:var(--space-2) var(--space-4)}
   .m-axis{font-size:9px}
 }
+@media(max-width:400px){
+  /* the four-column index doesn't fit a 320px phone: name + figures on one line, bar under it */
+  .ix-head,.ix-row{grid-template-columns:minmax(0,1fr) 52px 44px;grid-template-areas:"name count idx" "track track track";
+    column-gap:var(--space-2);row-gap:6px}
+  .ix-head{row-gap:0}
+  .ix-head>div:first-child,.ix-name{grid-area:name;min-width:0}
+  .ix-head>div:nth-child(2),.ix-count{grid-area:count;justify-self:end}
+  .ix-head>div:last-child,.ix-idx{grid-area:idx;justify-self:end}
+  .ix-head>.ix-scale{display:none}
+  .ix-head>div{font-size:10px;letter-spacing:.06em}
+  .ix-track{grid-area:track}
+}
+@media(max-width:480px){
+  /* quarterly month labels collide on a phone: keep January and July only */
+  .xlab-q{display:none}
+}

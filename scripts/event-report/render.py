@@ -613,20 +613,20 @@ ICON_SUN = ('<svg class="ti ti-sun" width="18" height="18" viewBox="0 0 24 24" f
 JS = """
 (function(){
   var tabs=document.querySelectorAll('.tab'),views=document.querySelectorAll('.view');
-  function show(name,focus){
+  function show(name,focus,keepHash){
     tabs.forEach(function(t){
       var on=t.dataset.view===name;
       t.classList.toggle('is-on',on);t.setAttribute('aria-selected',on?'true':'false');
       t.tabIndex=on?0:-1;if(on&&focus)t.focus();
     });
     views.forEach(function(v){v.classList.toggle('is-off',v.dataset.view!==name);});
-    try{history.replaceState(null,'','#'+name);}catch(e){}
+    if(!keepHash){try{history.replaceState(null,'','#'+name);}catch(e){}}
   }
   var names=['week','month','all'],start='';
   try{start=(location.hash||'').slice(1);}catch(e){}
   // A deep link to a section (#regulars) opens the panel that holds it.
   var target=start&&document.getElementById(start),inView=target&&target.closest&&target.closest('.view');
-  show(names.indexOf(start)>-1?start:(inView?inView.dataset.view:'month'));
+  show(names.indexOf(start)>-1?start:(inView?inView.dataset.view:'month'),false,!!inView);
   if(inView){target.scrollIntoView();}
   tabs.forEach(function(t,i){
     t.addEventListener('click',function(){show(t.dataset.view);});

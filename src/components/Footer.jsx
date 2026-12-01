@@ -4,7 +4,9 @@ import Logo from './Logo';
 import InkMotionMark from './InkMotionMark';
 import { URLS, STR } from '../data/translations';
 
-export default function Footer({ lang }) {
+// `extra`: one more control after the socials (the masthead lab's option A
+// puts the Night switch here; nothing passes it in production).
+export default function Footer({ lang, extra = null }) {
   const S = STR[lang];
   // New footer strings fall back to EN if a locale ever lacks the block.
   const F = S.footer || STR.EN.footer;
@@ -58,6 +60,7 @@ export default function Footer({ lang }) {
             >
               {Icons.facebook()} Facebook
             </a>
+            {extra}
           </div>
         </div>
       </div>

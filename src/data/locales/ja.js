@@ -444,7 +444,8 @@ export default {
     "stayInTouch": "つながろう",
     "joinCommunity": "コミュニティに参加",
     "scanWA": "スキャンしてWhatsAppに参加",
-    "qrAlt": "QRコード:REALITYのWhatsAppコミュニティに参加"
+    "qrAlt": "QRコード:REALITYのWhatsAppコミュニティに参加",
+    "counting": "このサイトは訪問数とタップ数だけを数えます。Cookieは使いません。"
   },
   "visit": {
     "directions": "ルート案内",

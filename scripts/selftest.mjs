@@ -715,6 +715,143 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check(`deck: the home page says "webapp", never "the app" ${JSON.stringify(saysApp)}`, saysApp.length === 0);
 }
 
+// ── the site's own counting (lib/track.js), 1.12.26 ─────────────────────────
+// The list of beacons, the link sorter and the on/off rule are pure; the
+// sender is run here against a fake browser to see what leaves, and when.
+{
+  const T = await import('../src/lib/track.js');
+  const { readFileSync, readdirSync, statSync } = await import('node:fs');
+  const srcDir = new URL('../src/', import.meta.url);
+  const read = (rel) => readFileSync(new URL(rel, srcDir), 'utf8');
+
+  // the list
+  const deckIds = [...read('components/deck/deck.js').matchAll(/\{ key: '[a-z]+',\s+id: '([a-z]+)'/g)].map((m) => m[1]);
+  eq('track: the nine card keys are deck.js\'s ids, in its order', T.CARDS.join(), deckIds.join());
+  eq('track: nine cards', T.CARDS.length, 9);
+  eq('track: the six languages', T.LANG_CODES.join(), 'en,vi,ru,uk,ko,ja');
+  eq('track: a page view is exactly these four fields', JSON.stringify(T.beaconFor('view', 'page', 'en')), '{"kind":"view","surface":"site","target":"page","lang":"en"}');
+  check('track: every page, card and tap on the list is sendable',
+    Object.values(T.PAGES).every((t) => T.beaconFor('view', t, 'vi'))
+    && T.CARDS.every((k) => T.beaconFor('view', 'card:' + k, 'ko'))
+    && T.TAPS.every((t) => T.beaconFor('click', t, 'ja')));
+  check('track: every known webapp medium is sendable', T.MEDIUMS.every((m) => T.beaconFor('click', 'webapp:' + m, 'en')));
+  eq('track: a target that is not on the list is not sent', T.beaconFor('click', 'newsletter', 'en'), null);
+  eq('track: a card that is not in the deck is not sent', T.beaconFor('view', 'card:nope', 'en'), null);
+  eq('track: a tap is not a view', T.beaconFor('view', 'whatsapp', 'en'), null);
+  eq('track: a view is not a tap', T.beaconFor('click', 'page', 'en'), null);
+  eq('track: an unknown kind is not sent', T.beaconFor('hover', 'page', 'en'), null);
+  eq('track: an unknown language is not sent', T.beaconFor('view', 'page', 'xx'), null);
+  eq('track: a medium cannot carry free text', T.beaconFor('click', 'webapp:Hello there <b>', 'en'), null);
+  eq('track: only webapp takes a suffix', T.beaconFor('click', 'whatsapp:header', 'en'), null);
+
+  // pages and languages
+  eq('track: the home page', T.pageTarget('/'), 'page');
+  eq('track: the home page in Vietnamese', T.pageTarget('/vn/'), 'page');
+  eq('track: the guidelines', T.pageTarget('/ru/event-guidelines/'), 'page:guidelines');
+  eq('track: the host guide', T.pageTarget('/host-guide'), 'page:host-guide');
+  eq('track: a page that is not on the list (404) is not counted', T.pageTarget('/no-such-page'), null);
+  eq('track: /vn/ is "vi"', T.langOf('/vn/'), 'vi');
+  eq('track: / is "en"', T.langOf('/'), 'en');
+  eq('track: /uk/event-guidelines/ is "uk"', T.langOf('/uk/event-guidelines/'), 'uk');
+
+  // links
+  const L = (href) => T.linkTarget(href, 'https://realitydn.com');
+  eq('track link: the webapp with its medium', L('https://app.realitydn.com/?utm_source=website&utm_medium=header'), 'webapp:header');
+  eq('track link: the webapp with no medium', L('https://app.realitydn.com/events/abc'), 'webapp');
+  eq('track link: an event page in the webapp keeps its medium', L('https://app.realitydn.com/events/abc?utm_source=website&utm_medium=event_overlay'), 'webapp:event_overlay');
+  eq('track link: a medium that is not plain is dropped, the tap still counts', L('https://app.realitydn.com/?utm_medium=a%20b%3Cscript%3E'), 'webapp');
+  eq('track link: the fundraising record', L('https://app.realitydn.com/fundraisers'), 'fundraiser');
+  eq('track link: one fundraiser', L('https://app.realitydn.com/fundraisers/charaoke'), 'fundraiser');
+  eq('track link: the calendar file is not counted', L('https://app.realitydn.com/api/feed/v1/events.ics'), null);
+  eq('track link: WhatsApp', L('https://chat.whatsapp.com/KxJVFwOv89A22qSLfO98nO'), 'whatsapp');
+  eq('track link: Instagram', L('https://www.instagram.com/reality.dn/'), 'instagram');
+  eq('track link: Facebook', L('https://www.facebook.com/realitybarcafedanang/'), 'facebook');
+  eq('track link: email', L('mailto:reality.dn@gmail.com'), 'email');
+  eq('track link: directions', L('https://maps.google.com/?cid=9022999249739857995'), 'directions');
+  eq('track link: the menu PDF', L('https://realitydn.com/menu-drinks-vi.pdf'), 'menu_pdf');
+  eq('track link: the event report', L('/event-report/vn/'), 'event_report');
+  eq('track link: an in-page jump is not counted', L('#menus'), null);
+  eq('track link: the guidelines page is a page view, not a tap', L('/event-guidelines/'), null);
+  eq('track link: a look-alike host is not the webapp', L('https://app.realitydn.com.example.org/?utm_medium=header'), null);
+  eq('track link: a look-alike of Instagram is not Instagram', L('https://notinstagram.com/x'), null);
+  eq('track link: some other site', L('https://example.org/'), null);
+  eq('track link: javascript: is nothing', L('javascript:void(0)'), null);
+  check('track link: every link target is on the list', [
+    'https://app.realitydn.com/?utm_medium=footer', 'https://app.realitydn.com/fundraisers', 'https://chat.whatsapp.com/x',
+    'https://instagram.com/x', 'https://facebook.com/x', 'mailto:a@b.c', 'https://maps.google.com/?cid=1', '/menu-drinks-en.pdf', '/event-report/',
+  ].every((h) => T.beaconFor('click', L(h), 'en')));
+
+  // every utm_medium the site's own links carry is in MEDIUMS
+  const walk = (dir) => readdirSync(new URL(dir, srcDir)).flatMap((n) => {
+    const rel = dir + n;
+    if (statSync(new URL(rel, srcDir)).isDirectory()) return n === 'lab' ? [] : walk(rel + '/');
+    return /\.jsx?$/.test(n) ? [rel] : [];
+  });
+  const used = new Set();
+  for (const rel of walk('components/')) {
+    const text = read(rel);
+    for (const m of text.matchAll(/utm_medium=([a-z0-9_]+)/g)) used.add(m[1]);
+    for (const m of text.matchAll(/\b(?:appUrl|utm)\('([a-z0-9_]+)'\)/g)) used.add(m[1]);
+    for (const m of text.matchAll(/\bappHref\([^,()]+,\s*'([a-z0-9_]+)'\)/g)) used.add(m[1]);
+    for (const m of text.matchAll(/medium = '([a-z0-9_]+)'/g)) used.add(m[1]);
+  }
+  eq('track: every utm_medium in the source is in MEDIUMS (add it there)', [...used].filter((m) => !T.MEDIUMS.includes(m)).join(), '');
+  eq('track: MEDIUMS names nothing the source no longer uses', T.MEDIUMS.filter((m) => !used.has(m)).join(), '');
+
+  // on / off
+  const live = { hostname: 'realitydn.com', prerender: false, webdriver: false, dnt: false, gpc: false };
+  check('track: on at realitydn.com', T.trackingAllowed(live));
+  check('track: off on localhost', !T.trackingAllowed({ ...live, hostname: 'localhost' }));
+  check('track: off on 127.0.0.1', !T.trackingAllowed({ ...live, hostname: '127.0.0.1' }));
+  check('track: off on a pages.dev preview', !T.trackingAllowed({ ...live, hostname: 'realitydn.pages.dev' }));
+  check('track: off in the prerender', !T.trackingAllowed({ ...live, prerender: true }));
+  check('track: off under an automated browser', !T.trackingAllowed({ ...live, webdriver: true }));
+  check('track: off under Do Not Track', !T.trackingAllowed({ ...live, dnt: true }));
+  check('track: off under Global Privacy Control', !T.trackingAllowed({ ...live, gpc: true }));
+  check('track: off with nothing known', !T.trackingAllowed());
+
+  // the sender, against a fake browser
+  const prevWindow = globalThis.window;
+  const prevFetch = globalThis.fetch;
+  const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const run = async (tag, { win = {}, nav = {} }, act) => {
+    const calls = [];
+    globalThis.window = { location: { hostname: 'realitydn.com', pathname: '/vn/', search: '', origin: 'https://realitydn.com' }, ...win };
+    Object.defineProperty(globalThis, 'navigator', { value: { webdriver: false, ...nav }, configurable: true, writable: true });
+    globalThis.fetch = (url, opt) => { calls.push({ url, opt }); return Promise.resolve({ ok: true }); };
+    const M = await import('../src/lib/track.js?case=' + tag);
+    act(M);
+    return calls;
+  };
+  try {
+    const sent = await run('live', {}, (M) => {
+      M.trackPage('/vn/'); M.trackPage('/vn/'); M.view('card:menus'); M.view('card:menus');
+      M.tap('whatsapp'); M.tap('whatsapp'); M.tap('webapp:header'); M.tap('not_on_the_list'); M.view('card:nope');
+    });
+    eq('track send: a view once per load, a tap every time, nothing off the list', sent.map((c) => JSON.parse(c.opt.body).target).join(), 'page,card:menus,whatsapp,whatsapp,webapp:header');
+    const first = sent[0] || { opt: {} };
+    eq('track send: to the webapp\'s collector', first.url, 'https://app.realitydn.com/api/analytics/collect');
+    eq('track send: the body', first.opt.body, '{"kind":"view","surface":"site","target":"page","lang":"vi"}');
+    check('track send: POST, no cookies, survives leaving the page, no preflight',
+      first.opt.method === 'POST' && first.opt.credentials === 'omit' && first.opt.keepalive === true && first.opt.mode === 'no-cors'
+      && /^text\/plain/.test(first.opt.headers['Content-Type']));
+    const all = (M) => { M.trackPage('/'); M.view('card:events'); M.tap('whatsapp'); M.tap('proposal_sent'); };
+    eq('track send: nothing in the prerender', (await run('prerender', { win: { __PRERENDER__: true } }, all)).length, 0);
+    eq('track send: nothing on localhost', (await run('localhost', { win: { location: { hostname: 'localhost', pathname: '/', search: '' } } }, all)).length, 0);
+    eq('track send: nothing under an automated browser', (await run('webdriver', { nav: { webdriver: true } }, all)).length, 0);
+    eq('track send: nothing under Do Not Track', (await run('dnt', { nav: { doNotTrack: '1' } }, all)).length, 0);
+    eq('track send: nothing under Global Privacy Control', (await run('gpc', { nav: { globalPrivacyControl: true } }, all)).length, 0);
+    eq('track send: a dev-only ?track= address means nothing outside a dev server', (await run('devhook', { win: { location: { hostname: 'localhost', pathname: '/', search: '?track=https://example.org/c' } } }, all)).length, 0);
+    const flood = await run('flood', {}, (M) => { for (let i = 0; i < 500; i++) M.tap('whatsapp'); });
+    check('track send: a runaway loop is capped', flood.length > 0 && flood.length <= 100);
+    const throws = await run('throws', {}, (M) => { globalThis.fetch = () => { throw new Error('blocked'); }; M.tap('whatsapp'); M.trackPage('/'); });
+    eq('track send: a failing request never reaches the page', throws.length, 0);
+  } finally {
+    globalThis.window = prevWindow; globalThis.fetch = prevFetch;
+    if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav); else delete globalThis.navigator;
+  }
+}
+
 // ── summary ──────────────────────────────────────────────────────────────────
 if (failures.length) {
   console.error(`\nselftest: ${failures.length} FAILED, ${passed} passed`);

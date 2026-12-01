@@ -9,6 +9,7 @@ import EventProposalForm from './EventProposalForm';
 import ArtExhibitionForm from './ArtExhibitionForm';
 import Reveal from './Reveal';
 import { scrollBehavior } from '../hooks/motion';
+import { tap } from '../lib/track';
 
 // Wrap the public-events cross-references ("How REALITY Can Help with
 // Promotion" and "brand guidelines") with links to the full Event Guidelines
@@ -175,6 +176,7 @@ export default function InfoHostSection({ t, lang, only = null, titled = true, i
   // `block`: 'nearest' from the button beside the form; 'start' from the
   // action at the top of the host card, which is a screen or two above it.
   const openForm = (type, block = 'nearest') => {
+    tap('proposal_open'); // counting (lib/track.js)
     setSubmittedFlavor(null);
     setOpenForms((o) => ({ ...o, [type]: true }));
     requestAnimationFrame(() => {
@@ -183,6 +185,7 @@ export default function InfoHostSection({ t, lang, only = null, titled = true, i
   };
 
   const handleSuccess = (flavor) => {
+    tap('proposal_sent'); // counting (lib/track.js): the form was accepted
     setSubmittedFlavor(flavor);
     requestAnimationFrame(() => {
       formAreaRef.current?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });

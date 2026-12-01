@@ -100,6 +100,19 @@ down the page.
   the feed; its log says which was used. The same record is written into
   `llms.txt` and `llms-full.txt` (`scripts/build-seo-files.mjs`). A fact a
   row doesn't have is a `<Gap>` — a dashed tag on the page — never a guess.
+- **What the site counts** (1.12.26). Two counters, neither with cookies:
+  Cloudflare Web Analytics (visits, pages, referrers, countries; switched on
+  for the Pages project in the Cloudflare dashboard, no code here) and the
+  site's own taps, sent to the webapp's Analytics page. Every beacon the site
+  can send is named in one file, `src/lib/track.js`: a view per page, a view
+  the first time each card is read, and a tap for the links and actions on
+  its list. A beacon is four fields (`kind`, `surface: "site"`, `target`,
+  `lang`), with no id and no cookie. It is off on localhost, on previews, in
+  the prerender and under Do Not Track or Global Privacy Control. To add a
+  tap: add its name to the list in `track.js` (and tell the webapp, whose
+  collector matches the list), then call `tap('name')`; a new link to the
+  webapp, WhatsApp and the like is counted with no code at all. The footer
+  says so in one line (`footer.counting`).
 - **The Our menu card** rolls through the whole menu, not only the cocktails
   (coffee, matcha, juice, beer, tea, water), and every drink says what kind
   it is, from the menu's own section labels. The drinks are the `PICKS` list

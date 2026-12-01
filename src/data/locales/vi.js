@@ -444,7 +444,8 @@ export default {
     "stayInTouch": "Giữ liên lạc",
     "joinCommunity": "Tham gia cộng đồng",
     "scanWA": "Quét mã để vào WhatsApp",
-    "qrAlt": "Mã QR: tham gia cộng đồng WhatsApp của REALITY"
+    "qrAlt": "Mã QR: tham gia cộng đồng WhatsApp của REALITY",
+    "counting": "Trang web này chỉ đếm lượt truy cập và lượt bấm, không dùng cookie."
   },
   "visit": {
     "directions": "Chỉ đường",

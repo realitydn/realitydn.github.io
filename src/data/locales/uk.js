@@ -444,7 +444,8 @@ export default {
     "stayInTouch": "Будьмо на зв'язку",
     "joinCommunity": "Приєднуйтеся до нас",
     "scanWA": "Скануйте, щоб приєднатися до WhatsApp",
-    "qrAlt": "QR-код: спільнота REALITY у WhatsApp"
+    "qrAlt": "QR-код: спільнота REALITY у WhatsApp",
+    "counting": "Сайт рахує відвідування та натискання — без cookie."
   },
   "visit": {
     "directions": "Маршрут",

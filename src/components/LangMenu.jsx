@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { LANGS, langByCode, pathFor, stripLangPrefix } from '../data/languages';
 import { STR, loadLocale } from '../data/translations';
 import { loadMenu } from '../data/menu-i18n';
+import { tap } from '../lib/track';
 
 /**
  * LangMenu — the language switcher, grown from the old EN↔VN toggle into a
@@ -85,6 +86,7 @@ export default function LangMenu({ lang, compact = false }) {
               hrefLang={l.iso}
               lang={l.iso}
               aria-current={active ? 'page' : undefined}
+              onClick={() => { if (!active) tap('lang_switch'); }}
               onPointerEnter={() => prefetch(l.code)}
               onFocus={() => prefetch(l.code)}
               className={`flex items-baseline gap-2 px-4 py-2.5 font-title text-xs tracking-[0.08em] transition-colors ${

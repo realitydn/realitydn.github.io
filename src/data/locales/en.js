@@ -446,7 +446,8 @@ export default {
     "stayInTouch": "Stay in touch",
     "joinCommunity": "Join our community",
     "scanWA": "Scan to join WhatsApp",
-    "qrAlt": "QR code: join the REALITY WhatsApp community"
+    "qrAlt": "QR code: join the REALITY WhatsApp community",
+    "counting": "This site counts visits and taps, without cookies."
   },
   "visit": {
     "directions": "Directions",

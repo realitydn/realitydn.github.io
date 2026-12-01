@@ -24,6 +24,22 @@
 # Static assets with stable filenames (images, PDFs) get a day of caching.
 # Internal tools revalidate on every load.
 
+# Analytics and this file (1.12.26)
+# ---------------------------------
+# There is NO Content-Security-Policy here, so nothing in this file stands in
+# the way of either counter:
+#   - Cloudflare Web Analytics (switched on per Pages project in the
+#     dashboard, injected by Cloudflare): loads
+#     https://static.cloudflareinsights.com/beacon.min.js and reports to
+#     https://cloudflareinsights.com/cdn-cgi/rum
+#   - the site's own taps (src/lib/track.js): POST to
+#     https://app.realitydn.com/api/analytics/collect
+# If a Content-Security-Policy is ever added, it must allow those three:
+#   script-src  https://static.cloudflareinsights.com
+#   connect-src https://cloudflareinsights.com https://app.realitydn.com
+# Also: Cloudflare does not inject its beacon into a response whose
+# Cache-Control is "public, no-transform" — do not set that on HTML.
+
 # Every response: security headers. HSTS without includeSubDomains — not
 # every realitydn.com subdomain is known to be HTTPS-only.
 /*

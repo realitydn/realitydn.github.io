@@ -19,6 +19,7 @@ import { buildFaq } from "./data/faq";
 import useFeed from "./hooks/useFeed";
 import useHashLanding from "./hooks/useHashLanding";
 import useSeam from "./components/deck/seam";
+import { trackPage, installLinkTaps, installCardViews } from "./lib/track";
 
 // Builds the `t` helper from a language code. Callers use `t.use('path.to.key')`.
 // The catalogue must be loaded — every route renders under <Localized>, which
@@ -64,6 +65,9 @@ function HomePage({ lang }) {
   // The page's scroll: one card gives way to the next along a travelling
   // line (components/deck/seam/). Plain scroll with no JS or reduced motion.
   useSeam(lang);
+  // Counting (lib/track.js): each section, the first time it is the one being
+  // read. Off in the prerender, on localhost and under Do Not Track.
+  useEffect(() => installCardViews(), []);
 
   return (
     <div className="min-h-screen">
@@ -120,6 +124,11 @@ function Localized({ lang, menu = false, children }) {
 }
 
 export default function App() {
+  // Counting (lib/track.js): one view per page, and every followed link that
+  // is on its list. No cookies, no ids; off outside the live site.
+  const { pathname } = useLocation();
+  useEffect(() => { trackPage(pathname); }, [pathname]);
+  useEffect(() => installLinkTaps(), []);
   return (
     // fallback={null}: only reachable if a chunk is somehow not preloaded —
     // see Localized above.

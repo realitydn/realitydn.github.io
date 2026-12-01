@@ -444,7 +444,8 @@ export default {
     "stayInTouch": "소식 받기",
     "joinCommunity": "커뮤니티 참여",
     "scanWA": "스캔해서 WhatsApp 참여하기",
-    "qrAlt": "QR 코드: REALITY WhatsApp 커뮤니티 참여"
+    "qrAlt": "QR 코드: REALITY WhatsApp 커뮤니티 참여",
+    "counting": "이 사이트는 방문 수와 탭 수만 셉니다. 쿠키는 쓰지 않아요."
   },
   "visit": {
     "directions": "길찾기",

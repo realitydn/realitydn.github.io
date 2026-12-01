@@ -135,6 +135,11 @@ export default function Footer({ lang }) {
             <p className="text-center text-xs font-body" style={{ color: 'var(--fg-faint)' }}>
               © {new Date().getFullYear()} REALITY · 86 Mai Thúc Lân, Đà Nẵng · realitydn.com
             </p>
+            {/* What the site counts (lib/track.js + Cloudflare Web Analytics):
+                the one place the site says so. */}
+            <p className="text-center text-xs font-body mt-1" style={{ color: 'var(--fg-faint)' }}>
+              {F.counting || STR.EN.footer.counting}
+            </p>
           </div>
         </div>
       </div>

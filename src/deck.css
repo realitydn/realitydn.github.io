@@ -10,10 +10,11 @@
    to the deck; no new colours, no radius, no blur.
 
      1  colour keys          .k-*
-     2  masthead on the deck .dk-mast
+     2  (the top bar, the card strip and the Live Pulse are in
+         components/masthead.css: the event report wears them too)
      3  the hero + the table .dk-hero  .dk-table  .dk-card
      4  what sits on a face  .dk-num .dk-mb .dk-roll .dk-spark …
-     5  the hand             .dk-hand
+     5  (the hand: components/masthead.css)
      6  an opened card       .dk-sec  .dk-open  (the scroll between
                              them: components/deck/seam/seam.css)
      7  inside the sections  building, steps, audit, giving …
@@ -46,17 +47,9 @@
 .dk-block { display: block; }
 .dk-only-compact { display: none; }
 
-/* Live Pulse — the one loop. A small square that beats ahead of anything
-   true right now. Scale only. One swell is 2 s: two beats of the page's
-   clock (lib/beat.js; keep it a whole number of beats if BEAT_MS changes),
-   and deck/ambient.js keeps every square in phase with that clock. */
-.dk-pulse {
-  display: inline-block; width: 9px; height: 9px; margin-right: 8px;
-  background: var(--red); animation: dk-pulse 2s var(--ease-snap) infinite;
-}
+/* Live Pulse (.dk-pulse) is defined in components/masthead.css: the top bar
+   carries one too. On a red or pink card it is cream. */
 .k-red .dk-pulse, .k-pink .dk-pulse { background: #fffbf1; }
-.dk-pulse-off { background: transparent; box-shadow: inset 0 0 0 2px currentColor; animation: none; }
-@keyframes dk-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
 
 /* A marked gap — a fact we don't have yet (parts.jsx <Gap>). */
 .dk-gap {
@@ -67,17 +60,6 @@
 /* A marker square ahead of an ink word (coloured words on cream: the colour
    rides the marker). Here: yellow, the deal's job. */
 .dk-mark { display: inline-block; width: .62em; height: .62em; margin-right: 6px; background: var(--yellow); box-shadow: inset 0 0 0 1.5px currentColor; }
-
-/* ── 2. The masthead on the deck page: not a bar — the top of the hero. It
-   scrolls away; the wordmark sits in its box. ── */
-.dk-mast { border-bottom: 0; }
-/* same measure as the hero under it, so the wordmark box sits over the words */
-.dk-mast-in { max-width: 1368px; margin: 0 auto; padding: 12px 16px; }
-@media (min-width: 761px) { .dk-mast-in { padding: 14px 32px; } }
-.dk-wmb { background: var(--fg); padding: 7px 0; line-height: 0; }
-/* the vector has air built into its viewBox; trim it so the box pads evenly */
-.dk-wmb svg { margin: 0 -3px 0 -6px; }
-.dk-wmb:focus-visible { background-color: var(--fg); }
 
 /* ── 3. The hero ── */
 .dk-hero {
@@ -469,32 +451,8 @@
   .dk-hero-h1 { font-size: clamp(38px, 4.3vw, 62px); }
 }
 
-/* ── 5. The hand: every card, always within reach. Navigation, so it sits
-   on the page (ink at night), under 3px chrome rules. ── */
-.dk-hand {
-  position: sticky; top: 0; z-index: 30;
-  display: flex; overflow-x: auto; scrollbar-width: none;
-  background: var(--bg); color: var(--fg);
-  border-top: 3px solid var(--fg); border-bottom: 3px solid var(--fg);
-}
-.dk-hand::-webkit-scrollbar { display: none; }
-.dk-hand-a {
-  flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 8px 14px;
-  border-right: 1.5px solid var(--hairline);
-  font: 700 12px/1.2 var(--mont); letter-spacing: .1em; text-transform: uppercase;
-  white-space: nowrap; text-decoration: none;
-}
-.dk-hand-a:last-child { border-right: 0; }
-.dk-hand-a i { width: 12px; height: 16px; flex: none; background: var(--kc); border: 1.5px solid var(--fg); }
-.dk-hand-a:hover { background: var(--surface-2); }
-/* the card being read: blue's job (selected / active nav) */
-.dk-hand-a[aria-current="true"] { box-shadow: inset 0 -5px 0 var(--lead); }
-/* a plate would be clipped by the scrolling strip: the ink outline instead */
-.dk-hand-a:focus-visible {
-  outline: 2px solid var(--fg); outline-offset: -5px;
-  transform: none; box-shadow: none; background-color: var(--bg);
-}
+/* ── 5. The hand (the card strip) lives in components/masthead.css: every
+   page wears it, the event report included. ── */
 
 /* ── 6. An opened card ── */
 .dk-secs { overflow-x: clip; padding-bottom: 24px; }
@@ -1143,11 +1101,9 @@ a.dk-rm:focus-visible { background-color: var(--red); }
    under 90px wide there, and the compact face no longer fits it: the building
    ran into its title, and so did the four icons. So the cards are taller for
    their width, the titles a size down (so "WHAT'S ON" keeps to one line), and
-   the two crowded faces drawn smaller. The masthead gives up a little padding
-   so its last button is not cut off. ── */
+   the two crowded faces drawn smaller. (The top bar's own 340px rules are
+   in components/masthead.css.) ── */
 @media (max-width: 340px) {
-  .dk-mast-in { padding: 10px; }
-  .dk-mast .dk-wmb svg { height: 20px; }
   .dk-hero { padding-left: 10px; padding-right: 10px; }
   .dk-table { gap: 8px; }
   .dk-card { aspect-ratio: 1 / 1.3; --dk-cpx: 3px; }

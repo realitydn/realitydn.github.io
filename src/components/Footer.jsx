@@ -4,9 +4,7 @@ import Logo from './Logo';
 import InkMotionMark from './InkMotionMark';
 import { URLS, STR } from '../data/translations';
 
-// `extra`: one more control after the socials (the masthead lab's option A
-// puts the Night switch here; nothing passes it in production).
-export default function Footer({ lang, extra = null }) {
+export default function Footer({ lang }) {
   const S = STR[lang];
   // New footer strings fall back to EN if a locale ever lacks the block.
   const F = S.footer || STR.EN.footer;
@@ -60,7 +58,6 @@ export default function Footer({ lang, extra = null }) {
             >
               {Icons.facebook()} Facebook
             </a>
-            {extra}
           </div>
         </div>
       </div>
@@ -99,10 +96,12 @@ export default function Footer({ lang, extra = null }) {
               href={URLS.WA}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-4"
+              className="flex items-center gap-4 min-w-0"
               style={{ color: 'inherit' }}
             >
-              <div className="text-right hidden sm:block">
+              {/* min-w-0: the words may wrap. At 768 the Russian line was
+                  22px too long for the row and pushed the page sideways. */}
+              <div className="text-right hidden sm:block min-w-0">
                 <div className="eyebrow text-[11px]" style={{ color: 'var(--fg-dim)' }}>
                   {F.joinCommunity}
                 </div>
@@ -110,7 +109,7 @@ export default function Footer({ lang, extra = null }) {
                   {F.scanWA}
                 </div>
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center flex-none">
                 <InkMotionMark form="square" module={24} />
                 <div className="tkt qr-tkt w-24 h-24 flex items-center justify-center">
                   <img

@@ -1,30 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Logo from '../components/Logo';
-import ThemeToggle from '../components/ThemeToggle';
+import PageFrame from '../components/PageFrame';
 import { LANGS, pathFor } from '../data/languages';
 
 // The 404 page. Prerendered once to dist/404.html (prerender.mjs), which
 // Cloudflare Pages serves with a real 404 status for any path that has no
 // file — so a typo is a 404, not a soft-404 copy of the homepage. The copy
 // localizes by URL prefix once React runs; the baked HTML is English.
-// No LangMenu here: it links to this path's twins, which don't exist either,
-// so the language list below points at each language's home instead.
+// It wears the site's top bar and card strip (PageFrame). Its language menu
+// (langHome) and the list below point at each language's home page: this
+// path's twins don't exist in any language either.
 export default function NotFound({ lang, t }) {
   const homeHref = pathFor(lang, '/');
 
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="py-4 sticky top-0 z-40 bg-cream" style={{ borderBottom: '3px solid var(--fg)' }}>
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
-          <Link to={homeHref} aria-label={t.use('backHome')}>
-            <Logo color="var(--fg)" />
-          </Link>
-          <ThemeToggle lang={lang} compact />
-        </div>
-      </header>
-
-      <main className="py-12 md:py-16">
+    <PageFrame lang={lang} t={t} langHome>
+      <main id="main-content" tabIndex={-1} className="py-12 md:py-16">
         <section className="section max-w-3xl mx-auto px-4 text-center">
           <p className="eyebrow mb-4">404</p>
           <h1 className="h-section text-4xl md:text-5xl text-ink mb-6">
@@ -53,6 +44,6 @@ export default function NotFound({ lang, t }) {
           </nav>
         </section>
       </main>
-    </div>
+    </PageFrame>
   );
 }

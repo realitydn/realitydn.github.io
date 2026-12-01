@@ -50,21 +50,8 @@ const SITE = 'https://realitydn.com';
 // or linked.
 const DeckLab = import.meta.env.DEV ? React.lazy(() => import('./components/deck/lab/DeckLab')) : null;
 
-// DEV ONLY — the masthead lab (components/lab/mast/): `/?mast=a` … `e` swaps
-// in one of the options for the top bar. Same gate as the deck lab: in a
-// production build this is `null` and nothing of the lab is built.
-const MastLab = import.meta.env.DEV ? React.lazy(() => import('./components/lab/mast')) : null;
-const mastAsked = () => {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
-  if (new URLSearchParams(window.location.search).has('mast')) return true;
-  try { return !!sessionStorage.getItem('mast'); } catch (e) { return false; }
-};
-
-function HomePage({ lang, lab = null }) {
+function HomePage({ lang }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const Mast = (import.meta.env.DEV && lab && lab.Header) || Header;
-  const Hand = (import.meta.env.DEV && lab && lab.Hand) || DeckHand;
-  const FooterExtra = import.meta.env.DEV && lab ? lab.FooterExtra : null;
   const t = makeT(lang);
   const seo = seoOf(lang);
   // Memoised per language: FAQSchema re-emits its tag whenever `items`
@@ -100,25 +87,25 @@ function HomePage({ lang, lab = null }) {
           overlay, info, rules, host + both forms, menus, visit, gallery, the
           app strip, the "Come find out." call) now lives inside a card; the
           old Hero and DarkCTA components are no longer rendered.
-          The masthead scrolls away here (`deck`): the strip is the page's
-          sticky navigation, and two stuck bars would eat a phone's screen. */}
-      <Mast
+          The top bar scrolls away (on every page): the strip is the sticky
+          navigation, and two stuck bars would eat a phone's screen. */}
+      <Header
         lang={lang}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
         t={t}
-        deck={DECK}
+        home
       />
       <main id="main-content" tabIndex={-1} className="dk">
         <DeckHero t={t} lang={lang} />
-        <Hand t={t} lang={lang} />
+        <DeckHand t={t} lang={lang} />
         <div className="dk-secs">
           {DECK.map((card, i) => (
             <card.Section key={card.key} card={card} no={cardNo(i)} t={t} lang={lang} />
           ))}
         </div>
       </main>
-      <Footer lang={lang} extra={FooterExtra ? <FooterExtra lang={lang} /> : null} />
+      <Footer lang={lang} />
     </div>
   );
 }
@@ -151,16 +138,7 @@ export default function App() {
             prefix (/vn, /ru, /uk, /ko, /ja). See data/languages.js. */}
         {LANGS.map(({ code }) => (
           <React.Fragment key={code}>
-            <Route
-              path={routeFor(code, '/')}
-              element={
-                <Localized lang={code} menu>
-                  {MastLab && mastAsked()
-                    ? <MastLab render={(lab) => <HomePage lang={code} lab={lab} />} />
-                    : <HomePage lang={code} />}
-                </Localized>
-              }
-            />
+            <Route path={routeFor(code, '/')} element={<Localized lang={code} menu><HomePage lang={code} /></Localized>} />
             <Route path={routeFor(code, '/event-guidelines')} element={<Localized lang={code}><EventGuidelinesRoute lang={code} /></Localized>} />
             <Route path={routeFor(code, '/host-guide')} element={<Localized lang={code}><HostGuideRoute lang={code} /></Localized>} />
           </React.Fragment>

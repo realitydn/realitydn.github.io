@@ -62,8 +62,10 @@ export const CARDS = ['events', 'first', 'menus', 'held', 'gallery', 'host', 'gi
 //                        inside the pop-up (another date, "also coming up")
 //   fundraiser           a link to the webapp's fundraising record
 //   event_report         the link to the weekly event report
-//   proposal_open        the "Propose an event" form opened by a tap
-//   proposal_sent        a proposal form submitted, and accepted
+//   proposal_open:<kind> a proposal form opened by a tap, for that kind of
+//                        event: public | private | art
+//   proposal_sent:<kind> a proposal form submitted, and accepted
+//                        (the bare names, with no kind, are still on the list)
 //   lang_switch          another language picked in the language menu
 export const TAPS = [
   'webapp', 'whatsapp', 'instagram', 'facebook', 'email', 'directions', 'menu_pdf',
@@ -77,10 +79,15 @@ export const MEDIUMS = [
   'event_overlay', 'event_overlay_next', 'event_overlay_also', 'rsvp_notice',
 ];
 const MEDIUM = /^[a-z0-9_]{1,32}$/;
+// The three kinds of thing a visitor can propose (the Host card's choice).
+export const PROPOSAL_KINDS = ['public', 'private', 'art'];
 export const LANG_CODES = LANGS.map((l) => l.iso); // en vi ru uk ko ja
 
 const VIEW_TARGETS = new Set([...Object.values(PAGES), ...CARDS.map((k) => `card:${k}`)]);
-const TAP_TARGETS = new Set(TAPS);
+const TAP_TARGETS = new Set([
+  ...TAPS,
+  ...['proposal_open', 'proposal_sent'].flatMap((t) => PROPOSAL_KINDS.map((k) => `${t}:${k}`)),
+]);
 
 // beaconFor(kind, target, lang) → the body to send, or null when the list
 // does not have it. The only door a beacon leaves by.

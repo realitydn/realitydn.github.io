@@ -38,6 +38,8 @@ export function createStage(seam) {
     vh: 0, strip: 0,
     H: [], headH: [], off: [], top: [], gap: [],
     touched: false, // has the visitor started scrolling on their own?
+    landed: null,   // the last scripted landing, held for LAND_HOLD_MS (see "anchors + focus")
+    reland: null,
     onMeasure: null, // called after a height on the page has changed
   };
 
@@ -109,7 +111,13 @@ export function createStage(seam) {
   let mq = 0;
   const remeasure = () => {
     if (mq) return;
-    mq = requestAnimationFrame(() => { mq = 0; st.measure(); tick(); if (st.onMeasure) st.onMeasure(); });
+    mq = requestAnimationFrame(() => {
+      mq = 0;
+      st.measure();
+      tick();
+      if (st.reland) st.reland();
+      if (st.onMeasure) st.onMeasure();
+    });
   };
   // A card that GROWS while the page is resting on it (a bar opened by a tap,
   // the song line arriving) must not jump. The rest has let the page scroll on
@@ -143,11 +151,23 @@ export function createStage(seam) {
   // an anchor goes through here: the strip, the mobile menu, the hero cards,
   // useHashLanding (deep links such as /#proposal), the panel and form
   // scrolls inside the cards, a fold's close button.
+  //
+  // A LANDING IS HELD FOR A MOMENT. The page is still settling when someone
+  // taps a card on the first screen or a tab in the strip: the scroll there
+  // passes "What's happening", which then asks for the song playing and grows
+  // by a line; the feed may still be arriving. Anything that adds height
+  // ABOVE the target after the jump was worked out leaves the page short of
+  // it, and under the seam "short" means the arriving card's banner is still
+  // riding its line, over the top of the card. So the last landing is
+  // remembered, and for LAND_HOLD_MS, as long as the visitor has not touched
+  // the page again, any change of height lands on it once more.
+  const LAND_HOLD_MS = 4000;
   const cleanups = [];
   const helpLandings = () => {
     const native = Element.prototype.scrollIntoView;
-    const patched = function scrollIntoView(arg) {
+    const patched = function scrollIntoView(arg, again = false) {
       if (!this.closest || !this.closest('.dk-secs')) return native.call(this, arg);
+      if (!again) st.landed = { el: this, arg, at: performance.now() };
       const opt = arg && typeof arg === 'object' ? arg : {};
       const block = opt.block || (arg === false ? 'end' : 'start');
       const sec = this.closest('.dk-sec');
@@ -189,7 +209,15 @@ export function createStage(seam) {
       return undefined;
     };
     Element.prototype.scrollIntoView = patched;
+    st.reland = () => {
+      const l = st.landed;
+      if (!l) return;
+      if (performance.now() - l.at > LAND_HOLD_MS || !l.el.isConnected) { st.landed = null; return; }
+      patched.call(l.el, l.arg, true);
+    };
     cleanups.push(() => {
+      st.reland = null;
+      st.landed = null;
       if (Element.prototype.scrollIntoView === patched) Element.prototype.scrollIntoView = native;
     });
 
@@ -240,7 +268,12 @@ export function createStage(seam) {
     });
   };
 
-  const touch = () => { st.touched = true; };
+  // (The tap that asks for a landing comes BEFORE the landing, so it does not
+  // release it; the next touch, wheel or key does.)
+  const touch = () => {
+    st.touched = true;
+    if (st.landed && performance.now() - st.landed.at > 120) st.landed = null;
+  };
 
   st.start = () => {
     html.setAttribute('data-seam', '');

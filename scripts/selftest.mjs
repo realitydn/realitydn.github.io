@@ -743,6 +743,19 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   eq('track: an unknown language is not sent', T.beaconFor('view', 'page', 'xx'), null);
   eq('track: a medium cannot carry free text', T.beaconFor('click', 'webapp:Hello there <b>', 'en'), null);
   eq('track: only webapp takes a suffix', T.beaconFor('click', 'whatsapp:header', 'en'), null);
+  // a proposal says which kind of event it is for (the Host card's choice, 1.12.26)
+  eq('track: the three kinds of proposal', T.PROPOSAL_KINDS.join(), 'public,private,art');
+  check('track: a proposal opened or sent carries its kind', T.PROPOSAL_KINDS.every((k) => T.beaconFor('click', 'proposal_open:' + k, 'en') && T.beaconFor('click', 'proposal_sent:' + k, 'vi')));
+  eq('track: a kind that is not one of the three is not sent', T.beaconFor('click', 'proposal_open:wedding', 'en'), null);
+  eq('track: the kind is the Host card\'s own list', [...read('components/deck/sections/HostCard.jsx').matchAll(/const KINDS = \[([^\]]+)\]/g)].map((m) => m[1].replace(/['\s]/g, '')).join(), T.PROPOSAL_KINDS.join());
+  // the Host card's strings, in every language
+  {
+    const langs = ['en', 'vi', 'ru', 'uk', 'ko', 'ja'];
+    const hosts = await Promise.all(langs.map(async (l) => (await import('../src/data/locales/' + l + '.js')).default.deck.host));
+    check('host card: every language names the three kinds, their action and their rules', hosts.every((h) => T.PROPOSAL_KINDS.every((k) => h.kinds[k].name && h.kinds[k].price && h.kinds[k].for && h.propose[k] && h.rules[k])));
+    check('host card: the private kind\'s price line has a place for the figure', hosts.every((h) => h.kinds.private.price.includes('{price}')));
+    check('host card: the form\'s header words and both "answers are saved" lines are there', hosts.every((h) => h.proposing && h.kept.event && h.kept.art));
+  }
 
   // pages and languages
   eq('track: the home page', T.pageTarget('/'), 'page');

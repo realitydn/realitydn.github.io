@@ -181,10 +181,17 @@ down the page.
   | 04 Events we've held | figures, chart; fold: *More figures* | the same, chart beside the figures from 900px | everything laid out, no fold |
   | 05–09 | the same content at every size; only the columns change | | |
 
-  Two cards lead with one thing at every size. **06 Host an event** opens on
-  its action: the invitation and a red *Propose an event* button, above the
-  rules (it opens the form further down the card and goes to it; `#proposal`
-  still lands on the form). **01 What's happening**: a room with nothing on
+  **06 Host an event** (`deck/sections/HostCard.jsx`, 1.12.26) is built
+  round one choice: the three kinds of thing you can hold here (a public
+  community event, a private or paid one, an art show), each with what it
+  costs and who it is for. Under the choice is the one red action (*Propose a
+  public event*), then that kind's rules (a fold; laid out beside the form
+  from 1100px), then the form. Once the form is open the three options fold
+  down into its header ("You're proposing" and the three kinds as chips), so
+  the choice is shown once and is changed there. Public and private are one form, so switching
+  between them keeps what was typed; the art show's form is separate, and
+  each keeps its own saved draft. `#proposal` lands on the choice with the
+  form open under it. **01 What's happening**: a room with nothing on
   says what is in it (the pool table, the board games). Those lines are
   `ROOM_HAS` in `src/data/deck/building.js`, one row per room.
 
@@ -248,7 +255,7 @@ before the hash (UTMs) are fine.
 | `#info` | the same card, with *Can I just join in?* open |
 | `#rules` | the house rules, at the foot of First time here?, open |
 | `#host` (`#hosting`) | Host an event |
-| `#proposal` (`#propose`) | Host an event, with the proposal form open |
+| `#proposal` (`#propose`) | Host an event: the choice of kind, with the proposal form open under it |
 | `#menus` (`#menu`, `#food`, `#drinks`) | Our menu: its chapters |
 | `#menu-panel-cocktails` (`-spirits`, `-beerwine`, `-table`, `-zeroproof`, `-cafe`) | that chapter of the menu, showing (a fold on a phone, a tab on a desktop) |
 | `#visit` (`#location`, `#find`) | Find us |

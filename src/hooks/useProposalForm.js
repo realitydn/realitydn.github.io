@@ -10,7 +10,10 @@ import { scrollBehavior } from './motion';
 // each form's spec (the forms themselves are just fields + validation).
 // Field / ChoiceGroup (components/FormFields) read the object it returns.
 //
-//   type        draft key + id prefix: 'event-public' | 'event-private' | 'art'
+//   type        draft key + id prefix: 'event' | 'art'
+//   draftFrom   older draft keys to restore from when `type` has none
+//               ('event-public', 'event-private': the event form's two drafts
+//               before it became one form, 1.12.26). Cleared with the draft.
 //   initial     the empty form data
 //   validate    (step, data) → { field: code } — codes map to formErrors.<code>
 //   kind        the hub's proposal kind ('event' | 'art' — the hub's enum)
@@ -119,8 +122,30 @@ function dropDraft(type) {
   } catch (e) { /* nothing to clear */ }
 }
 
-export default function useProposalForm({ type, initial, validate, kind, extra, workerPath, lang, t, onSuccess }) {
-  const [draft] = useState(() => (typeof window !== 'undefined' ? readDraft(type, initial) : null));
+// Is there a saved draft with anything typed in it? (The host card says so
+// when a visitor leaves one form for the other.)
+export function hasDraft(type) {
+  try {
+    const d = JSON.parse(window.localStorage.getItem(DRAFT_PREFIX + type) || 'null');
+    if (!d || !d.data || typeof d.data !== 'object') return false;
+    return Object.entries(d.data).some(([k, v]) =>
+      k !== 'honeypot' && (Array.isArray(v) ? v.some((x) => String(x || '').trim()) : typeof v === 'string' && v.trim() !== '')
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+export default function useProposalForm({ type, initial, validate, kind, extra, workerPath, lang, t, onSuccess, draftFrom = [] }) {
+  const [draft] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    for (const key of [type, ...draftFrom]) {
+      const d = readDraft(key, initial);
+      if (d) return d;
+    }
+    return null;
+  });
+  const dropDrafts = () => [type, ...draftFrom].forEach(dropDraft);
   const [data, setData] = useState(() => (draft ? draft.data : initial));
   const [step, setStep] = useState(() => (draft ? draft.step : 1));
   const [restored, setRestored] = useState(!!draft);
@@ -133,7 +158,7 @@ export default function useProposalForm({ type, initial, validate, kind, extra, 
   const fieldRefs = useRef({});
   const headingRef = useRef(null);
   const alertRef = useRef(null);
-  const mounted = useRef(false);
+  const shownStep = useRef(step);
 
   // Save as the visitor types; nothing to save once the pitch is in.
   useEffect(() => {
@@ -143,13 +168,13 @@ export default function useProposalForm({ type, initial, validate, kind, extra, 
 
   // A new step announces itself: focus its heading (tabIndex -1) and bring
   // it into view — the Next button sits at the bottom of a long step, so
-  // without this a phone user lands mid-way down the next one. Skipped on
-  // mount so opening the form doesn't steal focus.
+  // without this a phone user lands mid-way down the next one. Only when the
+  // step has really CHANGED: opening the form must not steal focus or the
+  // scroll (and an effect that merely runs again, as React's development mode
+  // makes it, is not a new step).
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     const h = headingRef.current;
     if (!h) return;
     h.focus({ preventScroll: true });
@@ -215,7 +240,7 @@ export default function useProposalForm({ type, initial, validate, kind, extra, 
   };
 
   const startOver = () => {
-    dropDraft(type);
+    dropDrafts();
     setData(initial);
     setErrors({});
     setStatus(null);
@@ -224,7 +249,7 @@ export default function useProposalForm({ type, initial, validate, kind, extra, 
   };
 
   const finish = () => {
-    dropDraft(type);
+    dropDrafts();
     setStatus('success');
     setData(initial);
     setRestored(false);

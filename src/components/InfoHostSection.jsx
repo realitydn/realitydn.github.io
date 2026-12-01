@@ -14,7 +14,7 @@ import { tap } from '../lib/track';
 // Wrap the public-events cross-references ("How REALITY Can Help with
 // Promotion" and "brand guidelines") with links to the full Event Guidelines
 // page — the homepage panels don't contain those sections themselves.
-function linkifyPhrases(text, links, color = 'var(--red-text)') {
+export function linkifyPhrases(text, links, color = 'var(--red-text)') {
   let parts = [text];
   links.forEach(({ phrase, to }, li) => {
     parts = parts.flatMap((part, pi) => {
@@ -57,7 +57,7 @@ const NAV_ACCENTS = {
   rules:   'var(--blue)',
   host:    'var(--red)',    // imperative
 };
-const EVENT_ACCENTS = {
+export const EVENT_ACCENTS = {
   public:  'var(--amber)',
   private: 'var(--purple)',
   art:     'var(--pink)',
@@ -74,6 +74,12 @@ const CHROMATIC = [
   'var(--purple)',
 ];
 
+// THE DECK'S HOST CARD IS NOT THIS FILE ANY MORE (1.12.26): "06 · Host an
+// event" is components/deck/sections/HostCard.jsx, built round the choice of
+// kind. It borrows the pieces exported from here (the lists, the rate card,
+// the thank-you). On the deck page this component now only supplies the rules
+// of the space (only="rules").
+//
 // `only` (the deck home page, 23.11.26) — 'welcome' | 'rules' | 'host': render
 // just that one panel, with no frame, no section heading and no main tabs.
 // The deck deals the panels onto cards (rules → the foot of "First time
@@ -176,7 +182,7 @@ export default function InfoHostSection({ t, lang, only = null, titled = true, i
   // `block`: 'nearest' from the button beside the form; 'start' from the
   // action at the top of the host card, which is a screen or two above it.
   const openForm = (type, block = 'nearest') => {
-    tap('proposal_open'); // counting (lib/track.js)
+    tap(`proposal_open:${type}`); // counting (lib/track.js)
     setSubmittedFlavor(null);
     setOpenForms((o) => ({ ...o, [type]: true }));
     requestAnimationFrame(() => {
@@ -185,7 +191,8 @@ export default function InfoHostSection({ t, lang, only = null, titled = true, i
   };
 
   const handleSuccess = (flavor) => {
-    tap('proposal_sent'); // counting (lib/track.js): the form was accepted
+    // counting (lib/track.js): the form was accepted
+    tap(`proposal_sent:${flavor === 'event' ? 'public' : flavor === 'event-private' ? 'private' : 'art'}`);
     setSubmittedFlavor(flavor);
     requestAnimationFrame(() => {
       formAreaRef.current?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
@@ -544,7 +551,7 @@ function PanelTitle({ children, accent }) {
 }
 
 // A small uppercase eyebrow label paired with a colored square.
-function SectionLabel({ children, accent = 'var(--fg)' }) {
+export function SectionLabel({ children, accent = 'var(--fg)' }) {
   return (
     <div className="flex items-center gap-2.5 mb-3 mt-6">
       <span
@@ -561,7 +568,7 @@ function SectionLabel({ children, accent = 'var(--fg)' }) {
 
 // A numbered list that uses a colored square + 2-digit index in place of
 // the default decimal marker. Items can be strings or React nodes.
-function ColorList({ items, className = '', palette = CHROMATIC, startIndex = 0 }) {
+export function ColorList({ items, className = '', palette = CHROMATIC, startIndex = 0 }) {
   return (
     <ol className={`space-y-3 ${className}`}>
       {items.map((item, i) => {
@@ -593,7 +600,7 @@ function ColorList({ items, className = '', palette = CHROMATIC, startIndex = 0 
 // (a11y pass 23.09.26): a screen reader announces "Peak, 18:00 – 22:00" with
 // every price, which the old grid of divs couldn't. border-spacing keeps the
 // grid's 6px gutters.
-function PricingTable({ ih, roomLabel }) {
+export function PricingTable({ ih, roomLabel }) {
   const slots = [
     { id: 'day',   accent: 'var(--yellow)' },
     { id: 'peak',  accent: 'var(--red)' },
@@ -745,7 +752,7 @@ function PricingTable({ ih, roomLabel }) {
   );
 }
 
-function GeneralRulesLink({ ih, goTo, color = 'var(--red-text)' }) {
+export function GeneralRulesLink({ ih, goTo, color = 'var(--red-text)' }) {
   return (
     <p className="mb-4">
       {ih('allEventsPrefix')}{' '}
@@ -810,7 +817,7 @@ function ProposalCTA({ t, accent, label, onOpen, slim = false }) {
 
 // Rules-on-paper like the CTA it replaces — the stamp-in motion carries the
 // arrival; the confirmation doesn't need a floating card to read as one.
-function ThankYou({ ih, onReset }) {
+export function ThankYou({ ih, onReset }) {
   return (
     <div
       className="stamp-in pt-8 md:pt-10 pb-4 max-w-2xl text-center"

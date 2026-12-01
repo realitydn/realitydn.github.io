@@ -82,26 +82,33 @@ down the page.
   640px), a live line, the webapp, the three socials, language and Night. On a
   phone the live line is a ruled row of its own and the rest sits in a menu
   (the webapp, the nine cards three across, the socials, Night). The live line
-  says what the building is doing this minute: the song on the speakers (the
-  now-playing feed), else the rooms in use and what's on in the first, else
-  what starts next. It links to card 01. The hero keeps its own "Open now", so
-  the line falls back to the hours only when neither feed has anything. The
-  bar scrolls away; the card strip (`deck/DeckHand.jsx`) is the sticky
-  navigation. Its styles are one self-contained file, `components/masthead.css`.
-- **Every other page wears the same bar and strip** (`components/PageFrame.jsx`:
+  says what the building is doing this minute: the rooms in use and what's on
+  in the first, else what starts next, else the open hours. From 761px, while
+  a song is playing, the song on the speakers (the now-playing feed) is a
+  second, smaller line under it, space permitting: where the line is under
+  240px wide (1024px in the longer languages) the song steps out. On a phone
+  the bar never shows the song and never asks for it; card 01 has it (Donald
+  1.12.26). It links to card 01. The
+  bar **stays at the top at every scroll**, the live line included (Donald
+  1.12.26); it replaced the card strip, so the nine cards are in its menu at
+  every width, and on the home page the card being read is marked there. Its
+  height is `--mh-h`: anything that lands under it clears that. Its styles are
+  one self-contained file, `components/masthead.css`.
+- **Every other page wears the same bar** (`components/PageFrame.jsx`:
   the guidelines, the host guide, the 404 page), with the footer. There, the
-  strip's tabs, the menu's cards and the live line go to the home page's cards
+  menu's cards and the live line go to the home page's cards
   (`/#menus`, `/vn/#menus` …). On the 404 page the language menu points at
   each language's home.
 - **The event report** (`/event-report/`, `/event-report/vn/`) is plain HTML
   written each week by `scripts/event-report/`, not a React page. The build
   gives it the same bar: while `prerender.mjs` renders the guidelines pages it
-  takes their rendered bar and strip, and `scripts/site-bar.mjs` puts them on
+  takes their rendered bar, and `scripts/site-bar.mjs` puts it on
   the two report pages with the report's own two languages, copies
   `masthead.css` to `dist/site-bar/bar.css`, and hides the report's own
   wordmark row and floating Night button. `public/site-bar/bar.js` makes the
-  bar work there (the menu, the language list, Night, the live line: the song
-  or the hours; the rooms need the site's own code). If anything is missing,
+  bar work there (the menu, the language list, Night, the live line: the hours,
+  and the song under them from 761px; the rooms need the site's own code). If
+  anything is missing,
   the build says so and the report keeps its own header. On the dev server the
   report is the raw file; look at it with `npm run build` and `npm run preview`.
 - **Change what a card shows:** each card is two small files —
@@ -250,7 +257,9 @@ down the page.
   pause or a stale answer removes it. It asks every 30 s while the card is on
   screen and the tab is visible, and not otherwise. It sits in the bar's cell
   of the building on a tablet or desktop, and as a strip under the building
-  on a phone. Never in the static HTML. In development,
+  on a phone. The top bar shows it too from 761px (above). Never in the
+  static HTML. The feed answers realitydn.com and `localhost:3000` only, so a
+  built copy on `npm run preview` (4173) never shows a song. In development,
   `?nowplaying=<url>` points it at a test document.
 - **How the page scrolls: the seam (24.11.26).** The opened card's frame
   stays put on the screen and a hard line travels up through it: above the

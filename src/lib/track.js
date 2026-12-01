@@ -264,21 +264,22 @@ export function installLinkTaps() {
   };
 }
 
-// The home page's sections. The strip at the top of the page already marks
-// the card being read (DeckHand's aria-current, or the seam's data-seam-cur
-// while it runs); this watches that mark, so it needs no scroll listener and
-// cannot disagree with what the visitor is shown. A card counts once it has
+// The home page's sections. The top bar's menu already marks the card being
+// read (Header's aria-current, or the seam's data-seam-cur while it runs),
+// open or not; this watches that mark, so it needs no scroll listener and
+// cannot disagree with what the visitor is shown. It watches the whole page
+// for it: the bar is drawn again for each page and language. A card counts once it has
 // been the marked one for a second with the tab in view, so a jump from the
 // top of the page to the bottom does not count the seven cards it passes.
 export function installCardViews() {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined' || !setup().on) return () => {};
-  const nav = document.querySelector('.dk-hand');
+  const nav = document.body;
   if (!nav) return () => {};
   let pending = null;
   let timer = 0;
   const current = () => {
     const seam = document.documentElement.hasAttribute('data-seam');
-    const el = nav.querySelector(seam ? '[data-seam-cur]' : '[aria-current="true"]');
+    const el = nav.querySelector(seam ? '.mh-cards [data-seam-cur]' : '.mh-cards [aria-current="true"]');
     return el ? el.getAttribute('data-id') : null;
   };
   const check = () => {

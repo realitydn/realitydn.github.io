@@ -3,7 +3,7 @@
 // To reorder the cards, reorder the lines. To drop one, delete its line. The
 // number on a card (01, 02 …) is its place in this list, so it renumbers
 // itself. Nothing else needs to change: the table of cards in the hero, the
-// sticky strip and the sections down the page are all drawn from here.
+// top bar's menu and the sections down the page are all drawn from here.
 //
 //   key      the card's name in the copy: deck.cards.<key>.title / .short
 //            in src/data/locales/*.js

@@ -498,7 +498,7 @@ export default {
   // the three words, the mission line, the hours, the welcome panel, the
   // rules, the host panels, the app strip, the WhatsApp call, "Come find out."
   //   cards.<name>.title  on the card and on its opened section
-  //   cards.<name>.short  the strip, and the card on a phone (keep it SHORT:
+  //   cards.<name>.short  the top bar's menu, and the card on a phone (keep it SHORT:
   //                       it has about 11 letters a line)
   //   first.steps         add or drop a step here and the page follows
   // ───────────────────────────────────────────────────────────────────────

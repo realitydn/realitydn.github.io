@@ -5,10 +5,12 @@
      - the menu (below 1024px) and the language list open and close (Escape,
        a tap outside, a link inside);
      - the Night switch (the same "reality-theme" choice as the site);
-     - the live line: the song on the speakers (the now-playing feed, same
-       rules as src/data/deck/now-playing.js), else open or closed in Đà Nẵng.
-       (The site's own line also names the rooms in use; that needs the events
-       feed and the site's code, so the report shows the song or the hours.)
+     - the live line: open or closed in Đà Nẵng, and from 761px, while a
+       song is playing, the song under it (the now-playing feed, same rules
+       as src/data/deck/now-playing.js; masthead.css hides it on a phone, and
+       a phone never asks). The site's own first line names the rooms in use;
+       that needs the events feed and the site's code, so the report states
+       the hours.
    Plain script, no dependencies. Nothing here can break the page: every step
    is guarded. */
 (function () {
@@ -96,41 +98,50 @@
     return n;
   }
   function pulse(off) { var p = el('span', 'dk-pulse' + (off ? ' dk-pulse-off' : '')); p.setAttribute('aria-hidden', 'true'); return p; }
+  // the first line: open or closed (null: keep what the page was built with)
+  function statusSeg() {
+    var h = hourNow();
+    if (h == null) return null;
+    var open = h >= 11 || h < 2; // 11:00 – 02:00 (src/data/deck/open-hours.js)
+    var seg = el('span', 'mh-seg');
+    seg.appendChild(pulse(!open));
+    seg.appendChild(document.createTextNode((open ? S.open : S.closed) + ' · ' + fill(open ? S.till : S.opens, open ? '02:00' : '11:00')));
+    return seg;
+  }
+  // the second line: the song, or null
+  function songSeg(track) {
+    if (!track) return null;
+    var seg = el('span', 'mh-seg mh-song');
+    seg.appendChild(el('span', 'mh-k', S.playing));
+    seg.appendChild(el('span', 'mh-t', track.title));
+    if (track.artist) seg.appendChild(el('span', 'mh-a', track.artist));
+    return seg;
+  }
   function render(track) {
     for (var i = 0; i < lines.length; i++) {
-      var line = lines[i];
-      var seg;
-      if (track) {
-        seg = el('span', 'mh-seg mh-song');
-        seg.appendChild(pulse(false));
-        seg.appendChild(el('span', 'mh-k', S.playing));
-        seg.appendChild(el('span', 'mh-t', track.title));
-        if (track.artist) seg.appendChild(el('span', 'mh-a', track.artist));
-      } else {
-        var h = hourNow();
-        if (h == null) continue; // keep the hours the page was built with
-        var open = h >= 11 || h < 2; // 11:00 – 02:00 (src/data/deck/open-hours.js)
-        seg = el('span', 'mh-seg');
-        seg.appendChild(pulse(!open));
-        seg.appendChild(document.createTextNode((open ? S.open : S.closed) + ' · ' + fill(open ? S.till : S.opens, open ? '02:00' : '11:00')));
+      var box = lines[i].querySelector('.mh-lines') || lines[i];
+      var first = box.querySelector('.mh-seg:not(.mh-song)');
+      var oldSong = box.querySelector('.mh-song');
+      var now = statusSeg();
+      if (now && !(first && first.textContent === now.textContent)) {
+        if (first) box.replaceChild(now, first); else box.insertBefore(now, box.firstChild);
       }
-      var old = line.querySelector('.mh-seg');
-      if (old && old.textContent === seg.textContent) continue; // same song: no reprint
-      var segs = line.querySelectorAll('.mh-seg');
-      for (var k = 0; k < segs.length; k++) line.removeChild(segs[k]);
-      line.insertBefore(seg, line.firstChild);
-      line.classList.toggle('has-song', !!track);
+      var song = songSeg(track);
+      if (oldSong && song && oldSong.textContent === song.textContent) continue; // same song: no reprint
+      if (oldSong) box.removeChild(oldSong);
+      if (song) box.appendChild(song);
     }
   }
   render(null);
 
-  // The song: asked every pollMs while the bar is on screen and the tab is
-  // visible. Shown only when the feed says playing, with a title, and its
+  // The song: asked every pollMs while the tab is visible and the window is
+  // 761px or wider (the bar is always on screen; on a phone it shows no
+  // song). Shown only when the feed says playing, with a title, and its
   // answer is no older than freshMs.
-  if (!S.nowPlaying || typeof fetch !== 'function') return;
+  if (!S.nowPlaying || typeof fetch !== 'function' || !window.matchMedia) return;
+  var wide = window.matchMedia('(min-width: 761px)');
   var timer = 0;
   var busy = false;
-  var inView = true;
   function view(doc) {
     if (!doc || doc.playing !== true || !doc.track || typeof doc.track.title !== 'string' || !doc.track.title.trim()) return null;
     var at = Date.parse(doc.generatedAt);
@@ -141,7 +152,7 @@
   function ask() {
     clearTimeout(timer);
     timer = 0;
-    if (busy || document.hidden || !inView) return;
+    if (busy || document.hidden || !wide.matches) return;
     busy = true;
     fetch(S.nowPlaying, { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -152,13 +163,8 @@
         timer = setTimeout(ask, S.pollMs || 30000);
       });
   }
-  if (typeof IntersectionObserver === 'function') {
-    new IntersectionObserver(function (entries) {
-      inView = entries[0].isIntersecting;
-      if (inView && !timer) ask();
-    }).observe(bar);
-  } else {
-    ask();
-  }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && !timer) ask(); });
+  function wake() { if (!timer) ask(); }
+  ask();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+  if (wide.addEventListener) wide.addEventListener('change', wake); else if (wide.addListener) wide.addListener(wake);
 })();

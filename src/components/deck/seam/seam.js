@@ -10,7 +10,7 @@
 // THE BANNER RIDES THE LINE. The arriving card's banner (its number, title
 // and live figure) sits just under the line and comes up with it from the
 // foot of the frame. When the line reaches the top of the frame the banner
-// locks under the strip, and stays there while its card is read. Scrolling
+// locks under the top bar, and stays there while its card is read. Scrolling
 // back up it runs in reverse: the banner comes off the top and travels down
 // with the line.
 //
@@ -85,7 +85,7 @@ export default {
 
   frame(st) {
     const s = st.seam;
-    const place = st.strip;          // the frame's top: under the strip
+    const place = st.strip;          // the frame's top: under the top bar
     const floor = st.vh - st.m;      // the frame's bottom
     // 1 · read where the held cards really are (before anything is written)
     for (let i = 0; i < st.n; i++) s.rect[i] = s.live[i] ? st.secs[i].getBoundingClientRect().top : 0;

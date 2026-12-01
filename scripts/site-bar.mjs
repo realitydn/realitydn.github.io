@@ -1,5 +1,5 @@
-// site-bar.mjs — the site's top bar and card strip on the pages the site does
-// not render with React: the event report, /event-report/ (EN) and
+// site-bar.mjs — the site's top bar on the pages the site does not render
+// with React: the event report, /event-report/ (EN) and
 // /event-report/vn/ (VI). Those pages are written every week by
 // scripts/event-report/ as plain HTML with a small header of their own; the
 // site's build gives them the same bar as every other page, so a visitor
@@ -8,8 +8,8 @@
 //
 // HOW (prerender.mjs calls this):
 //   1. While it renders /event-guidelines/ and /vn/event-guidelines/, it runs
-//      EXTRACT in the page: the real, rendered <header class="mh"> and
-//      <nav class="dk-hand">, minus the two pieces that need the site's own
+//      EXTRACT in the page: the real, rendered <header class="mh"> (its
+//      menu holds the nine cards), minus the two pieces that need the site's own
 //      scripts (the language menu and the Night switch, left as placeholders)
 //      and the animated ink strip (it needs the site's stylesheet).
 //   2. addSiteBar() then writes dist/site-bar/bar.css (components/masthead.css,
@@ -18,7 +18,8 @@
 //      languages and a plain Night switch. public/site-bar/bar.js makes it work
 //      (the menu, the language list, Night, the live line).
 //   The report's own wordmark row and floating Night button are hidden
-//   (html.has-site-bar); everything else on the page is untouched.
+//   (html.has-site-bar), and its own links land clear of the bar, which stays
+//   at the top as it does on every page; everything else is untouched.
 //
 // If the guidelines pages did not render, or a report page is missing, the
 // build says so and leaves the report as it was: it never fails the build.
@@ -42,16 +43,15 @@ export const REPORT_LANGS = [
 // the routes prerender.mjs runs EXTRACT on, and the language of each
 export const SOURCES = Object.fromEntries(TARGETS.map((t) => [t.from, t.code]));
 
-// Runs IN THE PAGE (page.evaluate). Returns { header, strip } as HTML, or null.
+// Runs IN THE PAGE (page.evaluate). Returns { header } as HTML, or null.
 export function EXTRACT() {
   const header = document.querySelector('header.mh');
-  const strip = document.querySelector('nav.dk-hand');
-  if (!header || !strip) return null;
+  if (!header || !header.querySelector('.mh-cards a')) return null;
   const h = header.cloneNode(true);
   h.querySelectorAll('.mh-ink').forEach((n) => n.remove());
   h.querySelectorAll('.mh-lang').forEach((n) => n.replaceChildren(document.createComment('site-bar:lang')));
   h.querySelectorAll('[data-theme-toggle]').forEach((n) => n.replaceWith(document.createComment('site-bar:theme')));
-  return { header: h.outerHTML, strip: strip.outerHTML };
+  return { header: h.outerHTML };
 }
 
 // The Night switch's two faces (the same strokes as components/ThemeToggle.jsx).
@@ -66,10 +66,11 @@ html.has-site-bar .masthead .top-row,
 html.has-site-bar .masthead .wordmark-row,
 html.has-site-bar #theme-toggle { display: none !important; }
 html.has-site-bar .masthead { padding-top: var(--space-7, 32px); }
+html.has-site-bar { scroll-padding-top: calc(var(--mh-h) + 12px); }
 .mh [data-site-theme] .ti-sun { display: none; }
 [data-theme="dark"] .mh [data-site-theme] .ti-moon { display: none; }
 [data-theme="dark"] .mh [data-site-theme] .ti-sun { display: block; }
-.mh a, .dk-hand a { text-decoration: none; }
+.mh a { text-decoration: none; }
 `;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -111,7 +112,7 @@ export function langControl(code, label, langs) {
 // injectBar(html, …) → the report page with the bar in it. Pure, so
 // scripts/selftest.mjs pins it. A page that already has a bar is returned as
 // it is.
-export function injectBar(html, { header, strip, code, strings, cssHref, jsHref, langs = REPORT_LANGS }) {
+export function injectBar(html, { header, code, strings, cssHref, jsHref, langs = REPORT_LANGS }) {
   if (/\bhas-site-bar\b/.test(html) || !/<body[^>]*>/.test(html) || !/<\/head>/.test(html)) return html;
   const theme = `<button type="button" class="mh-btn" data-site-theme="" aria-label="${esc(`${strings.theme.group}: ${strings.theme.night}`)}">${MOON}${SUN}</button>`;
   const bar = header
@@ -123,7 +124,7 @@ export function injectBar(html, { header, strip, code, strings, cssHref, jsHref,
     ? `<html${attrs.replace(/\bclass="/, 'class="has-site-bar ')}>`
     : `<html class="has-site-bar"${attrs}>`));
   out = out.replace('</head>', `<link rel="stylesheet" href="${cssHref}">\n</head>`);
-  out = out.replace(/<body[^>]*>/, (m) => `${m}\n${bar}\n${strip}\n`);
+  out = out.replace(/<body[^>]*>/, (m) => `${m}\n${bar}\n`);
   out = out.replace(/<\/body>/, `<script src="${jsHref}" defer></script>\n</body>`);
   return out;
 }
@@ -131,7 +132,7 @@ export function injectBar(html, { header, strip, code, strings, cssHref, jsHref,
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
 
 // After the prerender: write the stylesheet and put the bar into the report.
-// `bars` is { EN: { header, strip }, VN: … } from EXTRACT. Returns what it
+// `bars` is { EN: { header }, VN: … } from EXTRACT. Returns what it
 // did, one line per page, for the build log.
 export async function addSiteBar(dist, bars, root = ROOT) {
   const log = [];

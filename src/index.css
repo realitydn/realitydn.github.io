@@ -666,9 +666,9 @@ button, a {
   z-index: 1;
 }
 
-/* Anchor targets clear the sticky masthead. */
+/* Anchor targets clear the top bar (--mh-h, components/masthead.css). */
 section[id], div[id="proposal"] {
-  scroll-margin-top: 90px;
+  scroll-margin-top: calc(var(--mh-h, 79px) + 12px);
 }
 
 /* Print styles. SUBSTRATE (canon): on press ink is #111111 on white stock,

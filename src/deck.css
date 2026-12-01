@@ -544,13 +544,17 @@ section.dk-sec { scroll-margin-top: 50px; }
 }
 .dk-oh .dk-pulse { background: currentColor; }
 .k-ink .dk-oh .dk-pulse, .k-stock .dk-oh .dk-pulse { background: var(--red); }
-.dk-ob { padding: 20px 16px 26px; }
+/* The body's top and bottom padding is what the eye gets between the locked
+   banner and the first line, and between the last line and the frame's foot
+   (the seam holds the banner over the body and brings the next card up from
+   the foot). Keep both generous. */
+.dk-ob { padding: 28px 16px 40px; }
 @media (min-width: 761px) {
   .dk-sec { padding: 56px 32px 8px; --dk-px: 10px; }
   .dk-oh { gap: 8px 22px; padding: 20px 30px; }
   .dk-oh-no { font-size: 20px; }
   .dk-oh-live { flex-basis: auto; margin: 0 0 0 auto; font-size: 16px; text-align: right; }
-  .dk-ob { padding: 32px 30px 38px; }
+  .dk-ob { padding: 40px 30px 48px; }
 }
 
 /* ── 7. Inside the sections ── */

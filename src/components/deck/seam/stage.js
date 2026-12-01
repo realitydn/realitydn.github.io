@@ -9,6 +9,7 @@
 //
 //   st.top[i]   viewport y of card i's top, as if nothing were held
 //   st.H[i]     its height                  st.headH[i]  its banner's height
+//   st.gap[i]   the rest after it: the gap in the flow before the next card
 //   st.vh / st.strip                        the screen, and the strip's height
 //
 // It also keeps everything that lands on an anchor honest while cards are
@@ -35,7 +36,7 @@ export function createStage(seam) {
   const st = {
     html, secsEl, hand, secs, arts, heads, bodies, n: secs.length,
     vh: 0, strip: 0,
-    H: [], headH: [], off: [], top: [],
+    H: [], headH: [], off: [], top: [], gap: [],
     touched: false, // has the visitor started scrolling on their own?
     onMeasure: null, // called after a height on the page has changed
   };
@@ -55,8 +56,11 @@ export function createStage(seam) {
     let off = 0;
     secs.forEach((s, i) => {
       st.H[i] = s.offsetHeight;
+      // the rest (seam.js, "THE REST"): a margin, or after the last card the
+      // empty box at the end of the cards (seam.css says why)
+      st.gap[i] = i < st.n - 1 ? px(getComputedStyle(s).marginBottom) : px(getComputedStyle(secsEl, '::after').height);
       st.off[i] = off;
-      off += st.H[i] + px(getComputedStyle(s).marginBottom);
+      off += st.H[i] + st.gap[i];
       s.style.setProperty('--seam-h', `${st.H[i]}px`);
     });
   };
@@ -84,7 +88,8 @@ export function createStage(seam) {
   const markCurrent = () => {
     const y = st.vh * 0.3;
     let cur = -1;
-    for (let i = 0; i < st.n; i++) if (st.top[i] <= y && y < st.top[i] + st.H[i]) cur = i;
+    // (a card is still the one being read while the page rests after it)
+    for (let i = 0; i < st.n; i++) if (st.top[i] <= y && y < st.top[i] + st.H[i] + st.gap[i]) cur = i;
     if (cur === marked) return;
     marked = cur;
     tabs.forEach((a, i) => {
@@ -106,7 +111,30 @@ export function createStage(seam) {
     if (mq) return;
     mq = requestAnimationFrame(() => { mq = 0; st.measure(); tick(); if (st.onMeasure) st.onMeasure(); });
   };
-  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null;
+  // A card that GROWS while the page is resting on it (a bar opened by a tap,
+  // the song line arriving) must not jump. The rest has let the page scroll on
+  // past the card's end, and a card that is suddenly longer would spring up by
+  // that much to catch up, taking the bar that was just tapped with it. So the
+  // page is put back to where the rest began, here, before anything is
+  // painted: the card stays exactly where it was, and what was added runs on
+  // below the foot of the frame. (A card that gets shorter keeps its end at
+  // the foot, which is what you would expect.)
+  const keepStill = () => {
+    if (!st.H.length) return;
+    st.read();
+    const foot = st.vh - (st.m || 0);
+    for (let i = 0; i < st.n; i++) {
+      const past = foot - (st.top[i] + st.H[i]);           // how far into this card's rest the page is
+      if (past <= 0.5 || past > st.gap[i] + 0.5) continue; // the page is not resting on it
+      if (secs[i].offsetHeight > st.H[i] + 0.5) {
+        st.measure();
+        window.scrollBy({ top: -past, behavior: 'instant' });
+        tick();
+      }
+      return;
+    }
+  };
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { keepStill(); remeasure(); }) : null;
 
   // ── anchors + focus ──
   // A held card's rectangle is where it is held, so the browser's own "scroll
@@ -134,15 +162,16 @@ export function createStage(seam) {
       if (i >= 0 && this.closest('.dk-ob')) margin = Math.max(margin, st.strip + st.headH[i] + 8);
       const floor = st.vh - 24;
       // The card is "at rest" from the moment its top reaches the frame's top
-      // until its end reaches the frame's bottom. Outside that a line is
-      // crossing it, and part of it is under another card.
+      // until its end has reached the frame's bottom and the rest after it
+      // (seam.js, "THE REST") is used up. Outside that a line is crossing it,
+      // and part of it is under another card.
       const frameTop = st.strip;
       const frameEnd = st.vh - (st.m || 16);
       const T = i >= 0 ? st.top[i] : 0;
       const least = T - frameTop;                  // scroll at least this far: the card has arrived
       // …and no further than this: it has not begun to leave. (Nothing comes
       // over the last card, so it has no such limit.)
-      const most = i === st.n - 1 ? Infinity : T - (frameEnd - st.H[i]);
+      const most = i === st.n - 1 ? Infinity : T - (frameEnd - st.H[i]) + st.gap[i];
       const atRest = i < 0 || (least <= 1 && most >= -1);
       let delta;
       if (block === 'center') delta = y - Math.max(margin, (st.vh - h) / 2);

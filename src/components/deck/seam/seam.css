@@ -22,9 +22,19 @@ html[data-seam] .dk-open {
      its end. svh, not the measured height: a phone's address bar must not
      resize the cards as it hides. */
   min-height: calc(100svh - var(--seam-strip) - var(--seam-m));
-  /* room under a fold bar near the card's end (seam.js, "ROOM UNDER A FOLD BAR") */
-  padding-bottom: var(--seam-tail, 0px);
 }
+/* THE REST (seam.js): a gap in the flow after every card, a share
+   (--seam-rest, set by seam.js) of the frame's height. Nothing is drawn in it
+   and it is never on screen: while the page scrolls through it the card
+   before is held whole at the foot of the frame. svh for the same reason as
+   above: the page must not change length as a phone's address bar hides.
+   After the LAST card the gap is an empty box at the end of the cards, not a
+   margin: a held card can only be held inside the room its container has,
+   and a margin on the last card is not room (the card would simply scroll
+   away and leave the gap as blank paper above the footer). */
+html[data-seam] { --seam-gap: calc((100svh - var(--seam-strip) - var(--seam-m)) * var(--seam-rest, 0)); }
+html[data-seam] .dk-sec:not(:last-child) { margin-bottom: var(--seam-gap); }
+html[data-seam] .dk-secs::after { content: ''; display: block; height: var(--seam-gap); }
 html[data-seam] .dk-sec:last-child .dk-open { box-shadow: var(--dk-px) var(--dk-px) 0 var(--kp); }
 
 /* A card near the screen is HELD between two limits:

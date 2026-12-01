@@ -29,26 +29,30 @@
 // occupy (clip-path), moves the arriving banner down to the line (transform),
 // and draws the line where two stretches meet.
 //
-// ROOM UNDER A FOLD BAR. A fold bar (Expand.jsx) is usually the last thing in
-// its card, and a card's last screen is the one the next card's line crosses
-// from the bottom up: the bar would be covered almost as soon as it came on
-// screen. So a card taller than the frame whose lowest bar is near its end
-// gets blank paper under that bar (TAIL of the frame's height). The bar then
-// comes to rest that far up the frame, and the line has that far to travel
-// before it reaches it. A card no taller than the frame needs none: it never
-// scrolls, so everything on it shows from the moment the line passes it.
+// THE REST (1.12.26). Without it a card was whole for one scroll position
+// only: its own line had just reached the top of the frame, and one pixel
+// later the next card's line was already rising over its last lines. So
+// between two cards the page now RESTS: once a card's end has come to the
+// bottom of the frame the card is held there, whole, while the page scrolls
+// REST of the frame's height further. Only then does the next line enter the
+// frame. Nothing is added to a card for this (no blank paper): the rest is a
+// stretch of scrolling in which the card you are reading stays put.
+//   - a card that fits the frame is whole for the entire rest;
+//   - a taller card's last screenful is;
+//   - a fold bar at a card's end is on screen, and tappable, for all of it.
+//     (Until now such a card got about 200px of blank paper under its bar
+//     instead; the rest replaces that, so every card ends the same way.)
+// The last card rests too: it is held while the footer comes up to it.
+// In the flow the rest is a gap after each card (a margin, seam.css), so
+// "where a card naturally is" already includes it: the line is still the
+// next card's natural top edge, and still moves exactly with the scroll.
 // Scripted landings (stage.js) keep a card at rest for the same reason.
 import './seam.css';
 import { setVar } from './stage';
 
-const TAIL = 0.3;                 // of the frame's height
-const TAIL_MIN = 180;
-const TAIL_MAX = 260;
-
-// The fold bars showing on a card right now (a bar inside a shut fold is not).
-// Nor is the bar of a fold that is laid out flat on this screen (Expand flatFrom).
-const barsOf = (body) => Array.from(body.querySelectorAll('details.dk-ex:not(.is-flat) > summary'))
-  .filter((s) => !s.parentElement.parentElement.closest('details:not([open])') && s.getClientRects().length);
+// How far the page rests between two cards, as a share of the frame's height.
+// THE ONE NUMBER to change if the rest feels too long or too short.
+const REST = 0.3;
 
 export default {
   mount(st) {
@@ -67,6 +71,7 @@ export default {
     });
     document.body.appendChild(ui);
     st.seam = { ui, floor, lines, live: [], rect: [], ride: [], foot: -2 };
+    st.html.style.setProperty('--seam-rest', String(REST));
     st.colours = st.secs.map((s) => Array.from(s.classList).find((c) => c.startsWith('k-')) || '');
   },
 
@@ -76,26 +81,6 @@ export default {
     st.seam.ui.style.setProperty('--seam-fl', `${r.left}px`);
     st.seam.ui.style.setProperty('--seam-fw', `${r.width}px`);
     st.m = parseFloat(getComputedStyle(st.html).getPropertyValue('--seam-m')) || 16;
-
-    // Room under the lowest fold bar (see the note at the top).
-    const frame = st.vh - st.strip - st.m;
-    const want = Math.max(TAIL_MIN, Math.min(TAIL_MAX, Math.round(frame * TAIL)));
-    st.secs.forEach((sec, i) => {
-      const body = st.bodies[i];
-      let tail = 0;
-      // the card's height without the tail and without its fill-the-frame minimum
-      const own = st.headH[i] + body.offsetHeight + 4;
-      // (the first card always counts: it scrolls on after the hero, no line
-      // uncovers it. Where the tail fits inside the fill-the-frame minimum it
-      // adds no height.)
-      if (i === 0 || own > frame + 1) {
-        const end = body.getBoundingClientRect().bottom;
-        let lowest = -Infinity;
-        barsOf(body).forEach((s) => { lowest = Math.max(lowest, s.getBoundingClientRect().bottom); });
-        if (lowest > -Infinity) tail = Math.max(0, Math.round(want - (end - lowest)));
-      }
-      setVar(sec, '--seam-tail', `${tail}px`);
-    });
   },
 
   frame(st) {
@@ -111,6 +96,7 @@ export default {
       const sec = st.secs[i];
       const top = st.top[i];
       const H = st.H[i];
+      const rest = st.gap[i] || 0;     // how far the page rests after this card (THE REST)
       let ride = 0;
       // Held only while near the screen: a far-off card is left where the flow puts it.
       const live = top + H > -st.vh && top < 2 * st.vh;
@@ -122,7 +108,9 @@ export default {
       } else if (live) {
         // Show it only where it would naturally be.
         const up = Math.max(0, top - s.rect[i]);   // held ABOVE its natural place → hide its top
-        const down = Math.max(0, s.rect[i] - top); // held BELOW it → hide its end
+        // held BELOW it → hide its end, but not until the rest is over: for
+        // that long the card is held whole, and the next line is not in the frame
+        const down = Math.max(0, s.rect[i] - top - rest);
         const clip = up >= H || down >= H ? 'inset(100% 0 0 0)' : `inset(${up.toFixed(1)}px 0 ${down.toFixed(1)}px 0)`;
         setVar(sec, '--seam-clip', clip);
         // The banner rides the line: moved down from the card's (held) top to
@@ -133,7 +121,7 @@ export default {
         s.ride[i] = ride;
         st.heads[i].style.transform = ride ? `translate3d(0, ${ride.toFixed(1)}px, 0)` : '';
       }
-      if (top < floor && top + H >= floor) foot = i;
+      if (top < floor && top + H + rest >= floor) foot = i; // (a resting card is still at the foot)
       // The line: this card's natural top edge, while it is inside the frame.
       const ln = s.lines[i];
       if (ln) {
@@ -153,10 +141,10 @@ export default {
 
   unmount(st) {
     if (st.seam) st.seam.ui.remove();
+    st.html.style.removeProperty('--seam-rest');
     st.secs.forEach((sec, i) => {
       sec.classList.remove('seam-live');
       sec.style.removeProperty('--seam-clip');
-      sec.style.removeProperty('--seam-tail');
       st.heads[i].style.transform = '';
     });
   },

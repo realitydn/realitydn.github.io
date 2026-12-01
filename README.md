@@ -215,9 +215,14 @@ down the page.
   - It is added by script once the page runs. With no JavaScript, in the
     prerendered HTML and under reduced motion the page is a plain scroll
     with every card in its end state.
-  - A card taller than the screen leaves blank paper under a fold bar near
-    its end (`TAIL` in `seam.js`), so the bar is not covered by the next card
-    as soon as it appears.
+  - **The rest (1.12.26).** Between two cards the page rests: once a card's
+    end has reached the foot of the frame it is held there, whole, while the
+    page scrolls on for 30% of the frame's height (`REST` in `seam.js`, the
+    one number to change). Only then does the next card's line start to rise.
+    Without it a card was whole at one scroll position only. It adds no blank
+    paper; it replaces the blank paper that used to sit under a fold bar at a
+    card's end. A card that grows while the page rests on it (a bar opened,
+    the song line arriving) stays where it is. There is no scroll snapping.
   - Links and deep links land with the card at rest: its banner under the
     strip, the target clear of it.
   - To turn it off, remove the `useSeam()` call in `App.jsx`.

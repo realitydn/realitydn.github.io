@@ -1,7 +1,8 @@
 # Event report: realitydn.com/event-report/
 
-The public "REALITY in numbers" page, in English (`/event-report/`) and Vietnamese
-(`/event-report/vn/`), plus `stats.json`, the same figures as data. This folder builds all
+The "REALITY in numbers" page, the full event report minus what's sensitive to hosts, in
+English (`/event-report/`) and Vietnamese (`/event-report/vn/`), plus `stats.json`, the
+headline figures as data. This folder builds all
 three from REALITY's calendar. It needs Python 3.10+ and nothing else: no packages, no
 secrets.
 
@@ -21,6 +22,13 @@ Options: `--cutoff YYYY-MM-DD` counts up to another day; `--out DIR` writes some
 else (handy for a dry run). It takes a couple of seconds. The last lines print the
 headline figures and any series that still has no category.
 
+To look at it locally, serve `public/` (`python -m http.server 4512 --directory public`,
+or the `event-report` entry in `.claude/launch.json`) and open `/event-report/`. On the
+site's Vite dev server (`npm run dev`) open **`/event-report/index.html`** instead: Vite's
+dev server doesn't map a public folder to its `index.html`, so `/event-report/` falls
+through to the app and shows its 404. That's dev-only; Cloudflare Pages serves the folder's
+`index.html` in production.
+
 ## Where the numbers come from
 
 - **Before 8.6.26:** `history-gcal-before-8.6.26.json`, a frozen Google Calendar pull
@@ -31,15 +39,16 @@ headline figures and any series that still has no category.
 
 Then the event-overview pipeline (in `pipeline/`) drops non-events (happy hours,
 closures, cancellations), folds title variants into one series and removes stacked
-duplicates. `report.py` takes only the public sections from its analysis, and
-`render.py` draws the page.
+duplicates. `report.py` takes what the page shows from its analysis, and `render.py`
+draws the page.
 
 | File | What it is |
 |---|---|
 | `build.py` | the one command: fetch, merge, count, write |
 | `supplement.py` | **the file you edit**: renames, categories, private parties |
-| `report.py` | the public cut: which figures, which series, nothing internal |
-| `render.py` | the HTML: Year 2 tokens, Day/Night, tickets |
+| `report.py` | what's published: which figures, which series, nothing host-sensitive |
+| `render.py` | the HTML: three tabs, Year 2 tokens, Day/Night, tickets |
+| `assets/report.css` | the page's own styles, on top of the brand tokens |
 | `strings.py` | every word on the page, EN + VI |
 | `pipeline/` | `process_events.py`, `analyze.py`, `categories.py` from the `event-overview` skill, **unchanged** (copied 25.11.26 from the installed skill) |
 | `assets/` | `reality-tokens.css`, `reality-wordmark.svg`, `categories.json` from the `reality-brand` skill (rev 6.10.26) |
@@ -70,16 +79,28 @@ The hub's internal report (RealityHQ `jobs/event-audit`) keeps its own copy of
 
 ## What is public and what isn't
 
-Approved 25.11.26. The page shows: the big numbers (events since opening, the last 30
-days, different series and one-offs, series running now, the weekly average over 90
-days, new series), the trailing-30-day line, lifetime totals by category, the regulars
-(with cadence, "since", times run and a link to each series' webapp page), new this
-month, the day × time grid with its open slots, and the last seven days in a fold.
+Donald's call, 1.12.26: publish the **full** report, minus what's sensitive to hosts.
+(The first version, 25.11.26, showed public sections only.)
 
-It never shows: percent comparisons of any kind, the category index ("ran hot / went
-quiet"), roster status (slowing / dormant / retired) or any "went quiet" list, the
-survival rate, the veteran/newcomer mix, concentration, the method appendix, or private
-parties by name. Those stay in the hub's internal report. `report.py` doesn't read them.
+Three tabs:
+
+- **This week:** the count with its comparisons (vs the previous 7 days, the same week
+  last year, the 12-month weekly average), the week itself, the 7-day line, the mix
+  against the usual (category index), and new and returning series.
+- **Last 30 days:** the same comparisons for 30 days, the 30-day line, the mix, new and
+  returning, who carried it (top 12), and the day × time grid with its open slots and a
+  call to propose an event.
+- **All time:** the headline numbers, the 30-day line since opening, the regulars (series
+  running now, with cadence, "since", times run and a link to each series' webapp page),
+  the six categories with their monthly lines, the all-time grid, "underneath the volume"
+  (established vs new, concentration, survival, all as aggregates), the 25 most-run
+  series, and how it was counted.
+
+It never shows anything that singles out a series or host as fading: no "went quiet"
+list, no roster status (slowing / dormant / retired), no per-series survival. Survival,
+churn and concentration appear only as monthly aggregates that name no series. Private
+parties count in every total and are never named. `report.py` doesn't read the
+pipeline's stalled list or status labels.
 
 "Running now" means the pipeline calls the series active **and** it meets at least
 monthly. Active alone also catches an annual party that happened recently.
@@ -158,6 +179,9 @@ push**, on these conditions:
 4. If nothing changed, stop: no empty commits.
 5. Commit as `Event report: figures to d.m.yy`, then `git push origin main`. If the push
    is rejected, stop; don't force-push and don't retry in a loop.
+
+These steps didn't change when the page became the full report (1.12.26): it's still one
+command and the same three files.
 
 A push to `main` deploys the site (about two minutes), so the page updates on its own.
 The job never edits anything else in this repo: code, `supplement.py` and the Vietnamese

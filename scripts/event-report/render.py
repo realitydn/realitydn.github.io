@@ -1,13 +1,13 @@
-"""Renders the public event report as one self-contained HTML page per language.
+"""Renders the event report as one self-contained HTML page per language.
 
-Everything a reader or a crawler needs is real text: the figures, the series, the grid
-counts. The one chart (the 30-day line) is SVG with its numbers also stated in a
-sentence beside it. JavaScript only runs the Day/Night toggle; with it off the page
-reads in full.
+Three panels behind a tab bar (this week, the last 30 days, all time). With JavaScript
+off the panels simply stack, so every figure is in the HTML for readers and crawlers.
+Charts are SVG with their numbers also written out in text. The only scripting is the
+tab bar and the Day/Night toggle.
 
 Styling: the REALITY Year 2 tokens (assets/reality-tokens.css, rev 6.10.26, from the
-reality-brand skill). Reading surfaces are cream tickets in both themes; the page,
-headings and navigation are the theme's ink or paper.
+reality-brand skill) plus assets/report.css. Reading surfaces are cream tickets in both
+themes; the page, headings and navigation are the theme's ink or paper.
 """
 
 import html
@@ -21,6 +21,8 @@ from strings import STRINGS, t
 
 HERE = Path(__file__).parent
 SITE = 'https://realitydn.com'
+VIEWS = ('week', 'month', 'all')
+DEFAULT_VIEW = 'month'
 
 DAY_CLASS = {'Monday': 'd-mon', 'Tuesday': 'd-tue', 'Wednesday': 'd-wed', 'Thursday': 'd-thu',
              'Friday': 'd-fri', 'Saturday': 'd-sat', 'Sunday': 'd-sun'}
@@ -50,31 +52,49 @@ class Page:
     def __init__(self, p, loc, urls):
         self.p, self.loc, self.urls = p, loc, urls
         self.S = STRINGS[loc]
+        self.groups = {m['key']: m['group'] for m in p['mix']}
 
     def _(self, key, **kw):
         return t(self.loc, key, **kw)
 
     # formatting -------------------------------------------------------
     def n(self, v):
-        s = f'{v:,}'
-        return s.replace(',', '.') if self.loc == 'vi' else s
+        s = f'{v:,}' if isinstance(v, int) else f'{v:,.1f}'.rstrip('0').rstrip('.')
+        if self.loc == 'vi':
+            s = s.replace(',', '\0').replace('.', ',').replace('\0', '.')
+        return s
+
+    def pct(self, v):
+        s = f'{v:+.0f}%'
+        return s.replace('-', '−')
 
     @staticmethod
     def dmy(iso):
         d = date.fromisoformat(iso)
         return f'{d.day}.{d.month}.{str(d.year)[2:]}'
 
+    @staticmethod
+    def dm(iso):
+        d = date.fromisoformat(iso)
+        return f'{d.day}.{d.month}'
+
     def month(self, d):
         return f"{self.S['months_short'][d.month - 1]} ’{str(d.year)[2:]}"
+
+    def mlabel(self, ym):
+        return self.month(date(int(ym[:4]), int(ym[5:7]), 1))
 
     def name(self, c):
         return c['name'][self.loc]
 
     def group(self, key):
-        g = next(x for x in self.p['mix'] if x['key'] == key)['group']
+        g = self.groups[key]
         if self.loc == 'vi':
             return g.get('nameViLong', g['nameVi'])
         return g.get('nameLong', g['name'])
+
+    def runs(self, n):
+        return self._('times_one') if n == 1 else self._('times', n=self.n(n))
 
     # pieces -----------------------------------------------------------
     def section(self, ident, title, note, body):
@@ -90,46 +110,23 @@ class Page:
                 f'<span class="st-cat"><i class="mk"></i>{esc(self.group(c["group"]))}</span>'
                 f'<span class="st-name">{esc(self.name(c))}</span>{lines}</{tag}>')
 
-    # sections ---------------------------------------------------------
-    def hero(self):
-        p = self.p
-        total = self.n(p['total'])
-        return f'''<div class="hero">
-  <p class="big-line"><span class="big" data-val="{total}">{total}</span>
-  <span class="big-unit">{self._('big_unit')}</span></p>
-  <p class="span">{esc(self._('span', opened=self.dmy(p['opened']), asof=self.dmy(p['cutoff'])))}</p>
-  <p class="lead">{esc(self._('lead_every' if p['active_days'] >= 30 else 'lead', opened=self.dmy(p['opened']), total=total, last30=self.n(p['last30']),
-                              active_days=p['active_days'], series=self.n(p['series']), running=p['running']))}</p>
-</div>'''
+    def series_link(self, c):
+        name = esc(self.name(c))
+        return f'<a href="{esc(c["url"])}">{name}</a>' if c.get('url') else name
 
-    def stats(self):
-        p = self.p
-        rows = [
-            (self.n(p['last30']), self._('stat_last30'), ''),
-            (self.n(round(p['per_week90'])), self._('stat_week'), ''),
-            (self.n(p['series']), self._('stat_series'), self._('stat_series_sub', n=self.n(p['repeated']))),
-            (self.n(p['running']), self._('stat_running'), ''),
-            (self.n(len(p['debuts'])), self._('stat_new'), ''),
-        ]
-        cells = ''.join(
-            f'<div class="tk tk-sm stat"><dt class="stat-l">{esc(l)}</dt><dd class="stat-n">{v}</dd>'
-            + (f'<dd class="stat-sub">{esc(sub)}</dd>' if sub else '') + '</div>'
-            for v, l, sub in rows)
-        return f'<dl class="stats" aria-label="{esc(self._("kicker"))}">{cells}</dl>'
-
-    def growth(self):
-        roll = self.p['rolling']
+    # charts -----------------------------------------------------------
+    def line_chart(self, roll, span, window_start=None, height_cls=''):
         xs = [date.fromisoformat(d) for d, _v in roll]
         ys = [v for _d, v in roll]
-        top = max(ys)
-        step = 50 if top > 120 else 25
+        top = max(ys) or 1
+        step = next(s for s in (5, 10, 25, 50, 100, 250) if top / s <= 5)
         hi = (top // step + 1) * step
         t0, t1 = xs[0], xs[-1]
-        span = max((t1 - t0).days, 1)
+        days = max((t1 - t0).days, 1)
         W, H = 1000, 300
 
         def px(d):
-            return (d - t0).days / span * W
+            return (d - t0).days / days * W
 
         def py(v):
             return H - v / hi * H
@@ -145,39 +142,230 @@ class Page:
                 months.append(f'<span class="xlab" style="left:{px(cur) / W * 100:.2f}%">'
                               f'{esc(self.month(cur))}</span>')
             cur = date(cur.year + (cur.month == 12), cur.month % 12 + 1, 1)
-        d0, d1 = roll[0][0], roll[-1][0]
-        alt = self._('growth_alt', n0=ys[0], d0=self.dmy(d0), n1=ys[-1], d1=self.dmy(d1))
+        win = ''
+        if window_start:
+            win = (f'<span class="win" style="left:{px(date.fromisoformat(window_start)) / W * 100:.2f}%">'
+                   f'<span class="vh">{esc(self._("line_key_window"))}</span></span>')
+        alt = self._('growth_alt', span=span, n0=ys[0], d0=self.dmy(roll[0][0]),
+                     n1=ys[-1], d1=self.dmy(roll[-1][0]))
         svg = (f'<svg class="line" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">'
                f'{grid}<polygon class="area" points="0,{H} {pts} {W},{H}"/>'
                f'<polyline class="ln" points="{pts}"/></svg>')
         now = (f'<span class="now" style="left:{px(xs[-1]) / W * 100:.2f}%;top:{py(ys[-1]) / H * 100:.2f}%">'
                f'<span class="now-n">{self.n(ys[-1])}</span></span>')
-        body = f'''<figure class="tk tk-lg chart" role="img" aria-label="{esc(alt)}">
-  <div class="plot">{svg}{ylab}{now}</div>
-  <div class="xaxis">{''.join(months)}</div>
-</figure>
-<p class="s-read">{esc(self._('growth_read', d0=self.dmy(d0), n0=self.n(ys[0]), d1=self.dmy(d1), n1=self.n(ys[-1])))}</p>'''
-        return self.section('growth', self._('growth_title'), self._('growth_note'), body)
+        return (f'<figure class="tk tk-lg chart" role="img" aria-label="{esc(alt)}">'
+                f'<div class="plot {height_cls}">{svg}{ylab}{win}{now}</div>'
+                f'<div class="xaxis">{"".join(months)}</div></figure>')
 
-    def mix(self):
+    @staticmethod
+    def mini_line(values):
+        if not values or max(values) == 0:
+            return ''
+        hi, W, H = max(values), 300, 40
+        step = W / max(len(values) - 1, 1)
+        pts = ' '.join(f'{i * step:.1f},{H - v / hi * (H - 4) - 2:.1f}' for i, v in enumerate(values))
+        return (f'<svg class="mini" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">'
+                f'<polyline points="{pts}"/></svg>')
+
+    def trend(self, values, months, title):
+        """A small line with its own scale; the first and last values are also written out."""
+        if len(values) < 2:
+            return ''
+        hi, lo = max(values), min(values)
+        rng = max(hi - lo, 1)
+        W, H = 300, 90
+        step = W / (len(values) - 1)
+
+        def py(v):
+            return 6 + (H - 12) * (1 - (v - lo) / rng)
+
+        pts = ' '.join(f'{i * step:.1f},{py(v):.1f}' for i, v in enumerate(values))
+        alt = self._('trend_alt', title=title, first=f'{values[0]}%', m0=self.mlabel(months[0]),
+                     last=f'{values[-1]}%', m1=self.mlabel(months[-1]))
+        return (f'<figure class="trend" role="img" aria-label="{esc(alt)}"><div class="tplot">'
+                f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">'
+                f'<line x1="0" y1="{py(hi):.1f}" x2="{W}" y2="{py(hi):.1f}" class="gl"/>'
+                f'<line x1="0" y1="{py(lo):.1f}" x2="{W}" y2="{py(lo):.1f}" class="gl"/>'
+                f'<polyline class="ln" points="{pts}"/></svg>'
+                f'<span class="ylab" style="top:{py(hi) / H * 100:.1f}%">{hi}%</span>'
+                f'<span class="ylab" style="top:{py(lo) / H * 100:.1f}%">{lo}%</span></div>'
+                f'<div class="taxis"><span>{esc(self.mlabel(months[0]))}</span>'
+                f'<span>{esc(self.mlabel(months[-1]))}</span></div></figure>')
+
+    # panels -----------------------------------------------------------
+    def headline(self, key):
+        v = self.p['views'][key]
+        unit = self._('unit_' + key)
+        chips = ''
+        for label, base, d in ((self._('vs_prev_' + key), v['previous'], v['vs_previous']),
+                               (self._('vs_year_' + key), v['year_ago'], v['vs_year_ago']),
+                               (self._('vs_base_' + key), v['baseline'], v['vs_baseline'])):
+            if d is None:
+                delta = '<span class="cd-n">—</span>'
+            elif round(d) == 0:
+                delta = '<span class="cd-n">±0%</span>'
+            else:
+                up = d >= 0
+                delta = (f'<span class="cd-g {"up" if up else "down"}" aria-hidden="true">'
+                         f'{"▲" if up else "▼"}</span><span class="vh">{self._("up" if up else "down")}</span>'
+                         f'<span class="cd-n">{self.pct(d)}</span>')
+            chips += (f'<div class="tk tk-sm chip"><dd class="chip-d">{delta}</dd>'
+                      f'<dt class="chip-l">{esc(label)}</dt>'
+                      f'<dd class="chip-b">{esc(self._("chip_base", n=self.n(base)))}</dd></div>')
+        count = self.n(v['count'])
+        return f'''<div class="headline-block">
+  <p class="big-line"><span class="big" data-val="{count}">{count}</span>
+  <span class="big-unit">{unit}</span></p>
+  <p class="span">{self.dm(v['start'])} – {self.dmy(v['end'])} · {esc(self._('distinct_series_n', n=v['distinct']))}</p>
+  <dl class="chips">{chips}</dl>
+</div>'''
+
+    def headline_all(self):
         p = self.p
-        total = p['total'] or 1
-        live = [m for m in p['mix'] if m['events']]
-        bar = ''.join(f'<span class="seg" data-cat="{m["key"]}" style="flex:{m["events"]} 1 0"></span>'
-                      for m in live)
-        cards = ''
-        for m in live:
-            share = round(m['events'] / total * 100)
-            share_s = f'{share}' if share else '<1'
-            tops = ''.join(f'<li><span>{esc(self.name(c))}</span><span class="cm-n">{self.n(c["runs"])}</span></li>'
-                           for c in m['top'])
-            cards += f'''<article class="tk tk-sm cm" data-cat="{m['key']}">
-  <h3 class="tk-top"><span>{esc(self.group(m['key']))}</span><span>{esc(self._('mix_share', p=share_s))}</span></h3>
-  <div class="cm-body"><p class="cm-count">{self.n(m['events'])}</p><ul class="cm-top">{tops}</ul></div>
-</article>'''
-        body = (f'<div class="tk tk-sm mixbar" role="img" aria-label="{esc(self._("mix_alt", total=self.n(p["total"])))}">{bar}</div>'
-                f'<div class="cm-grid">{cards}</div>')
-        return self.section('mix', self._('mix_title'), self._('mix_note'), body)
+        total = self.n(p['total'])
+        rows = [
+            (self.n(p['series']), self._('stat_series')),
+            (self.n(p['months_count']), self._('stat_months')),
+            (self.n(round(p['per_week90'])), self._('stat_week90')),
+            (self.n(p['running']), self._('stat_running')),
+            (self.n(p['repeated']), self._('stat_repeated')),
+            (self.n(p['one_offs']), self._('stat_once')),
+        ]
+        cells = ''.join(f'<div class="tk tk-sm stat"><dt class="stat-l">{esc(l)}</dt>'
+                        f'<dd class="stat-n">{v}</dd></div>' for v, l in rows)
+        return f'''<div class="headline-block">
+  <p class="big-line"><span class="big" data-val="{total}">{total}</span>
+  <span class="big-unit">{self._('unit_all')}</span></p>
+  <p class="span">{self.dmy(p['opened'])} – {self.dmy(p['cutoff'])} · {esc(self._('weeks_n', n=self.n(p['weeks'])))}</p>
+  <dl class="stats">{cells}</dl>
+</div>'''
+
+    def line(self, key, ident):
+        if key == 'all':
+            roll, span, start, note = self.p['rolling'], 30, None, 'line_note_all'
+        else:
+            v = self.p['views'][key]
+            roll, span, start, note = v['rolling'], v['span'], v['start'], 'line_note_' + key
+        if key == 'week':
+            read = self._('line_read_week', n=self.n(roll[-1][1]), d=self.dmy(roll[-1][0]))
+        else:
+            read = self._('growth_read', d0=self.dmy(roll[0][0]), n0=self.n(roll[0][1]),
+                          d1=self.dmy(roll[-1][0]), n1=self.n(roll[-1][1]))
+        body = self.line_chart(roll, span, start) + f'<p class="s-read">{esc(read)}</p>'
+        return self.section(ident, self._('growth_title'), esc(self._(note)), body)
+
+    def agenda(self):
+        days = self.p['week']
+        cols = ''
+        for d in days:
+            items = ''.join(
+                f'<li data-cat="{c["group"]}"><span class="ag-t">{esc(c["time"] or "—")}</span>'
+                f'<i class="mk"></i><span>{esc(self.name(c))}</span></li>' for c in d['events'])
+            cols += (f'<div class="tk tk-sm ag {DAY_CLASS[d["dow"]]}"><h3 class="ag-h"><i class="dot"></i>'
+                     f'{esc(self.S["days_short"][d["dow"]])} {self.dm(d["date"])}'
+                     f'<span class="ag-n">{len(d["events"])}</span></h3><ul>{items}</ul></div>')
+        return self.section('week-agenda', self._('agenda_title'), esc(self._('agenda_note')),
+                            f'<div class="agenda">{cols}</div>')
+
+    def mix(self, key, ident, thin_at):
+        rows = self.p['views'][key]['mix']
+        out = ''
+        for r in rows:
+            idx, cnt = r['index'], r['count']
+            if not idx or not cnt:
+                bar, label, cls = '', self._('mix_none'), 'thin'
+            else:
+                dev = max(-100, min(100, idx - 100))
+                side = 'over' if dev >= 0 else 'under'
+                bar = f'<span class="ix-bar ix-{side}" style="width:{abs(dev) / 2:.1f}%"></span>'
+                label, cls = str(idx), ('thin' if cnt < thin_at else '')
+            out += (f'<div class="ix-row" data-cat="{r["key"]}"><div class="ix-name"><i class="mk"></i>'
+                    f'{esc(self.group(r["key"]))}</div><div class="ix-count">{cnt}</div>'
+                    f'<div class="ix-track">{bar}</div><div class="ix-idx {cls}">{label}</div></div>')
+        ranked = [r for r in rows if r['index'] and r['count'] >= thin_at]
+        read = ''
+        if len(ranked) >= 2:
+            over = max(ranked, key=lambda r: r['index'])
+            under = min(ranked, key=lambda r: r['index'])
+            read = self._('mix_read', over=self.group(over['key']), over_n=over['index'],
+                          under=self.group(under['key']), under_n=under['index'])
+            absent = [self.group(r['key']) for r in rows if r['count'] == 0 and r['key'] != 'other']
+            if absent:
+                read += self._('mix_read_absent', list=', '.join(absent))
+            read = f'<p class="s-read">{esc(read)}</p>'
+        head = (f'<div class="ix-head"><div>{esc(self._("mix_col_cat"))}</div>'
+                f'<div>{esc(self._("mix_col_events"))}</div><div class="ix-scale">'
+                f'<span>{esc(self._("mix_scale_half"))}</span><span>{esc(self._("mix_scale_normal"))}</span>'
+                f'<span>{esc(self._("mix_scale_double"))}</span></div><div>{esc(self._("mix_col_index"))}</div></div>')
+        body = f'<div class="tk tk-lg ix">{head}{out}</div>{read}'
+        return self.section(ident, self._('mix_title'), esc(self._('mix_note', n=thin_at)), body)
+
+    def movement(self, key, ident):
+        v = self.p['views'][key]
+        empty = self._('move_empty_week' if key == 'week' else 'move_empty_month')
+
+        def col(title, note, items):
+            inner = (f'<ul class="mv-list">{"".join(items)}</ul>' if items
+                     else f'<p class="mv-empty">{esc(empty)}</p>')
+            return (f'<div class="tk tk-sm mv-col"><h3>{esc(title)}</h3>'
+                    f'<p class="mv-note">{esc(note)}</p>{inner}</div>')
+
+        debut = [f'<li data-cat="{c["group"]}"><i class="mk"></i><span class="mv-name">{self.series_link(c)}</span>'
+                 f'<span class="mv-meta">{esc(self._("move_first", d=self.dm(c["first"]), runs=self.runs(c["runs"])))}</span></li>'
+                 for c in v['debut']]
+        ret = [f'<li data-cat="{c["group"]}"><i class="mk"></i><span class="mv-name">{self.series_link(c)}</span>'
+               f'<span class="mv-meta">{esc(self._("move_away", d=c["away"], runs=self.runs(c["runs"])))}</span></li>'
+               for c in v['returning']]
+        body = (f'<div class="mv">{col(self._("move_debut"), self._("move_debut_note"), debut)}'
+                f'{col(self._("move_return"), self._("move_return_note"), ret)}</div>')
+        return self.section(ident, self._('move_title'), None, body)
+
+    def bars(self, items):
+        peak = max((c['runs'] for c in items), default=1)
+        return '<div class="tk tk-lg tp">' + ''.join(
+            f'<div class="tp-row" data-cat="{c["group"]}"><div class="tp-name"><i class="mk"></i>'
+            f'{self.series_link(c)}</div><div class="tp-track"><span style="width:{c["runs"] / peak * 100:.0f}%">'
+            f'</span></div><div class="tp-n">{self.n(c["runs"])}</div></div>' for c in items) + '</div>'
+
+    def grid(self, grid, top, ident, title, note, caption, open_call):
+        peak = max(max(v.values()) for v in grid.values()) or 1
+        name_at = max(3, round(peak * 0.12))
+        head = ''.join(f'<th scope="col" class="{DAY_CLASS[d]}"><i class="dot"></i>'
+                       f'<abbr title="{esc(self.S["days"][d])}">{esc(self.S["days_short"][d])}</abbr></th>'
+                       for d in DOW)
+        rows = ''
+        for b in BUCKETS:
+            cells = ''
+            for d in DOW:
+                n = grid[d][b]
+                if not n:
+                    label = f'<span class="g-open">{esc(self._("open_label"))}</span>' if open_call else ''
+                    cells += f'<td class="{DAY_CLASS[d]}{" open" if open_call else ""}">{label}</td>'
+                    continue
+                shade = 14 + n / peak * 46
+                lead = top[d][b]
+                lead_html = (f'<span class="g-top">{esc(self.name(lead))}</span>'
+                             if lead and n >= name_at else '')
+                cells += (f'<td class="{DAY_CLASS[d]}" style="--shade:{shade:.0f}%">'
+                          f'<span class="g-n">{self.n(n)}</span>{lead_html}</td>')
+            rows += (f'<tr><th scope="row" class="band">{esc(self._("band_" + b))}'
+                     f'<span class="band-h">{esc(self._("band_hours_" + b))}</span></th>{cells}</tr>')
+        body = (f'<div class="tk tk-lg grid-wrap"><table class="slots">'
+                f'<caption class="vh">{esc(caption)}</caption>'
+                f'<thead><tr><td></td>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
+        if open_call:
+            home = '/vn/' if self.loc == 'vi' else '/'
+            slots = self.p['open_slots']
+            if slots:
+                chips = ''.join(f'<li class="{DAY_CLASS[d]}"><i class="dot"></i>{esc(self.S["days_short"][d])} · '
+                                f'{esc(self._("band_" + b).lower())}</li>' for d, b in slots)
+                inner = f'<p>{esc(self._("open_body"))}</p><ul class="chips-open">{chips}</ul>'
+            else:
+                inner = f'<p>{esc(self._("open_none"))}</p>'
+            body += (f'<aside class="tk tk-lg opencall" aria-labelledby="{ident}-open">'
+                     f'<h3 id="{ident}-open">{esc(self._("open_title"))}</h3>{inner}'
+                     f'<a class="btn action" href="{home}#proposal">{esc(self._("open_cta"))}</a></aside>')
+        return self.section(ident, title, esc(note), body)
 
     def regulars(self):
         regs = self.p['regulars']
@@ -188,83 +376,113 @@ class Page:
                 continue
             cards = ''.join(self.series_ticket(r, [
                 ' · '.join(x for x in (self._('cadence_' + r['cadence']), r['time']) if x),
-                ' · '.join((self._('since', d=self.dmy(r['first'])),
-                            self._('times', n=self.n(r['runs'])))),
+                ' · '.join((self._('since', d=self.dmy(r['first'])), self.runs(r['runs']))),
             ]) for r in day)
             out += (f'<div class="day {DAY_CLASS[d]}"><h3 class="day-h"><i class="dot"></i>'
                     f'{esc(self.S["days"][d])}</h3><div class="st-grid">{cards}</div></div>')
         return self.section('regulars', self._('regulars_title'),
                             esc(self._('regulars_note', n=len(regs))), out)
 
-    def debuts(self):
-        deb = self.p['debuts']
-        if not deb:
-            note, body = esc(self._('new_empty')), ''
-        else:
-            note = esc(self._('new_note_one') if len(deb) == 1 else self._('new_note', n=len(deb)))
-            body = '<div class="st-grid">' + ''.join(self.series_ticket(c, [
-                ' · '.join((self._('new_first', d=self.dmy(c['first'])),
-                            self._('times_one') if c['runs'] == 1 else self._('times', n=c['runs']))),
-            ]) for c in deb) + '</div>'
-        return self.section('new', self._('new_title'), note, body)
-
-    def when(self):
+    def categories(self):
         p = self.p
-        grid, top = p['grid'], p['grid_top']
-        peak = max(max(v.values()) for v in grid.values()) or 1
-        head = ''.join(f'<th scope="col" class="{DAY_CLASS[d]}"><i class="dot"></i>'
-                       f'<abbr title="{esc(self.S["days"][d])}">{esc(self.S["days_short"][d])}</abbr></th>'
-                       for d in DOW)
-        rows = ''
-        for b in BUCKETS:
-            cells = ''
-            for d in DOW:
-                n = grid[d][b]
-                if not n:
-                    cells += (f'<td class="{DAY_CLASS[d]} open"><span class="g-open">'
-                              f'{esc(self._("open_label"))}</span></td>')
-                    continue
-                shade = 14 + n / peak * 46
-                lead = top[d][b]
-                lead_html = (f'<span class="g-top">{esc(self.name(lead))}</span>'
-                             if lead and n >= 3 else '')
-                cells += (f'<td class="{DAY_CLASS[d]}" style="--shade:{shade:.0f}%">'
-                          f'<span class="g-n">{n}</span>{lead_html}</td>')
-            rows += (f'<tr><th scope="row" class="band">{esc(self._("band_" + b))}'
-                     f'<span class="band-h">{esc(self._("band_hours_" + b))}</span></th>{cells}</tr>')
-        table = (f'<div class="tk tk-lg grid-wrap"><table class="slots">'
-                 f'<caption class="vh">{esc(self._("when_caption"))}</caption>'
-                 f'<thead><tr><td></td>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
+        total = p['total'] or 1
+        live = [m for m in p['mix'] if m['events']]
+        bar = ''.join(f'<span class="seg" data-cat="{m["key"]}" style="flex:{m["events"]} 1 0"></span>'
+                      for m in live)
+        cards = ''
+        for c in p['cat_panels']:
+            share = round(c['events'] / total * 100)
+            tops = ''.join(f'<li><span>{self.series_link(s)}</span><span class="cm-n">{self.n(s["runs"])}</span></li>'
+                           for s in c['top'])
+            facts = ''.join(f'<div><dd class="cf-n">{v}</dd><dt class="cf-l">{esc(self._(k))}</dt></div>' for v, k in (
+                (self.n(c['last30']), 'cat_last30'), (c['index'] if c['index'] else '—', 'cat_index'),
+                (self.n(c['distinct']), 'cat_distinct'), (self.n(c['once']), 'cat_once')))
+            cards += f'''<article class="tk tk-sm cm" data-cat="{c['key']}">
+  <h3 class="tk-top"><span>{esc(self.group(c['key']))}</span><span>{esc(self._('mix_share', p=share if share else '<1'))}</span></h3>
+  <div class="cm-body"><p class="cm-count">{self.n(c['events'])}</p>{self.mini_line(c['monthly'])}
+  <dl class="cf">{facts}</dl><ul class="cm-top">{tops}</ul></div>
+</article>'''
+        body = (f'<div class="tk tk-sm mixbar" role="img" aria-label="{esc(self._("mix_alt", total=self.n(p["total"])))}">{bar}</div>'
+                f'<div class="cm-grid">{cards}</div>')
+        return self.section('categories', self._('cat_title'), esc(self._('cat_note')), body)
 
-        home = '/vn/' if self.loc == 'vi' else '/'
-        slots = p['open_slots']
-        if slots:
-            chips = ''.join(f'<li class="{DAY_CLASS[d]}"><i class="dot"></i>{esc(self.S["days_short"][d])} · '
-                            f'{esc(self._("band_" + b).lower())}</li>' for d, b in slots)
-            inner = f'<p>{esc(self._("open_body"))}</p><ul class="chips">{chips}</ul>'
-        else:
-            inner = f'<p>{esc(self._("open_none"))}</p>'
-        call = f'''<aside class="tk tk-lg opencall" aria-labelledby="open-h">
-  <h3 id="open-h">{esc(self._('open_title'))}</h3>
-  {inner}
-  <a class="btn action" href="{home}#proposal">{esc(self._('open_cta'))}</a>
-</aside>'''
-        return self.section('when', self._('when_title'), esc(self._('when_note')), table + call)
+    def structure(self):
+        s = self.p['structure']
+        months = s['months']
+        if not months:
+            return ''
+        churn, conc, surv = s['churn'], s['conc'], s['surv']
+        latest = months[-1]
+        cm = [m for m in months if m in churn]
+        bars = ''
+        for m in cm:
+            vet, deb = churn[m]['veteran_pct'], churn[m]['debut_pct']
+            bars += (f'<div class="sb" title="{esc(self.mlabel(m))}"><span class="sb-deb" style="height:{deb}%"></span>'
+                     f'<span class="sb-vet" style="height:{vet}%"></span></div>')
+        axis = ''.join(f'<span>{esc(self.S["months_short"][int(m[5:7]) - 1][:1] if len(cm) > 12 else self.mlabel(m))}</span>'
+                       for m in cm)
+        churn_card = f'''<article class="tk tk-sm card card-wide">
+  <h3>{esc(self._('churn_title'))}</h3><p class="card-note">{esc(self._('churn_note'))}</p>
+  <div class="legend"><span><i class="lg-deb"></i>{esc(self._('churn_legend_debut'))}</span>
+  <span><i class="lg-mid"></i>{esc(self._('churn_legend_mid'))}</span>
+  <span><i class="lg-vet"></i>{esc(self._('churn_legend_vet'))}</span></div>
+  <div class="stack" aria-hidden="true">{bars}</div><div class="m-axis" aria-hidden="true">{axis}</div>
+  <p class="card-read">{esc(self._('churn_read', vet=churn[latest]['veteran_pct'], deb=churn[latest]['debut_pct'], month=self.mlabel(latest)))}</p>
+</article>''' if latest in churn else ''
+        conc_m = [m for m in months if m in conc]
+        conc_v = [conc[m]['top_share'] for m in conc_m]
+        conc_card = f'''<article class="tk tk-sm card">
+  <h3>{esc(self._('conc_title'))}</h3><p class="card-note">{esc(self._('conc_note'))}</p>
+  {self.trend(conc_v, conc_m, self._('conc_title'))}
+  <dl class="cs"><div><dd class="cs-n">{conc_v[-1]}%</dd><dt class="cs-l">{esc(self._('conc_now', month=self.mlabel(conc_m[-1])))}</dt></div>
+  <div><dd class="cs-n">{conc_v[0]}%</dd><dt class="cs-l">{esc(self._('conc_start'))}</dt></div>
+  <div><dd class="cs-n">{conc[conc_m[-1]]['distinct']}</dd><dt class="cs-l">{esc(self._('conc_distinct', month=self.mlabel(conc_m[-1])))}</dt></div></dl>
+</article>''' if len(conc_m) >= 2 else ''
+        surv_m = sorted(surv)
+        surv_v = [surv[m]['rate'] for m in surv_m]
+        surv_card = f'''<article class="tk tk-sm card">
+  <h3>{esc(self._('surv_title'))}</h3><p class="card-note">{esc(self._('surv_note'))}</p>
+  {self.trend(surv_v, surv_m, self._('surv_title'))}
+  <dl class="cs"><div><dd class="cs-n">{round(sum(surv_v) / len(surv_v))}%</dd><dt class="cs-l">{esc(self._('surv_avg'))}</dt></div>
+  <div><dd class="cs-n">{sum(surv[m]['debuts'] for m in surv_m)}</dd><dt class="cs-l">{esc(self._('surv_judged'))}</dt></div>
+  <div><dd class="cs-n">{sum(surv[m]['survived'] for m in surv_m)}</dd><dt class="cs-l">{esc(self._('surv_kept'))}</dt></div></dl>
+</article>''' if len(surv_m) >= 2 else ''
+        body = f'<div class="struct">{churn_card}{conc_card}{surv_card}</div>'
+        return self.section('structure', self._('struct_title'), esc(self._('struct_note')), body)
 
-    def week(self):
-        days = self.p['week']
-        n = sum(len(d['events']) for d in days)
-        cols = ''
-        for d in days:
-            dd = date.fromisoformat(d['date'])
-            items = ''.join(
-                f'<li data-cat="{c["group"]}"><span class="ag-t">{esc(c["time"] or "—")}</span>'
-                f'<i class="mk"></i><span>{esc(self.name(c))}</span></li>' for c in d['events'])
-            cols += (f'<div class="tk tk-sm ag {DAY_CLASS[d["dow"]]}"><h3 class="ag-h"><i class="dot"></i>'
-                     f'{esc(self.S["days_short"][d["dow"]])} {dd.day}.{dd.month}'
-                     f'<span class="ag-n">{len(d["events"])}</span></h3><ul>{items}</ul></div>')
-        return (f'<details class="fold section" id="week"><summary>'
-                f'{esc(self._("week_summary", n=n))}</summary><div class="agenda">{cols}</div></details>')
+    def method(self):
+        m = self.p['method']
+        rows = [(self._('method_period'), f"{self.dmy(m['start'])} – {self.dmy(m['end'])}"),
+                (self._('method_raw'), self.n(m['raw'])), (self._('method_excluded'), self.n(m['excluded'])),
+                (self._('method_dupes'), self.n(m['dupes'])), (self._('method_unique'), self.n(m['unique'])),
+                (self._('method_series'), self.n(m['series'])), (self._('method_recurring'), self.n(m['recurring']))]
+        table = ('<table class="appendix">' + ''.join(
+            f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in rows) + '</table>')
+        body = f'<div class="tk tk-sm method"><p>{esc(self._("method_note"))}</p>{table}</div>'
+        return self.section('method', self._('method_title'), None, body)
+
+    def panels(self):
+        p = self.p
+        return {
+            'week': '\n'.join([
+                self.headline('week'), self.agenda(), self.line('week', 'week-line'),
+                self.mix('week', 'week-mix', 4), self.movement('week', 'week-new')]),
+            'month': '\n'.join([
+                self.headline('month'), self.line('month', 'month-line'),
+                self.mix('month', 'month-mix', 8), self.movement('month', 'month-new'),
+                self.section('month-top', self._('top_title'), esc(self._('top_note')),
+                             self.bars(p['views']['month']['top'])),
+                self.grid(p['grid'], p['grid_top'], 'month-grid', self._('when_title'),
+                          self._('when_note'), self._('when_caption'), True)]),
+            'all': '\n'.join([
+                self.headline_all(), self.line('all', 'all-line'), self.regulars(), self.categories(),
+                self.grid(p['grid_all'], p['grid_all_top'], 'all-grid', self._('grid_title_all'),
+                          self._('grid_note_all'), self._('grid_caption_all'), False),
+                self.structure(),
+                self.section('most-run', self._('most_title'), esc(self._('most_note')),
+                             self.bars(p['most_run_25'])),
+                self.method()]),
+        }
 
     # page -------------------------------------------------------------
     def jsonld(self, title, desc):
@@ -293,18 +511,25 @@ class Page:
         title = self._('doc_title', total=total, opened=self.dmy(p['opened']))
         desc = self._('meta_description', total=total, opened=self.dmy(p['opened']),
                       last30=self.n(p['last30']), series=self.n(p['series']))
+        lead = self._('lead_every' if p['active_days'] >= 30 else 'lead', opened=self.dmy(p['opened']),
+                      total=total, last30=self.n(p['last30']), active_days=p['active_days'],
+                      series=self.n(p['series']), running=p['running'])
         url = self.urls[loc]
         home = '/vn/' if loc == 'vi' else '/'
-        other = 'en' if loc == 'vi' else 'vi'
         names = {'en': 'English', 'vi': 'Tiếng Việt'}
         paths = {'en': '/event-report/', 'vi': '/event-report/vn/'}
         langs = ''.join(
             f'<span class="lang is-on" aria-current="page">{names[c]}</span>' if c == loc else
             f'<a class="lang" href="{paths[c]}" hreflang="{c}" lang="{c}">{names[c]}</a>'
             for c in ('en', 'vi'))
-        body = '\n'.join([
-            self.stats(), self.growth(), self.mix(), self.regulars(), self.debuts(), self.when(),
-            self.week()])
+        tabs = ''.join(
+            f'<button class="tab{" is-on" if k == DEFAULT_VIEW else ""}" role="tab" id="tab-{k}" '
+            f'aria-controls="view-{k}" aria-selected="{"true" if k == DEFAULT_VIEW else "false"}" '
+            f'data-view="{k}" type="button">{esc(self._("tab_" + k))}</button>' for k in VIEWS)
+        panels = self.panels()
+        views = ''.join(
+            f'<div class="view" id="view-{k}" data-view="{k}" role="tabpanel" aria-labelledby="tab-{k}">'
+            f'<h2 class="vh">{esc(self._("tab_" + k))}</h2>{panels[k]}</div>' for k in VIEWS)
         return f'''<!DOCTYPE html>
 <html lang="{self.S['html_lang']}" data-theme="light">
 <head>
@@ -328,9 +553,9 @@ class Page:
 <link rel="icon" href="/favicon.ico?v=ink-square" sizes="any">
 <meta name="theme-color" content="#fffbf1">
 <script>
-(function(){{try{{var t=localStorage.getItem('reality-theme');
+(function(){{var r=document.documentElement;r.className+=' js';try{{var t=localStorage.getItem('reality-theme');
 if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';
-if(t==='dark'){{document.documentElement.setAttribute('data-theme','dark');
+if(t==='dark'){{r.setAttribute('data-theme','dark');
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0a0703');}}}}catch(e){{}}}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -338,7 +563,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('co
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;500;600;700;800&family=Montserrat+Alternates:wght@600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 {tokens_css()}
-{CSS}
+{_asset('report.css')}
 </style>
 <script type="application/ld+json">{self.jsonld(title, desc)}</script>
 </head>
@@ -354,10 +579,11 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('co
   </div>
   <p class="kicker">{esc(self._('kicker'))}</p>
   <h1 class="vh">{esc(title)}</h1>
-  {self.hero()}
+  <p class="lead">{esc(lead)}</p>
+  <div class="tabs" role="tablist" aria-label="{esc(self._('tabs_label'))}">{tabs}</div>
 </header>
 <main>
-{body}
+{views}
 </main>
 <footer class="footer">
   <p class="f-addr">86 Mai Thúc Lân, Đà Nẵng · <a href="{home}">realitydn.com</a></p>
@@ -386,6 +612,31 @@ ICON_SUN = ('<svg class="ti ti-sun" width="18" height="18" viewBox="0 0 24 24" f
 
 JS = """
 (function(){
+  var tabs=document.querySelectorAll('.tab'),views=document.querySelectorAll('.view');
+  function show(name,focus){
+    tabs.forEach(function(t){
+      var on=t.dataset.view===name;
+      t.classList.toggle('is-on',on);t.setAttribute('aria-selected',on?'true':'false');
+      t.tabIndex=on?0:-1;if(on&&focus)t.focus();
+    });
+    views.forEach(function(v){v.classList.toggle('is-off',v.dataset.view!==name);});
+    try{history.replaceState(null,'','#'+name);}catch(e){}
+  }
+  var names=['week','month','all'],start='';
+  try{start=(location.hash||'').slice(1);}catch(e){}
+  // A deep link to a section (#regulars) opens the panel that holds it.
+  var target=start&&document.getElementById(start),inView=target&&target.closest&&target.closest('.view');
+  show(names.indexOf(start)>-1?start:(inView?inView.dataset.view:'month'));
+  if(inView){target.scrollIntoView();}
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(t.dataset.view);});
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(d){e.preventDefault();show(names[(i+d+names.length)%names.length],true);}
+    });
+  });
+})();
+(function(){
   var root=document.documentElement,btn=document.getElementById('theme-toggle');
   var meta=document.querySelector('meta[name="theme-color"]');
   function set(mode,animate){
@@ -405,204 +656,3 @@ JS = """
   });
 })();
 """.strip()
-
-CSS = r"""
-*{margin:0;padding:0;box-sizing:border-box;border-radius:0}
-html{background:var(--bg)}
-body{background:var(--bg);color:var(--fg);font-family:var(--grotesk);font-size:17px;line-height:1.65;
-  -webkit-text-size-adjust:100%}
-.wrap{max-width:1120px;margin:0 auto;padding:0 var(--screen-pad)}
-a{color:inherit}
-.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.dot,.mk{display:inline-block;width:10px;height:10px;flex:none;border:1.5px solid currentColor}
-.dot{background:var(--day)}
-.mk{background:var(--cat,var(--fg))}
-
-/* theme toggle (shares the site's reality-theme preference) */
-.theme-toggle{position:fixed;top:14px;right:14px;z-index:60;display:flex;align-items:center;
-  justify-content:center;width:48px;height:48px;padding:0;border:2px solid var(--fg);
-  background:var(--bg);color:var(--fg);box-shadow:var(--sh-light);cursor:pointer;
-  transition:transform var(--dur-tap) var(--ease-stamp),box-shadow var(--dur-tap) var(--ease-snap)}
-.theme-toggle:hover{transform:translateY(-3px);box-shadow:var(--sh-default)}
-.theme-toggle:active{transform:translateY(2px);box-shadow:var(--sh-light)}
-.theme-toggle .ti-sun,[data-theme="dark"] .theme-toggle .ti-moon{display:none}
-[data-theme="dark"] .theme-toggle .ti-sun{display:block}
-
-/* masthead + hero */
-.masthead{padding:var(--space-9) 0 var(--space-6);isolation:isolate}
-.top-row{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-8);
-  padding-right:64px}
-.wordmark-box{display:inline-block;border:2px solid var(--fg);background:var(--bg);color:var(--fg);
-  padding:13px 20px;box-shadow:var(--sh-default)}
-.wordmark-box svg{display:block;height:18px;width:auto}
-.langs{display:flex;border:2px solid var(--fg);box-shadow:var(--sh-light);background:var(--bg)}
-.lang{font-family:var(--mont);font-weight:700;font-size:12px;letter-spacing:var(--tr-button);
-  text-transform:uppercase;padding:12px 14px;color:var(--fg);text-decoration:none;
-  border-right:2px solid var(--fg);display:flex;align-items:center;min-height:var(--tap-min)}
-.lang:last-child{border-right:0}
-/* --fg fill takes --bg text: after dark --fg is cream, and --on-ink would paint cream on cream */
-.lang.is-on{background:var(--fg);color:var(--bg)}
-.kicker{font-family:var(--mont);font-weight:700;font-size:13px;letter-spacing:var(--tr-label);
-  text-transform:uppercase;color:var(--fg);margin-bottom:var(--space-5)}
-.kicker::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.6em;
-  background:var(--accent);vertical-align:.04em}
-.big-line{display:flex;align-items:flex-end;gap:var(--space-5);flex-wrap:wrap}
-.big{position:relative;display:inline-block;font-family:var(--mont);font-weight:700;
-  font-size:clamp(84px,16vw,190px);line-height:.86;letter-spacing:var(--tr-display);
-  font-variant-numeric:tabular-nums;animation:stamp 260ms var(--ease-stamp) both}
-.big::before,.big::after{content:attr(data-val);position:absolute;left:0;top:0;z-index:-1}
-.big::before{color:var(--accent);transform:translate(var(--misreg-hero-1),var(--misreg-hero-2))}
-.big::after{color:var(--accent-2);transform:translate(calc(var(--misreg-hero-2) * -1),0)}
-.big-unit{font-family:var(--mont);font-weight:700;font-size:15px;letter-spacing:.06em;
-  text-transform:uppercase;line-height:1.4;padding-bottom:14px}
-.span{font-size:14px;color:var(--fg-faint);margin-top:var(--space-5)}
-.lead{max-width:62ch;margin-top:var(--space-4);font-size:18px;line-height:1.6}
-
-/* the numbers */
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-4);
-  margin-top:var(--space-7)}
-.stat{display:flex;flex-direction:column;padding:var(--space-4)}
-.stat-n{order:-1;font-family:var(--mont);font-weight:700;font-size:40px;line-height:1;
-  font-variant-numeric:tabular-nums}
-.stat-l{font-size:14px;line-height:1.35;margin-top:var(--space-2)}
-.stat-sub{font-size:13px;color:var(--fg-faint);margin-top:var(--space-1);line-height:1.35}
-
-/* sections */
-.section{padding-top:var(--space-10)}
-h2{font-family:var(--mont);font-weight:600;font-size:24px;letter-spacing:var(--tr-h2);
-  text-transform:uppercase;line-height:1.15}
-.s-rule{border-top:1.5px solid var(--fg);margin:var(--space-3) 0 var(--space-5)}
-.s-note{max-width:64ch;color:var(--fg-dim);font-size:16px;margin-bottom:var(--space-6)}
-.s-read{margin-top:var(--space-6);font-size:16px;max-width:72ch;
-  border-left:6px solid var(--accent);padding-left:var(--space-4)}
-h3{font-family:var(--mont);font-weight:700;font-size:13px;letter-spacing:var(--tr-label);text-transform:uppercase}
-
-/* the line */
-.chart{padding:var(--space-5) var(--space-5) var(--space-3)}
-.plot{position:relative;height:260px}
-.line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.gl{stroke:var(--hairline);stroke-width:1;vector-effect:non-scaling-stroke}
-.area{fill:color-mix(in srgb,var(--blue) 22%,transparent)}
-.ln{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ylab{position:absolute;left:0;transform:translateY(-120%);font-family:var(--grotesk);font-weight:500;
-  font-size:12px;color:var(--fg-faint);font-variant-numeric:tabular-nums}
-.now{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--red);
-  border:2px solid var(--fg)}
-.now-n{position:absolute;right:18px;top:-30px;font-family:var(--mont);font-weight:700;font-size:20px;
-  background:var(--bg);padding:0 4px}
-.xaxis{position:relative;height:28px;border-top:2px solid var(--fg);margin-top:2px}
-.xlab{position:absolute;top:6px;font-size:12px;color:var(--fg-faint);white-space:nowrap;
-  padding-left:5px;border-left:1.5px solid var(--fg)}
-
-/* a bit of everything */
-.mixbar{display:flex;height:44px;padding:0;overflow:hidden}
-.seg{display:block;min-width:4px;background:var(--cat);border-right:2px solid var(--fg)}
-.seg:last-child{border-right:0}
-.cm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5);margin-top:var(--space-6)}
-.cm .tk-top{font-size:12px}
-.cm .tk-top span:last-child{font-family:var(--grotesk);font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
-.cm-body{padding:var(--space-4) var(--space-4) var(--space-3)}
-.cm-count{font-family:var(--mont);font-weight:700;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
-.cm-top{list-style:none;margin-top:var(--space-3);border-top:1.5px solid var(--fg);padding-top:var(--space-2)}
-.cm-top li{display:flex;justify-content:space-between;gap:var(--space-3);padding:3px 0;font-size:14px;
-  border-bottom:1px solid var(--hairline)}
-.cm-top li:last-child{border-bottom:0}
-.cm-n{font-weight:600;font-variant-numeric:tabular-nums}
-
-/* series tickets: the regulars and the debuts */
-.day{margin-top:var(--space-6)}
-.day:first-of-type{margin-top:0}
-.day-h{display:flex;align-items:center;gap:10px;margin-bottom:var(--space-3)}
-.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--space-4)}
-.st{display:flex;flex-direction:column;gap:2px;padding:var(--space-3) var(--space-4);text-decoration:none}
-.st-cat{display:flex;align-items:center;gap:7px;font-family:var(--mont);font-weight:700;font-size:11px;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--fg-dim);margin-bottom:4px}
-.st-cat .mk{width:9px;height:9px}
-.st-name{font-family:var(--mont);font-weight:600;font-size:15px;line-height:1.3;letter-spacing:var(--tr-name)}
-a.st .st-name::after{content:"\00a0\2197";font-weight:500}
-.st-fact{font-size:13px;color:var(--fg-dim);font-variant-numeric:tabular-nums;line-height:1.45}
-
-/* when things happen */
-.grid-wrap{overflow-x:auto;padding:0}
-.slots{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
-.slots thead th{font-family:var(--mont);font-weight:700;font-size:12px;letter-spacing:.1em;
-  text-transform:uppercase;padding:12px 8px;border-bottom:2px solid var(--fg);text-align:left;white-space:nowrap}
-.slots thead .dot{margin-right:7px;vertical-align:-1px}
-.slots abbr{text-decoration:none}
-.slots th.band{font-family:var(--mont);font-weight:700;font-size:12px;letter-spacing:.08em;
-  text-transform:uppercase;text-align:left;padding:12px var(--space-4);border-bottom:1px solid var(--hairline);
-  border-right:2px solid var(--fg);white-space:nowrap;vertical-align:top}
-.band-h{display:block;font-family:var(--grotesk);font-weight:500;letter-spacing:0;font-size:12px;
-  color:var(--fg-faint);text-transform:none}
-.slots td{border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);padding:10px;
-  vertical-align:top;width:12.5%;background:color-mix(in srgb,var(--day) var(--shade,0%),transparent)}
-.slots tr:last-child td,.slots tr:last-child th{border-bottom:0}
-.slots td:last-child{border-right:0}
-.g-n{display:block;font-family:var(--mont);font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.g-top{display:block;font-size:12px;line-height:1.3;margin-top:5px;color:var(--fg-dim)}
-.slots td.open{background:repeating-linear-gradient(45deg,var(--ticket-inset) 0 8px,transparent 8px 16px);
-  outline:2px dashed var(--red);outline-offset:-5px}
-.g-open{font-family:var(--mont);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-
-.opencall{margin-top:var(--space-6);padding:var(--space-5);--print:var(--red);max-width:760px}
-.opencall p{margin-top:var(--space-2);max-width:60ch}
-.chips{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 var(--space-5)}
-.chips li{display:flex;align-items:center;gap:7px;border:2px solid var(--fg);padding:6px 10px;
-  font-size:13px;font-weight:500}
-.btn{display:inline-flex;align-items:center;min-height:var(--tap-min);font-family:var(--mont);font-weight:700;
-  font-size:14px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:14px 26px;
-  border:2px solid var(--fg);transition:transform var(--dur-tap) var(--ease-stamp),box-shadow var(--dur-tap) var(--ease-snap)}
-.btn.action{background:var(--red);border-color:var(--red);color:var(--on-red);--accent:var(--yellow);
-  box-shadow:0 4px 1px rgba(13,9,5,.10)}
-.btn:hover{transform:translateY(-3px);box-shadow:0 8px 2px rgba(13,9,5,.16)}
-.btn:active{transform:translateY(2px)}
-
-/* the last seven days (a fold) */
-.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;
-  font-family:var(--mont);font-weight:600;font-size:18px;letter-spacing:.04em;text-transform:uppercase;
-  border-top:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);padding:16px 0;min-height:var(--tap-min)}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary::before{content:"+";font-family:var(--mont);font-weight:700;font-size:22px;width:22px}
-.fold[open]>summary::before{content:"\2212"}
-.agenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--space-4);
-  margin-top:var(--space-6)}
-.ag-h{display:flex;align-items:center;gap:8px;padding:10px var(--space-4);border-bottom:2px solid var(--fg)}
-.ag-n{margin-left:auto;font-size:14px}
-.ag ul{list-style:none;padding:var(--space-2) var(--space-4) var(--space-3)}
-.ag li{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:14px;line-height:1.35;
-  border-bottom:1px solid var(--hairline)}
-.ag li:last-child{border-bottom:0}
-.ag li .mk{width:8px;height:8px;align-self:center}
-.ag-t{font-weight:500;font-size:13px;color:var(--fg-faint);min-width:40px;font-variant-numeric:tabular-nums}
-
-/* footer */
-.footer{border-top:3px solid var(--fg);margin-top:var(--space-10);padding:var(--space-7) 0 var(--space-9)}
-.f-addr{font-family:var(--mont);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.f-meta{font-size:14px;color:var(--fg-dim);margin-top:var(--space-3);max-width:72ch}
-.f-meta a,.f-addr a{text-underline-offset:3px}
-
-/* Vietnamese: uppercase with diacritics needs the extra leading */
-:lang(vi) h2,:lang(vi) h3,:lang(vi) .kicker,:lang(vi) .big-unit,:lang(vi) .lang,:lang(vi) .slots th,
-:lang(vi) .st-cat,:lang(vi) .tk-top,:lang(vi) .fold>summary,:lang(vi) .btn,:lang(vi) .f-addr{line-height:1.3}
-
-@keyframes stamp{from{transform:translateY(-14px) scale(.97)}to{transform:none}}
-
-@media(max-width:960px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stats .stat:first-child{grid-column:1/-1}
-  .cm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:600px){
-  body{font-size:16px}
-  .masthead{padding-top:var(--space-7)}
-  .top-row{margin-bottom:var(--space-7);padding-right:0}
-  .theme-toggle{top:auto;bottom:14px;right:14px}
-  .lead{font-size:17px}
-  .stat-n{font-size:32px}
-  .cm-grid{grid-template-columns:1fr}
-  .plot{height:200px}
-  h2{font-size:21px}
-  .section{padding-top:var(--space-9)}
-  .btn{width:100%;justify-content:center}
-}
-"""

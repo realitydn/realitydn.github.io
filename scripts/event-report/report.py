@@ -1,9 +1,11 @@
-"""The public cut of the event audit: what the page and stats.json show, and nothing else.
+"""What the published event report shows: the full audit, minus what's sensitive to hosts.
 
 Takes the vendored pipeline's analysis (pipeline/analyze.py) plus what the app feed says
-about each event (its category and its series page), and derives only the approved
-public sections. The internal sections the pipeline also computes (percent comparisons,
-the category index, roster status, survival, churn, concentration) are never read here.
+about each event (its category and its series page). Donald's call, 1.12.26: publish the
+full report (comparisons, the category mix, trends, structure, method) but never anything
+that singles out a series or host as fading: no "went quiet" list, no roster status
+(slowing / dormant / retired). Survival, churn and concentration appear only as
+aggregates, never naming a series. Private parties count but are never named.
 """
 
 import json
@@ -12,7 +14,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
-from analyze import DOW, TIME_BUCKETS  # (vendored)
+from analyze import DOW, TIME_BUCKETS, compare_windows, rolling_counts  # (vendored)
 
 HERE = Path(__file__).parent
 GROUPS = json.loads((HERE / 'assets' / 'categories.json').read_text(encoding='utf-8'))
@@ -152,16 +154,100 @@ def build(a, feed_meta, private_patterns):
          for s in first_seen if _d(first_seen[s]) >= w30_start and s not in private),
         key=lambda r: (r['first'], r['name']['en'].lower()))
 
-    # ── the grid: last 30 days, day x time band ─────────────────────────
-    grid = {d: {b: 0 for b in BUCKETS} for d in DOW}
-    lead = {d: {b: Counter() for b in BUCKETS} for d in DOW}
-    for e in last30:
-        grid[e['dow']][e['bucket']] += 1
-        if e['series'] not in private:
-            lead[e['dow']][e['bucket']][e['series']] += 1
-    top = {d: {b: (card(lead[d][b].most_common(1)[0][0]) if lead[d][b] else None)
-               for b in BUCKETS} for d in DOW}
+    # ── the grid: day x time band (last 30 days, and all time) ──────────
+    def grid_of(evs):
+        grid = {d: {b: 0 for b in BUCKETS} for d in DOW}
+        lead = {d: {b: Counter() for b in BUCKETS} for d in DOW}
+        for e in evs:
+            grid[e['dow']][e['bucket']] += 1
+            if e['series'] not in private:
+                lead[e['dow']][e['bucket']][e['series']] += 1
+        top = {d: {b: (card(lead[d][b].most_common(1)[0][0]) if lead[d][b] else None)
+                   for b in BUCKETS} for d in DOW}
+        return grid, top
+
+    grid, top = grid_of(last30)
+    grid_all, top_all = grid_of(events)
     open_slots = [(d, b) for b in BUCKETS for d in DOW if grid[d][b] == 0]
+
+    # ── trailing windows: this week and the last 30 days ────────────────
+    # The comparisons (previous window, a year ago, the 12-month average) come
+    # straight from the pipeline. "Went quiet" (stalled series) is never read:
+    # it singles out a host's series as fading.
+    for e in events:
+        e['group'] = group[e['series']]
+    life_share = Counter(e['group'] for e in events)
+
+    def mix_of(sub):
+        c = Counter(e['group'] for e in sub)
+        n_sub, n_all = len(sub) or 1, len(events) or 1
+        rows = []
+        for k in GROUP_KEYS:
+            s_share, b_share = c.get(k, 0) / n_sub * 100, life_share.get(k, 0) / n_all * 100
+            rows.append({'key': k, 'count': c.get(k, 0), 'share': round(s_share, 1),
+                         'index': round(s_share / b_share * 100) if b_share else None})
+        return rows
+
+    def view(span):
+        w = compare_windows(events, cutoff, span)
+        sub = w['current']['events']
+        start = _d(w['current']['start'])
+        prior = {e['series'] for e in events if _d(e['date']) < start}
+        in_window = {e['series'] for e in sub}
+        last_before = {}
+        for e in events:
+            if _d(e['date']) < start:
+                last_before[e['series']] = e['date']
+        debut = sorted((s for s in in_window - prior if s not in private),
+                       key=lambda s: first_seen[s])
+        returning = sorted(s for s in in_window & prior if s not in private and runs_by[s] > 1
+                           and (start - _d(last_before[s])).days >= 60)
+        return {
+            'span': span,
+            'count': w['current']['count'], 'start': w['current']['start'], 'end': w['current']['end'],
+            'previous': w['previous']['count'], 'year_ago': w['year_ago']['count'],
+            'baseline': w['baseline_12mo'],
+            'vs_previous': w['vs_previous'], 'vs_year_ago': w['vs_year_ago'], 'vs_baseline': w['vs_baseline'],
+            'distinct': len(in_window),
+            'rolling': rolling_counts(events, cutoff, span),
+            'mix': mix_of(sub),
+            'debut': [card(s, {'first': first_seen[s], 'runs': runs_by[s]}) for s in debut],
+            'returning': [card(s, {'runs': runs_by[s], 'away': (start - _d(last_before[s])).days})
+                          for s in returning],
+            'top': [card(s, {'runs': n}) for s, n in
+                    Counter(e['series'] for e in sub if e['series'] not in private).most_common(12)],
+        }
+
+    views = {'week': view(7), 'month': view(30)}
+
+    # ── all time: by category, structure, most run, method ──────────────
+    months = a['months']
+    cat_panels = []
+    for k in GROUP_KEYS:
+        evs = [e for e in events if e['group'] == k]
+        if not evs:
+            continue
+        by_s = Counter(e['series'] for e in evs)
+        idx = next(r for r in views['month']['mix'] if r['key'] == k)
+        cat_panels.append({
+            'key': k, 'events': len(evs),
+            'monthly': [sum(1 for e in evs if e['date'][:7] == m) for m in months],
+            'last30': idx['count'], 'index': idx['index'],
+            'distinct': len(by_s), 'once': sum(1 for n in by_s.values() if n == 1),
+            'top': [card(s, {'runs': n}) for s, n in by_s.most_common() if s not in private][:6],
+        })
+    full_months = [m for m in months if a['by_month'][m] >= 20]
+    structure = {
+        'months': full_months,
+        'churn': {m: a['churn'][m] for m in full_months if m in a['churn']},
+        'conc': {m: a['concentration'][m] for m in full_months if m in a['concentration']},
+        'surv': {m: v for m, v in a['survival'].items() if m in full_months and v['debuts'] >= 4},
+    }
+    m = a['meta']
+    method = {'start': m['period_start'], 'end': m['period_end'], 'raw': m['total_raw_entries'],
+              'excluded': m['excluded'], 'dupes': m['duplicates_removed'],
+              'unique': m['total_unique_events'], 'series': m['distinct_event_types'],
+              'recurring': m['recurring_series_count']}
 
     # ── a bit of everything: lifetime by group ──────────────────────────
     totals = Counter(group[e['series']] for e in events)
@@ -210,7 +296,17 @@ def build(a, feed_meta, private_patterns):
         'rolling': rolling,
         'week': [{'date': d, 'dow': DOW[_d(d).weekday()], 'events': week[d]} for d in sorted(week)],
         'most_run': [card(s, {'runs': n}) for s, n in runs_by.most_common() if s not in private][:7],
+        'most_run_25': [card(s, {'runs': n}) for s, n in runs_by.most_common() if s not in private][:25],
         'uncategorised': uncategorised,
+        'views': views,
+        'grid_all': grid_all,
+        'grid_all_top': top_all,
+        'months': months,
+        'months_count': len(months),
+        'per_week_all': m['avg_per_week'],
+        'cat_panels': cat_panels,
+        'structure': structure,
+        'method': method,
     }
 
 

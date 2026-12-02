@@ -64,8 +64,8 @@ CATEGORIES = [
     (r'(?i)^Hadestown|^KONIMA|^FILMMAKERS MEET-UP', F),
     (r'(?i)AI Agents|^Beyond ChatGPT|BUILDATHON|^REAL AI SYSTEMS|^SHIP FAST|^Greed > Fear', T),
     (r'(?i)^Talkshow|TALK CIRCLE|^Ghosted: A Halloween Talk Circle|^Open Talk|^BRIDGEWORK', L),
-    (r'(?i)^Workshop:|^Journaling|^Procrastination|^BODY DOUBLING|^Men.s Health|^Nutrition|^Yoni|^The Egg Freezing|^Group Facilitation|^Halloween Tarot', W),
-    (r'(?i)^Wine & Cheese|^Seeds for Humanity|^Boys. Drinking Practice|^Clothes Swap', S),
+    (r'(?i)^Workshop:|^Journaling|^Procrastination|^BODY DOUBLING|^Men.s Health|^Nutrition|^Yoni|^The Egg Freezing|^Group Facilitation|^Halloween Tarot|^Intro to Breathwork', W),
+    (r'(?i)^Wine & Cheese|^Seeds for Humanity|^Boys. Drinking Practice|^Clothes Swap|^Friendsgiving!', S),
     (r'(?i)Party|Birthday|Anniversary|Sendoff|Hasta La Vista', P),
 ]
 

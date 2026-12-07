@@ -4,6 +4,7 @@
    diacritics-blind search, the series rule, and the queue's bookkeeping.
    ============================================================ */
 import { RCloud } from '../studio-shared/cloud.js';
+import { priceKind, costLabel } from '../../src/data/cal-feed.js';
 /* ---- In-queue helpers ------------------------------------------------------
    The queue lists app-calendar events that still need a poster. Feed ISO
    strings are always +07:00 (the hub's ictIso), so date/time read straight off
@@ -60,6 +61,13 @@ function queueTitleSize(t){ const n=(t||'').length; return n<=12?120 : n<=22?100
 /* One transient blip (weak wifi, the hub mid-redeploy) must not read as "no
    feed" for the rest of the session — retry a couple of times with a pause
    before giving up. The picker also gets a manual Retry button. */
+/* The price chip follows the app's Cost field + Donation-based box with the
+   website calendar's own rule (src/data/cal-feed.js priceKind): a price prints
+   as typed, the box prints "Donation-based", a `fee` tag with no price prints
+   "Entry fee", and "Free" only when the event really is free. */
+function feedPriceText(ev){ return costLabel(ev, 'EN'); }
+function feedHasPrice(ev){ return priceKind(ev) !== 'free'; }
+
 async function fetchFeedRetry(params, tries){
   tries = tries || 3;
   for(let i=0;i<tries;i++){
@@ -73,4 +81,5 @@ async function fetchFeedRetry(params, tries){
 export {
   feedDate, feedTime, feedDayIdx, feedDayLabel, searchNorm, eventHaystack, eventMatches, seriesWidePoster,
   queueKey, QUEUE_DISMISS_KEY, loadQueueDismissed, storeQueueDismissed, queueTitleSize, fetchFeedRetry,
+  feedPriceText, feedHasPrice,
 };

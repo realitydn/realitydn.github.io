@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import useFeed from '../hooks/useFeed';
 import { dedupeSeries, pickTitle, pickDescription, needsRsvp } from '../data/feed-helpers';
+import { priceKind } from '../data/cal-feed';
 
 /**
  * EventsSchema — emits schema.org/Event JSON-LD for the next N upcoming events so
@@ -109,8 +110,10 @@ export default function EventsSchema({ lang = 'EN', id = 'events-schema' }) {
         node.performer = { '@type': 'Person', name: host };
       }
 
+      // Free only when the site would print "Free": a Donation-based event or
+      // a `fee` tag with no price typed is neither free nor priced.
       const { free, price } = parseCost(ev.cost);
-      if (free) node.isAccessibleForFree = true;
+      if (free && priceKind(ev) === 'free') node.isAccessibleForFree = true;
       if (price !== null) {
         node.offers = {
           '@type': 'Offer',

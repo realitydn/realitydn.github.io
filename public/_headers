@@ -24,6 +24,22 @@
 # Static assets with stable filenames (images, PDFs) get a day of caching.
 # Internal tools revalidate on every load.
 
+# Analytics and this file (1.12.26)
+# ---------------------------------
+# There is NO Content-Security-Policy here, so nothing in this file stands in
+# the way of either counter:
+#   - Cloudflare Web Analytics (switched on per Pages project in the
+#     dashboard, injected by Cloudflare): loads
+#     https://static.cloudflareinsights.com/beacon.min.js and reports to
+#     https://cloudflareinsights.com/cdn-cgi/rum
+#   - the site's own taps (src/lib/track.js): POST to
+#     https://app.realitydn.com/api/analytics/collect
+# If a Content-Security-Policy is ever added, it must allow those three:
+#   script-src  https://static.cloudflareinsights.com
+#   connect-src https://cloudflareinsights.com https://app.realitydn.com
+# Also: Cloudflare does not inject its beacon into a response whose
+# Cache-Control is "public, no-transform" — do not set that on HTML.
+
 # Every response: security headers. HSTS without includeSubDomains — not
 # every realitydn.com subdomain is known to be HTTPS-only.
 /*
@@ -68,8 +84,18 @@ https://:deployment.realitydn.pages.dev/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: public, max-age=0, must-revalidate
 
+# The public event report (EN + /vn/) is meant to be found: no noindex. Rebuilt
+# weekly by scripts/event-report/build.py, so it revalidates on every load.
+# stats.json is the same figures as data (the home page's events card reads it):
+# fetchable from anywhere, but not a search result of its own.
+/event-report/*
+  Cache-Control: no-cache
+/event-report/stats.json
+  X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+
 # Internal editors and their shared kit (Poster / Print / Schedule Studio,
-# event report, tokens). Not for search; and their un-hashed .js/.css must
+# tokens). Not for search; and their un-hashed .js/.css must
 # revalidate on every load so a deploy is picked up immediately.
 /studio/*
   X-Robots-Tag: noindex, nofollow
@@ -78,9 +104,6 @@ https://:deployment.realitydn.pages.dev/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
 /schedule/*
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-cache
-/event-report/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
 /tokens/*

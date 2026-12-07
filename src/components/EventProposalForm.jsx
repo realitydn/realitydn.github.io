@@ -3,11 +3,17 @@ import { pathFor } from '../data/languages';
 import { isEmail, isPublicLink } from '../hooks/useProposalForm';
 import ProposalForm from './ProposalForm';
 
-// EventProposalForm — the public AND private/paid event pitch (InfoHostSection
-// mounts it for both tabs). `type` says which: it keys the saved draft and
-// rides in the payload as eventType, so the Control Room can tell a private
-// hire from a community event. The hub's proposal `kind` stays 'event' — its
-// schema only accepts 'event' | 'art' (REALITYApp src/app/api/proposals).
+// EventProposalForm — the public AND private/paid event pitch. `type` says
+// which, and rides in the payload as eventType, so the Control Room can tell
+// a private hire from a community event. The hub's proposal `kind` stays
+// 'event' — its schema only accepts 'event' | 'art' (REALITYApp
+// src/app/api/proposals).
+//
+// ONE FORM, ONE DRAFT for both (1.12.26). The host card keeps a single
+// instance of this and changes `type` on it, so a visitor who switches
+// between public and private keeps everything typed: the questions are the
+// same. Only the public-links block differs (a private hire is not listed);
+// what was typed there stays in the form but is not sent for a private event.
 //
 // A config over ProposalForm (see there for the spec format): the fields,
 // steps, validation and review rows below are all that is event-specific.
@@ -105,15 +111,26 @@ const PUBLIC_SPEC = {
   ...SPEC,
   steps: [[...SPEC.steps[0], PUBLIC_LINKS], SPEC.steps[1], SPEC.steps[2]],
 };
-const PRIVATE_SPEC = { ...SPEC, review: SPEC.review.filter((n) => n !== 'publicLinks') };
+// The private form has no links field (and sends none), so a value left in
+// it from the public form, or in a saved draft, must not stop step 1 with an
+// error the visitor cannot see (2.12.26).
+const PRIVATE_SPEC = {
+  ...SPEC,
+  review: SPEC.review.filter((n) => n !== 'publicLinks'),
+  validate: (step, d) => {
+    const { publicLinks, ...rest } = validate(step, d);
+    return rest;
+  },
+};
 
 export default function EventProposalForm({ t, lang, type = 'public', onSuccess }) {
   const f = (k) => t.use(`eventForm.${k}`);
   return (
     <ProposalForm
       spec={type === 'private' ? PRIVATE_SPEC : PUBLIC_SPEC}
-      type={`event-${type}`}
-      extra={{ eventType: type }}
+      type="event"
+      draftFrom={type === 'private' ? ['event-private', 'event-public'] : ['event-public', 'event-private']}
+      extra={type === 'private' ? { eventType: type, publicLinks: [] } : { eventType: type }}
       t={t}
       lang={lang}
       onSuccess={onSuccess}

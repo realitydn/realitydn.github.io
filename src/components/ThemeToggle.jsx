@@ -132,6 +132,9 @@ export default function ThemeToggle({ lang = 'EN', compact = false }) {
     <button
       type="button"
       onClick={() => apply(!night)}
+      // scripts/site-bar.mjs finds the switch by this, to give the event
+      // report a plain one of its own
+      data-theme-toggle=""
       aria-label={label}
       title={label}
       className={`btn-secondary flex items-center justify-center ${

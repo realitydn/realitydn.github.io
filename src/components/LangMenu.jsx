@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { LANGS, langByCode, pathFor, stripLangPrefix } from '../data/languages';
 import { STR, loadLocale } from '../data/translations';
 import { loadMenu } from '../data/menu-i18n';
+import { tap } from '../lib/track';
 
 /**
  * LangMenu — the language switcher, grown from the old EN↔VN toggle into a
@@ -19,7 +20,9 @@ import { loadMenu } from '../data/menu-i18n';
  * Each language other than EN is a lazy chunk (data/translations.js); hovering
  * or focusing a pick starts fetching it, so the switch is usually instant.
  */
-export default function LangMenu({ lang, compact = false }) {
+// `homeOnly`: each language links to its home page, not this path's twin (the
+// 404 page, whose path exists in no language).
+export default function LangMenu({ lang, compact = false, homeOnly = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const location = useLocation();
@@ -81,10 +84,11 @@ export default function LangMenu({ lang, compact = false }) {
           return (
             <Link
               key={l.code}
-              to={{ pathname: pathFor(l.code, base), hash: location.hash }}
+              to={homeOnly ? pathFor(l.code, '/') : { pathname: pathFor(l.code, base), hash: location.hash }}
               hrefLang={l.iso}
               lang={l.iso}
               aria-current={active ? 'page' : undefined}
+              onClick={() => { if (!active) tap('lang_switch'); }}
               onPointerEnter={() => prefetch(l.code)}
               onFocus={() => prefetch(l.code)}
               className={`flex items-baseline gap-2 px-4 py-2.5 font-title text-xs tracking-[0.08em] transition-colors ${

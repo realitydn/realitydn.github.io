@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { STR } from '../data/translations';
+import { tap } from '../lib/track';
 import {
   pickTitle,
   pickQualifier,
@@ -123,6 +124,14 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
 
   const shown = event ? (swap && swap.forId === event.id ? swap.ev : event) : lastRef.current;
   const leaving = !event && !!shown;
+  // Counting (lib/track.js): one "event" tap per event opened, whether from a
+  // list or swapped to from inside. The ref keeps it to one per opening.
+  const openId = event && shown ? shown.id : null;
+  const countedRef = useRef(null);
+  useEffect(() => {
+    if (openId && countedRef.current !== openId) tap('event');
+    countedRef.current = openId;
+  }, [openId]);
 
   // Remember what's open; once closed, hold it for the exit, then let go.
   useEffect(() => {

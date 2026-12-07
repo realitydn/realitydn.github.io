@@ -1,6 +1,7 @@
 import React from 'react';
 import { URLS } from '../data/translations';
 import { cfStr } from '../data/cal-feed';
+import { tap } from '../lib/track';
 
 // RSVP notice — LIMITED-SPOT events (the feed's rsvpCapacity; needsRsvp in
 // feed-helpers.js). Donald's rule: "This event requires RSVP with a free
@@ -49,6 +50,7 @@ export function openRsvpDoor(e, ev) {
   const t = e.target;
   if (!t || typeof t.closest !== 'function' || !t.closest('[data-rsvp-door]')) return false;
   e.preventDefault();
+  tap('webapp:rsvp_notice'); // counting (lib/track.js): this door is not a link
   window.open(rsvpHref(ev), '_blank', 'noopener,noreferrer');
   return true;
 }

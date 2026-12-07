@@ -1303,8 +1303,9 @@
       invertSource:false, sepBoost:1, sepGCR:0.05, tac:5, flat:true,
       /* the picture was drawn in these inks: a flat ink, a tint of one or a
          two-ink edge goes back on its own plate(s) wherever that prints
-         nearer than the solve — which turns a yellow field olive or orange */
-      snap:2.5 });
+         nearer than the solve — which turns a yellow field olive or orange.
+         Within 4 levels of an ink line, fading out toward 4. */
+      snap:4 });
     const sep=RP.separate(src.data,w,h,so);
     const K=nightKPlate(w,h,o), ki=inks.indexOf('ink');
     if(K && ki>=0){ const pl=sep.plates[ki]; for(let p=0;p<pl.length;p++) if(K[p]>pl[p]) pl[p]=K[p]; }

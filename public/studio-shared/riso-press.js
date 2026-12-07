@@ -675,15 +675,19 @@
      recruits other plates to chase it — a flat #fddf00 came back as yellow +
      0.24 black (olive) or + 0.39 red (orange). That is the solver's answer
      exactly, not the LUT's; a finer table does not help.
-     So a pixel within `snap` of the line from the stock to an ink (the solid
-     or a tint of it), or of the line between two inks (a cutout's soft cut),
-     also gets the direct answer — that one plate at the line's fraction, or
-     those two plates fitted to it — and it replaces the solve where it
-     PRINTS clearly nearer the drawn colour (by more than SNAP_MARGIN).
-     Yellow and amber take their own plate; a black, which the solve
-     enriches with the other drums and so prints darker and nearer its hex,
-     keeps the solve. */
-  const SNAP_MARGIN = 4 / 255;
+     So a pixel within `snap` levels of the line from the stock to an ink
+     (the solid or a tint of it), or of the line between two inks (a
+     cutout's soft cut), also gets the direct answer — that one plate at the
+     line's fraction, or those two plates fitted to it — and the plates move
+     from the solve toward it by how much nearer it PRINTS to the drawn
+     colour (none under SNAP_GAIN0, all of it past SNAP_GAIN1) and how close
+     the pixel sits to the line (all of it within a level, none at `snap`).
+     Both fades, not switches: a colour one level off on another Chrome's
+     canvas must print one level off, not flip to the other answer and jump
+     five (it did, on the mosaic's tint tiles). Yellow and amber take their
+     own plate; a black, which the solve enriches with the other drums and so
+     prints darker and nearer its hex, keeps the solve. */
+  const SNAP_GAIN0 = 2 / 255, SNAP_GAIN1 = 8 / 255;
   function snapper(inkHexes, paperHex, opaque, o) {
     const P = hex2rgb(paperHex).map(v => v / 255);
     const C = inkHexes.map(hx => hex2rgb(hx).map(v => v / 255));
@@ -754,7 +758,7 @@
     const dR = LUT_N * LUT_N * N, dG = LUT_N * N, dB = N;
     const inv = !!o.invertSource, grade = (ct !== 1 || br !== 0 || sat !== 1);
     const snap = o.snap > 0 ? snapper(inkHexes, paperHex, opaque, o) : null;
-    const snap2 = snap ? (o.snap / 255) * (o.snap / 255) : 0;
+    const snapR = o.snap / 255, snap2 = snap ? snapR * snapR : 0, snapIn = Math.min(1, o.snap * 0.5) / 255;
     const solved = new Float64Array(N), snapped = new Float64Array(N);
     /* a drawn picture has few colours and the snap is dear: its answers are
        kept per 8-bit colour (only where the bytes ARE the colour) */
@@ -807,10 +811,15 @@
           for (let k = 0; k < N; k++) { solved[k] = plates[k][p]; snapped[k] = 0; }
           if (g.i < 0) snapped[g.j] = bt;                // a tint: the plate at the line's fraction
           else snap.fit2(g.i, g.j, R, G, B, snapped);
-          /* take it only where it prints clearly nearer the drawn colour —
+          /* lean on it only as far as it prints nearer the drawn colour —
              where the solve is a few levels off it stays, so a ramp it
-             already gets right keeps its plates */
-          if (Math.sqrt(snap.err(solved, R, G, B)) - Math.sqrt(snap.err(snapped, R, G, B)) > SNAP_MARGIN) for (let k = 0; k < N; k++) plates[k][p] = snapped[k];
+             already gets right keeps its plates — and as far as the pixel
+             is on the line */
+          const gain = Math.sqrt(snap.err(solved, R, G, B)) - Math.sqrt(snap.err(snapped, R, G, B));
+          let wg = (gain - SNAP_GAIN0) / (SNAP_GAIN1 - SNAP_GAIN0); wg = wg < 0 ? 0 : wg > 1 ? 1 : wg;
+          let wd = (snapR - Math.sqrt(bd)) / (snapR - snapIn); wd = wd < 0 ? 0 : wd > 1 ? 1 : wd;
+          const wt = wg * wd;
+          if (wt > 0) for (let k = 0; k < N; k++) plates[k][p] = solved[k] + (snapped[k] - solved[k]) * wt;
         }
         if (key >= 0) {
           if (memo.size >= 1 << 18) memo.clear();

@@ -197,6 +197,11 @@ const CF_STR = {
     free: 'Free',
     freeEvent: 'Free event',
     entry: 'Entry: {cost}',
+    // The app's Donation-based box (priceKind 'donation') — the lead of the
+    // app's own donationLine, in every language; entryFee is a `fee` tag with
+    // no price typed (never "Free").
+    donation: 'Donation-based',
+    entryFee: 'Entry fee',
     upcomingCount: '{n} upcoming events',
     // Flow mode (touch / narrow): the rows past the first few fold away and
     // this DOOR takes over — the count carries the scope, the app carries the
@@ -223,6 +228,8 @@ const CF_STR = {
     free: 'Miễn phí',
     freeEvent: 'Sự kiện miễn phí',
     entry: 'Vé vào: {cost}',
+    donation: 'Ủng hộ tùy tâm',
+    entryFee: 'Có phí tham gia',
     upcomingCount: '{n} sự kiện sắp tới',
     seeAllInApp: 'Xem tất cả {n} sự kiện trong ứng dụng',
     rsvpRequired: 'Sự kiện này cần RSVP bằng tài khoản REALITY miễn phí.',
@@ -243,6 +250,8 @@ const CF_STR = {
     free: 'Бесплатно',
     freeEvent: 'Вход свободный',
     entry: 'Вход: {cost}',
+    donation: 'На донатах',
+    entryFee: 'Вход платный',
     upcomingCount: 'Предстоящих событий: {n}',
     seeAllInApp: 'Все события ({n}) — в приложении',
     rsvpRequired: 'На это событие нужна запись (RSVP) через бесплатный аккаунт REALITY.',
@@ -263,6 +272,8 @@ const CF_STR = {
     free: 'Безкоштовно',
     freeEvent: 'Вхід вільний',
     entry: 'Вхід: {cost}',
+    donation: 'За донати',
+    entryFee: 'Вхід платний',
     upcomingCount: 'Подій попереду: {n}',
     seeAllInApp: 'Усі події ({n}) — у застосунку',
     rsvpRequired: 'На цю подію потрібна реєстрація (RSVP) через безкоштовний акаунт REALITY.',
@@ -283,6 +294,8 @@ const CF_STR = {
     free: '무료',
     freeEvent: '무료 이벤트',
     entry: '입장료: {cost}',
+    donation: '기부제',
+    entryFee: '입장료 있음',
     upcomingCount: '예정 이벤트 {n}개',
     seeAllInApp: '앱에서 이벤트 {n}개 모두 보기',
     rsvpRequired: '이 이벤트는 무료 REALITY 계정으로 RSVP가 필요합니다.',
@@ -303,6 +316,8 @@ const CF_STR = {
     free: '無料',
     freeEvent: '無料イベント',
     entry: '入場料: {cost}',
+    donation: 'ドネーション制',
+    entryFee: '参加費あり',
     upcomingCount: '今後のイベント{n}件',
     seeAllInApp: 'アプリでイベント{n}件をすべて見る',
     rsvpRequired: 'このイベントは無料のREALITYアカウントでのRSVPが必要です。',
@@ -380,9 +395,51 @@ export function ticketLabel(key, lang = 'EN') {
   return (own && own[key]) || TICKET_STR.EN[key] || key;
 }
 
-// costLabel(ev, lang) — the badge text: the price when the event has one,
-// "Free" when it doesn't. cost: null in the feed means a free event ("free
-// only when free" — the claim is safe to print).
+// ── Price: the app's Cost field + Donation-based box ────────────────────────
+// The feed's `cost` is the app's free-text price note. Its Donation-based box
+// writes exactly "Donation-based" into it; a note that SAYS donation in other
+// words ("pay what you like", "tùy tâm") counts too. Same rule as the app's
+// src/lib/event-cost.ts (costKind) and the Schedule Studio's isDonationCost
+// (public/schedule/data-feed.jsx) — keep the three in step, and Poster
+// Studio's feedPriceText (public/studio/feed.js).
+//
+// With no note, the tags are the fallback: a hand-typed `donation` tag (the
+// slip the box replaced) still reads donation, and a `fee` tag (the Schedule
+// Studio's $ flag, carried into the app by its import) is never called free.
+// Donation wins over fee, as it does everywhere else.
+export const DONATION_COST = 'Donation-based';
+const DONATION_RE = /donat|pay[\s-]*what|t(?:ùy|uỳ)\s*tâm|ủng\s*hộ/i;
+const DONATION_TAG_RE = /^donat(?:ion)?(?:[\s-]*based)?$/i;
+
+export function isDonationCost(cost) {
+  return cost != null && DONATION_RE.test(String(cost).normalize('NFC'));
+}
+
+// priceKind(ev) → 'free' | 'donation' | 'donation-note' | 'entry' | 'fee'
+//   donation      — the box's exact value: print the language's own word
+//   donation-note — a donation note in its own words: print it as typed
+//   entry         — a price ("50k"): print it as typed
+//   fee           — `fee` tag, no price typed: "Entry fee", never "Free"
+export function priceKind(ev) {
+  const c = String((ev && ev.cost) || '').trim();
+  if (c) {
+    if (c.toLowerCase() === DONATION_COST.toLowerCase()) return 'donation';
+    return isDonationCost(c) ? 'donation-note' : 'entry';
+  }
+  const tags = (ev && Array.isArray(ev.tags) ? ev.tags : []).map((t) => String(t).trim());
+  if (tags.some((t) => DONATION_TAG_RE.test(t))) return 'donation';
+  if (tags.some((t) => t.toLowerCase() === 'fee')) return 'fee';
+  return 'free';
+}
+
+// costLabel(ev, lang) — the badge text: the price when the event has one, the
+// language's donation word for the app's Donation-based box, "Entry fee" for
+// a fee with no price, and "Free" only when free (cost null, no fee/donation
+// tag — the claim is safe to print).
 export function costLabel(ev, lang = 'EN') {
-  return (ev && ev.cost) || cfStr(lang).free;
+  const kind = priceKind(ev);
+  if (kind === 'donation') return cfStr(lang).donation;
+  if (kind === 'fee') return cfStr(lang).entryFee;
+  if (kind === 'free') return cfStr(lang).free;
+  return String(ev.cost).trim();
 }

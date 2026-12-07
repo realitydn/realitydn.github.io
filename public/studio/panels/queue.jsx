@@ -3,7 +3,7 @@
    App-calendar events that still need a poster (state: hooks/useQueue.js).
    ============================================================ */
 import { PALETTE as AP_PAL, ACCENTS_BY_DAY as AP_ABYDAY, DAY_ABBR as AP_DABBR } from '../studio-data.jsx';
-import { feedDayIdx, feedDayLabel, feedTime } from '../feed.js';
+import { feedDayIdx, feedDayLabel, feedTime, feedPriceText, feedHasPrice } from '../feed.js';
 import { QUEUE_DAYS } from '../hooks/useQueue.js';
 function QueueList({ queue }){
   const { queueOpen, setQueueOpen, queueFeed, queueItems, applyQueueItem, dismissQueueItem } = queue;
@@ -38,7 +38,7 @@ function QueueList({ queue }){
                       className="rs-tag">out of date</span>}
                   </span>
                   {/* cost rides the feed (hub 0033) so the price makes it onto the poster */}
-                  <span className="lh">{ev.seriesId?'weekly · ':''}{di!=null?AP_DABBR[di]+' ':''}{feedDayLabel(ev.startsAt)} · {feedTime(ev.startsAt)}{ev.cost?' · '+ev.cost:''} · click for a starter</span>
+                  <span className="lh">{ev.seriesId?'weekly · ':''}{di!=null?AP_DABBR[di]+' ':''}{feedDayLabel(ev.startsAt)} · {feedTime(ev.startsAt)}{feedHasPrice(ev)?' · '+feedPriceText(ev):''} · click for a starter</span>
                   <button className="rs-tplx" title={stale?'Dismiss — keep the current poster despite the rename':'Dismiss — this event doesn’t need a poster'}
                     onClick={e=>{ e.stopPropagation(); dismissQueueItem(ev); }}>×</button>
                 </div>

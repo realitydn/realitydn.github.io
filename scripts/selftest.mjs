@@ -30,6 +30,7 @@ import {
   splitFeedSite,
   cfStr,
   costLabel,
+  priceKind,
   dmParts,
   whenKey,
   catLabel,
@@ -169,6 +170,25 @@ eq('splitFeedSite later sorted, undated last', split.later.map((e) => e.id).join
 eq('costLabel priced', costLabel({ cost: '100k' }, 'EN'), '100k');
 eq('costLabel free EN', costLabel({ cost: null }, 'EN'), 'Free');
 eq('costLabel free VN', costLabel({ cost: null }, 'VN'), 'Miễn phí');
+// Price follows the app's Cost field + Donation-based box (event-cost.ts costKind).
+eq('priceKind free', priceKind({ cost: null, tags: [] }), 'free');
+eq('priceKind price', priceKind({ cost: '50k' }), 'entry');
+eq('priceKind donation box', priceKind({ cost: 'Donation-based' }), 'donation');
+eq('priceKind donation note', priceKind({ cost: 'tùy tâm, gợi ý 50k' }), 'donation-note');
+eq('priceKind donation tag, no cost', priceKind({ cost: null, tags: ['Donation-based'] }), 'donation');
+eq('priceKind fee tag, no cost', priceKind({ cost: null, tags: ['fee'] }), 'fee');
+eq('priceKind donation beats fee', priceKind({ cost: null, tags: ['fee', 'donation'] }), 'donation');
+eq('priceKind cost beats tags', priceKind({ cost: '50k', tags: ['donation'] }), 'entry');
+eq('priceKind feed without tags', priceKind({ cost: '' }), 'free');
+eq('priceKind donations-drive tag is not donation', priceKind({ cost: null, tags: ['donations-drive-night'] }), 'free');
+eq('costLabel donation EN', costLabel({ cost: 'Donation-based' }, 'EN'), 'Donation-based');
+eq('costLabel donation VN', costLabel({ cost: 'Donation-based' }, 'VN'), 'Ủng hộ tùy tâm');
+eq('costLabel donation JA', costLabel({ cost: 'Donation-based' }, 'JA'), 'ドネーション制');
+eq('costLabel donation note as typed', costLabel({ cost: 'Pay what you like' }, 'VN'), 'Pay what you like');
+eq('costLabel fee tag VN', costLabel({ cost: null, tags: ['fee'] }, 'VN'), 'Có phí tham gia');
+for (const l of ['EN', 'VN', 'RU', 'UK', 'KO', 'JA']) {
+  check(`cfStr ${l} has donation + entryFee`, !!cfStr(l).donation && !!cfStr(l).entryFee);
+}
 eq('cfStr unknown lang falls back to EN', cfStr('DE').upNext, 'Up next');
 
 // ── Night v2 "Cream Tickets": event category — six groups (6.10.26) ────────

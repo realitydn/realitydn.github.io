@@ -5,7 +5,7 @@ Phase 0 of `docs/REFACTOR-PLAN.md`. Three suites that pin what the studios do
 
 ```
 npm run test:studios                 # everything (~2½ min)
-npm run test:studios -- --only engine    # one suite: engine | smoke | exports (comma-separate for more)
+npm run test:studios -- --only engine    # one suite: engine | smoke | exports | auto (comma-separate for more)
 npm run test:studios -- --grep halftone  # only cases whose name matches
 npm run test:studios:update          # re-render goldens that moved (see below — look first)
 npm run test:studios:ci              # engine + smoke, what CI runs
@@ -88,6 +88,28 @@ the `<a download>` click:
 
 Poster and Schedule PNGs are compared at half size (2×2 box average) to keep
 the goldens small; the engine suite already pins the press pixel for pixel.
+
+### auto — `auto.mjs` (~12 s, local only)
+
+Schedule Studio's headless render (`/schedule/?auto=1&channel=wa&start=…&days=…`,
+the contract in SCHEDULE-STUDIO-SPEC.md §13) driven the way REALITYApp's
+WhatsApp routine drives it, against a stub hub on port 4605 (`?hub=`):
+
+- **normal** — a fresh doc from the stub feed: ready, fits, every feed event
+  listed with its rooms and marks, `exportPng({scale:2})` is 2160×2700;
+- **stress** — `?seed=stress`: fits at 4:5 on short titles (step 3), the
+  CLOSED Sunday reported;
+- **overflow** — the stress doc doubled and injected: Grid shows "+ MORE",
+  Ledger clips at the floor, cut rows reported and left out of `events`;
+- **injected** — a dense feed week injected back with a short title, a row
+  hidden on WhatsApp, a deleted row and a CLOSED day: all four honoured;
+- **errors** — bad date, bad days, wrong channel, a dead feed → `status:'error'`;
+- **storage** (every page) — no localStorage write, no IndexedDB, no read of
+  the saved doc or the token, no hub request but the feed, nothing on the
+  page but the card;
+- **editor** — exporting a clipped WA card from the editor asks first.
+
+The normal and injected PNGs are goldens in `tests/golden/schedule-auto/`.
 
 ## Determinism — how the runs are made repeatable
 

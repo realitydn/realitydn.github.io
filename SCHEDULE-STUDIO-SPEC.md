@@ -128,7 +128,7 @@ One layout engine; a **channel preset registry** layers on top. A preset = dimen
 | **IG feed** | 4:5 · 1080×1350 · @2× PNG (2160×2700) | Cream | Carousel; parts from the day-strip splits. Part 1 carries header/wordmark; final part carries legend, support note, site + address, swipe-back arrow. |
 | **FB feed** | 4:5 · 1080×1350 · @2× PNG | Cream | Same geometry as IG today — separate preset slot so FB can diverge later without touching IG. |
 | **Stories / WhatsApp status** | 9:16 · 1080×1920 · @2× PNG | Cream | Safe zones 140px top / 160px bottom; type scaled up (~1.2×) so the story fills its space. **No arrows** — stories sequence automatically. |
-| **WhatsApp share card** | 1:1 · 1080×1080 · @2× PNG | Cream | Squares preview best in chat threads; condensed week or single-part summary. Must read at ~300px thumbnail. |
+| **WhatsApp share card** | 4:5 · 1080×1350 · @2× PNG (2160×2700) | Cream | The whole range on one card, two balanced columns (or the Grid). Was 1:1 1080×1080 until 8e4d0c1 — a square clipped dense weeks. WhatsApp shows a 4:5 image uncropped in chat. Must read at ~300px thumbnail. Its own type ladder (23 → 19px, short titles from 20px); past the floor it clips, and the export says so before it leaves (§13). Rendered headlessly by auto mode (§13). |
 | **Print — weekly** | A4 landscape · 1123×794 css px · @3× (≈288 DPI) → PDF | White | Full furniture: legends, wifi + pass, support note, wordmark, address, site, QR. Ink-saver option (§8). |
 | **Print — counter card** | A5 portrait → PDF @3× | White | Daily card at the bar. *(Phase 2)* |
 | **Daily — story** | 9:16 · 1080×1920 · @2× PNG | Cream | "Today at REALITY." **Export all open days → ZIP** for batch posting. |
@@ -280,5 +280,77 @@ data model + editor + day strip (any-start range, splits) · **Ledger / Stack / 
 ## 12. Status
 
 - **Events source** *(23.09.26)* — the REALITY app feed is the source of truth and syncs automatically (§4). CSV v1 stays the interchange/fallback format (a Claude-emitted calendar pull still imports). *Was:* "Notion — DB exists but isn't fully current yet … Phase 2 maps the pull against the real DB schema" — superseded.
-- **WhatsApp** — confirmed priority channel; the 1:1 share card is Phase 1.
+- **WhatsApp** — confirmed priority channel; the share card shipped in Phase 1 (1:1 at first, 4:5 since 8e4d0c1). Posted twice a week by REALITYApp's routine through auto mode (§13, 10.12.26).
 - **Looks** — Ledger / Stack / Grid / Marquee direction approved; per-event emphasis ladder (`bold` / `banner`) works in every Look. Ledger ships in v1.
+
+## 13. Auto mode — the headless render *(built 10.12.26)*
+
+For a machine, not a person: REALITYApp's WhatsApp routine renders the week's card with Puppeteer and posts it twice a week (Sunday + Thursday afternoon). Code: `app-auto.jsx` (the mode), `render-measure.jsx` (the read-back it shares with the editor's export). Tests: `scripts/test-studios/auto.mjs` (`npm run test:studios -- --only auto`). **The app side is built against exactly what follows — change the two together.**
+
+**URL.** `/schedule/?auto=1&channel=wa&start=YYYY-MM-DD&days=N`
+- `channel` — `wa` only (default `wa`). Anything else → `status:'error'`.
+- `start` — a real calendar date. `days` — whole number 1–10 (default 7).
+- `seed=stress` — start from the June stress week instead of a fresh doc (tests only).
+- `hub=` — the usual localhost-only feed override (`studio-shared/cloud.js`); ignored on realitydn.com.
+
+**The doc.** If `window.__SCHEDULE_AUTO_DOC__` is set before load (`page.evaluateOnNewDocument`), it is used: the bare Studio doc, `{ json: doc }` as the cloud's `schedule/working` row comes back, or a JSON string of either. Its `range` is replaced by `start`/`days`. With nothing injected, a fresh doc for that range. **Either way the public feed is then merged in**, exactly as the editor does on open (`applyFeedToDoc`): feed rows are refreshed, and the hand edits on them — short titles, emphasis, rows hidden on WhatsApp, deletions (tombstones), hand-set ends — are carried by series, so they hold on next week's occurrences too. CLOSED days, title, layout and palette come from the doc as given.
+
+**What it never touches.** No IndexedDB, no saved doc in localStorage, no sign-in token, no cloud read or write: the feed is fetched from the hub directly with no credentials. An auto run cannot disturb anyone's saved schedule. (The shared control kit reads its UI-hint key on import — a read of a preference; nothing is ever written.) The test suite spies on storage and on every hub request to hold this.
+
+**The page.** Only the card, at native 1080×1350, at 0,0. No editor, no "AUTO" marker, nothing else that could end up in a capture.
+
+**`window.__scheduleAuto`** — set at once to `status:'loading'`, replaced once at the end. Poll until `status !== 'loading'` (or listen for the `schedule-auto` window event).
+
+```js
+{
+  version: 1,
+  status: 'loading' | 'ready' | 'error',
+  error: null | 'the REALITY feed answered HTTP 503',   // human-readable
+  range: { start: '2026-12-14', days: 7 },
+  // — ready only ———————————————————————————————————————
+  channel: 'wa', title: 'PUBLIC EVENTS', look: 'ledger', theme: 'day',
+  size: { w: 1080, h: 1350 },
+  source: 'injected' | 'fresh' | 'seed:stress',
+  feed: { total: 61, rows: 37 },     // instances in the fetched window / rows for the range
+  warnings: [],                       // e.g. an empty feed under an injected doc
+  fit: {
+    fontPx: 20,          // the row type size actually drawn (CSS px at 1×)
+    step: 3,             // WA ladder 0–4 = 23, 23, 21.5, 20, 19 px (× the layout's factor)
+    floorStep: 4, atFloor: false,
+    shortTitles: true,   // step ≥ 3: rows with a short title draw it
+    density: 'full',     // footer: full | compact | minimal
+    clipped: false,      // any row cut, or any box overflowing > 3px
+    moreBadge: false,    // a Grid cell is showing "+ MORE"
+    overflowPx: 0,       // deepest overflow of any clipping box
+    cutRows: 0,          // rows rendered but not wholly visible (not in events)
+    fits: true,          // !clipped && !moreBadge — the one to gate a post on
+  },
+  events: [              // exactly what was DRAWN, in card order
+    { date: '2026-12-14', time: '19:00', end: null | '21:00' | 'late',
+      title: 'Monday Board Game Night',      // the title as drawn — short or full
+      rooms: ['1L','2L','2E','3P'],          // location codes
+      marks: ['prereg','fee','donation'],    // * $ + — any subset
+      emphasis: 'none' | 'bold' | 'banner' },
+  ],
+  days: [ { date: '2026-12-20', status: 'open' | 'closed', note: null | 'CLOSED FOR STAFF TRIP' } ],
+  doc: { … },            // the doc as drawn (after range + feed merge), a plain copy
+  exportPng: ({ scale = 2 } = {}) => Promise<'data:image/png;base64,…'>,  // 2 → 2160×2700
+}
+```
+
+- **Measured, not estimated.** `fit` and `events` are read off the rendered card's DOM after the fit has settled — the same node `exportPng` captures. Fonts are loaded and confirmed first, the card is laid out once, then remounted with every face in so the fit ladder starts from final metrics.
+- **Errors are terminal.** A bad URL, a feed that can't be reached / isn't JSON / answers non-2xx, a fresh doc whose feed is empty, a font that didn't load, fonts that can't be embedded in the PNG, a render that throws, or no result within 60 s → `status:'error'` with `fit:null`, `events:[]`, and an `exportPng` that rejects. Never a half-rendered `ready`.
+- **A short title shows only at step ≥ 3.** On a light week the card has room for full titles and draws them; `events[].title` always says which went out.
+
+**Runner sketch.**
+```js
+await page.evaluateOnNewDocument(d => { window.__SCHEDULE_AUTO_DOC__ = d; }, workingDocJson);
+await page.goto('https://realitydn.com/schedule/?auto=1&channel=wa&start=2026-12-14&days=7');
+await page.waitForFunction(() => window.__scheduleAuto && window.__scheduleAuto.status !== 'loading', { timeout: 90000 });
+const r = await page.evaluate(() => { const a = window.__scheduleAuto; return { ...a, exportPng: undefined }; });
+if (r.status !== 'ready') throw new Error(r.error);
+if (!r.fit.fits) { /* don't post a cut-off card — say what to shorten */ }
+const png = await page.evaluate(() => window.__scheduleAuto.exportPng({ scale: 2 }));
+```
+
+**The editor uses the same read-back.** Exporting the WhatsApp channel, or Everything, first renders the WA card offscreen and measures it; a cut-off card asks before it exports ("The WhatsApp card is cut off: 8 rows cut off …"), instead of leaving the Studio in silence.

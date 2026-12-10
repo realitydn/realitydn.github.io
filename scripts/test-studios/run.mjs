@@ -2,7 +2,7 @@
 // The studio safety net — one entry for every suite.
 //
 //   node scripts/test-studios/run.mjs                 run everything
-//   node scripts/test-studios/run.mjs --only engine   one suite (engine | smoke | exports)
+//   node scripts/test-studios/run.mjs --only engine   one suite (engine | smoke | exports | auto)
 //   node scripts/test-studios/run.mjs --update        re-render goldens that moved
 //   node scripts/test-studios/run.mjs --grep halftone only cases whose name matches
 //   node scripts/test-studios/run.mjs --record-fonts  fill tests/fixtures/fonts from Google (network)
@@ -32,6 +32,7 @@ const SUITES = {
   engine: () => import('./engine.mjs'),
   smoke: () => import('./smoke.mjs'),
   exports: () => import('./exports.mjs'),
+  auto: () => import('./auto.mjs'),
 };
 const pick = only.length ? only : Object.keys(SUITES);
 for (const s of pick) if (!SUITES[s]) { console.error(`unknown suite "${s}" — one of: ${Object.keys(SUITES).join(', ')}`); process.exit(2); }

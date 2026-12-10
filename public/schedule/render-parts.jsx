@@ -73,13 +73,31 @@ function HeaderSlim({ doc, channel }){
   );
 }
 
+/* What a row drew, as data-* attributes — invisible, and the one place the
+   read-back (render-measure.jsx: the export's clip warning, auto mode's
+   events list) learns which title went out, short or full. */
+function rowData(ev, title){
+  const marks = [];
+  if(ev.flags.prereg) marks.push('prereg');
+  if(ev.flags.fee) marks.push('fee');
+  if(ev.flags.donation) marks.push('donation');
+  return { 'data-ev-date':ev.date, 'data-ev-start':ev.start, 'data-ev-end':ev.end||'',
+    'data-ev-title':title, 'data-ev-rooms':(ev.locations||[]).join(','), 'data-ev-marks':marks.join(','),
+    'data-ev-emphasis':ev.emphasis||'none' };
+}
+/* …and a day block's: its date, and CLOSED with its note. */
+function dayData(date, info){
+  return { 'data-day':date, 'data-day-status':info.status==='closed' ? 'closed' : 'open',
+    'data-day-note':info.status==='closed' ? (info.note||'CLOSED') : undefined };
+}
+
 function EventRow({ ev, font, lead, timeW, useShort, dayColor, dayText }){
   const T = React.useContext(ThemeCtx);
   const title = (useShort && ev.titleShort) ? ev.titleShort : ev.title;
   const codes = codesText(ev);
   if(ev.emphasis==='banner'){
     return (
-      <div style={{ background:dayColor, color:dayText, boxShadow:T.shadowSm,
+      <div {...rowData(ev, title)} style={{ background:dayColor, color:dayText, boxShadow:T.shadowSm,
         padding:(font*0.34)+'px '+(font*0.6)+'px', margin:(font*0.27)+'px 0',
         display:'flex', alignItems:'baseline', gap:font*0.55 }}>
         <span style={{ fontFamily:R_GROT, fontWeight:500, fontSize:font*0.84, opacity:.85, flex:'none',
@@ -93,7 +111,7 @@ function EventRow({ ev, font, lead, timeW, useShort, dayColor, dayText }){
   const bold = ev.emphasis==='bold';
   const tail = timeTail(ev);
   return (
-    <div style={{ display:'flex', alignItems:'baseline', lineHeight:lead }}>
+    <div {...rowData(ev, title)} style={{ display:'flex', alignItems:'baseline', lineHeight:lead }}>
       <span style={{ fontFamily:R_GROT, fontWeight:500, fontSize:font*0.92, width:timeW, flex:'none',
         color:T.fgStrong, fontVariantNumeric:'tabular-nums' }}>{ev.start}</span>
       <span style={{ minWidth:0 }}>
@@ -130,7 +148,7 @@ function LedgerDay({ doc, date, channel, font, lead, useShort, evs:evsOverride, 
   const tW = timeColW(font);
   const size = g.block;
   return (
-    <div style={{ display:'flex', gap:g.blockGap }}>
+    <div {...dayData(date, info)} style={{ display:'flex', gap:g.blockGap }}>
       <div style={{ width:size, height:size, flex:'none', background:T.dc[w], color:T.dt[w],
         boxShadow:size>100?T.shadow:T.shadowSm, display:'flex', flexDirection:'column',
         justifyContent:'center', paddingLeft:size*0.13, boxSizing:'border-box' }}>
@@ -160,7 +178,7 @@ function StackDay({ doc, date, channel, font, lead, useShort, evs:evsOverride, c
   const tW = timeColW(font);
   const bH = stackBannerH(font);
   return (
-    <div>
+    <div {...dayData(date, info)}>
       <div style={{ height:bH, background:T.dc[w], color:T.dt[w], boxShadow:T.shadowSm,
         display:'flex', alignItems:'center', justifyContent:'space-between',
         padding:'0 '+(font*0.7)+'px', boxSizing:'border-box' }}>
@@ -198,7 +216,7 @@ function TicketDay({ doc, date, channel, font, lead, useShort, evs:evsOverride, 
   return (
     /* color is NOT optional: an EventRow title inherits it, and on a dark
        palette the page's colour is cream — cream on the cream ticket. */
-    <div style={{ background:K.bg, color:K.fg, border:'2px solid '+K.edge, boxShadow:pr+'px '+pr+'px 0 '+K.dc[w] }}>
+    <div {...dayData(date, info)} style={{ background:K.bg, color:K.fg, border:'2px solid '+K.edge, boxShadow:pr+'px '+pr+'px 0 '+K.dc[w] }}>
       <div style={{ height:bH, background:K.dc[w], color:K.dt[w], display:'flex', alignItems:'center',
         justifyContent:'space-between', padding:'0 '+pad+'px', boxSizing:'border-box' }}>
         <span style={{ fontFamily:R_MONT, fontWeight:700, fontSize:font*1.05, letterSpacing:'.04em' }}>
@@ -245,7 +263,7 @@ function GridCell({ doc, date, channel, level, onOverflow }){
     return ()=>cancelAnimationFrame(raf);
   });
   return (
-    <div style={{ border:'2px solid '+T.fg, height:'100%', boxSizing:'border-box', boxShadow:T.shadowSm,
+    <div {...dayData(date, info)} style={{ border:'2px solid '+T.fg, height:'100%', boxSizing:'border-box', boxShadow:T.shadowSm,
       display:'flex', flexDirection:'column', position:'relative',
       background:T.id==='night'?T.paper:'transparent' }}>
       <div style={{ height:strip, flex:'none', background:T.dc[w], color:T.dt[w], display:'flex',

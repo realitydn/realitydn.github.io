@@ -6,6 +6,7 @@
 import { RCloud } from '../studio-shared/cloud.js';
 import { rangeDates as a_dates, dayInfo as a_dayInfo, serializeCSV as a_serCSV, todayIso as a_today } from './schedule-data.jsx';
 import { channelById as a_ch, partCount as a_partCount, partSize as a_partSize } from './schedule-render.jsx';
+import { fitProblem, measureCard, settleCard } from './render-measure.jsx';
 
 function dl(href, name){ const a=document.createElement('a'); a.href=href; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
 function dlBlob(blob, name){ const u=URL.createObjectURL(blob); dl(u, name); setTimeout(()=>URL.revokeObjectURL(u), 4000); }
@@ -102,6 +103,20 @@ function useExport({ doc, channelId, dailyVariant, setSelId }){
     pdf.addImage(url, 'PNG', 0, 0, 297, 210, undefined, 'SLOW');
     return pdf;
   }
+  /* ---- the WhatsApp card's read-back ----
+     Past the 19px floor the card clips under overflow:hidden (or the grid shows
+     "+ MORE"), and that used to leave the Studio without a word. Render it
+     offscreen the way the export will, read back what actually drew
+     (render-measure.jsx — the same read auto mode reports), and ask first. */
+  async function waPreflight(){
+    const node = await renderOffscreen({ channelId:'wa' });
+    await settleCard(node);
+    const problem = fitProblem(measureCard(node).fit);
+    if(!problem) return true;
+    return window.confirm('The WhatsApp card is cut off: ' + problem + '.\n\n'
+      + 'Shorten titles, hide a row on the WhatsApp channel, or switch the layout, then export again.\n\n'
+      + 'Export the cut-off card anyway?');
+  }
   /* ---- Backstage propagation ----
      Every export that renders daily cards also files them against their dates in
      the app's daily digest (/staff/digest), so the morning WhatsApp post has its
@@ -145,6 +160,11 @@ function useExport({ doc, channelId, dailyVariant, setSelId }){
     const cards = [], covers = [];
     const today = a_today();
     try{
+      if(scope==='all' || channelId==='wa'){
+        setExportMsg('Checking the WhatsApp card…');
+        if(!(await waPreflight())){ setExportJob(null); setExporting(false); setExportMsg(''); return; }
+        setExportMsg('Rendering…');
+      }
       if(scope==='channel'){
         const ch = a_ch(channelId);
         if(channelId==='print'){

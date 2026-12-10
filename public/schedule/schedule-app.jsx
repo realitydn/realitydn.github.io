@@ -18,6 +18,7 @@
                           parameters — folds, fields, chips, hints, Ctrl-K
    ============================================================ */
 import { persistStorage } from '../studio-shared/store.js';
+import { AutoApp, autoParams } from './app-auto.jsx';
 import { RUI } from './app-controls.jsx';
 import { useCloud } from './app-cloud.jsx';
 import { DayList } from './app-daylist.jsx';
@@ -214,4 +215,7 @@ function PreviewClickLayer({ doc, setSelId, children }){
   return children;
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<Boot/>);
+/* ?auto=1 — the headless render for the WhatsApp routine (app-auto.jsx):
+   no editor, no saved doc, no cloud. */
+const AUTO = autoParams();
+ReactDOM.createRoot(document.getElementById('root')).render(AUTO ? <AutoApp params={AUTO} /> : <Boot/>);

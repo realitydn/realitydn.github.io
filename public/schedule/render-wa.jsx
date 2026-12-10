@@ -1,9 +1,11 @@
 /* ============================================================
    REALITY SCHEDULE STUDIO — render · the WhatsApp card
-   4:5 (1:1 clipped dense weeks), two balanced columns (or the grid).
+   1080×1350 (4:5 — was 1:1 1080×1080 until 8e4d0c1; a square clipped
+   dense weeks), two balanced columns (or the grid). The root carries its
+   resolved fit as data-fit-* for the read-back (render-measure.jsx).
    ============================================================ */
 import { themeTokens, ThemeCtx, channelById, lookOf, GEOM, gridGapFor } from './render-config.jsx';
-import { resolveFit, bestSplit, useOverflowBump, useFitReport, applyBump } from './render-fit.jsx';
+import { resolveFit, bestSplit, useOverflowBump, useFitReport, applyBump, fontFor } from './render-fit.jsx';
 import { LegendLine, MetaLine, QRBlock } from './render-footer.jsx';
 import { HeaderFull, GridArea, ColumnStack } from './render-parts.jsx';
 import { rangeDates as r_rangeDates, usedLegend as r_usedLegend } from './schedule-data.jsx';
@@ -34,7 +36,8 @@ function WACard({ doc, onFitReport }){
   useFitReport(contentRef, bump, maxL, maxD, level, denIdx, onFitReport);
   return (
     <ThemeCtx.Provider value={T}>
-      <div style={{ width:ch.w, height:ch.h, background:T.bg, color:T.fg, position:'relative', overflow:'hidden',
+      <div data-card="wa" data-fit-level={level} data-fit-den={denIdx} data-fit-font={fontFor('wa', look, level)}
+        style={{ width:ch.w, height:ch.h, background:T.bg, color:T.fg, position:'relative', overflow:'hidden',
         boxSizing:'border-box', padding:g.pad, display:'flex', flexDirection:'column' }}>
         <div style={{ height:g.headH, flex:'none' }}>
           <HeaderFull doc={doc} channel="wa" />

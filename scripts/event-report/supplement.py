@@ -66,6 +66,12 @@ CATEGORIES = [
     (r'(?i)^Talkshow|TALK CIRCLE|^Ghosted: A Halloween Talk Circle|^Open Talk|^BRIDGEWORK', L),
     (r'(?i)^Workshop:|^Journaling|^Procrastination|^BODY DOUBLING|^Men.s Health|^Nutrition|^Yoni|^The Egg Freezing|^Group Facilitation|^Halloween Tarot|^Intro to Breathwork', W),
     (r'(?i)^Wine & Cheese|^Seeds for Humanity|^Boys. Drinking Practice|^Clothes Swap|^Friendsgiving!', S),
+    # added 10.12.26
+    (r'(?i)^ACTING WORKSHOP BY TIMA', M),
+    (r'(?i)^FILM WORKSHOP BY TIMA', F),
+    (r'(?i)^Friday Write Together|Photo Meetup at REALITY', A),
+    (r'(?i)^From Fear to Confidence|^Men.s Sharing ?Circle|^The Nervous System', W),
+    (r'(?i)^kindred strangers', S),
     (r'(?i)Party|Birthday|Anniversary|Sendoff|Hasta La Vista', P),
 ]
 

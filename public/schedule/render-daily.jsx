@@ -9,6 +9,7 @@ import { dailyCardOf, DAILY_METRICS, DAILY_TICKETS_MAX, D_S, dailyLongLocs, dail
   DAILY_OPEN_MIN, DAILY_CLOSE_MIN, dailyMinutes } from './render-daily-kit.jsx';
 import { codesText } from './render-fit.jsx';
 import { QRBlock } from './render-footer.jsx';
+import { rowData } from './render-parts.jsx';
 import { CREAM as R_CREAM, dayInfo as r_dayInfo, DAY_FULL as R_DF, dShort as r_dshort,
   eventsOn as r_eventsOn, GROT as R_GROT, INK as R_INK, LOCATIONS as R_LOCS, MONT as R_MONT,
   QR_CTA as R_QR_CTA, timeLabel as r_timeLabel, dWeekday as r_wd, Wordmark as RWordmark } from './schedule-data.jsx';
@@ -38,7 +39,7 @@ function DailyClassic({ doc, date, variant }){
           <DailyNameRow name={R_DF[w]} date={r_dshort(date)} nameFs={story?108:88} dateFs={story?54:44}
             gap={story?36:28} marginTop={story?18:12} />
         </div>
-        <div style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column',
+        <div data-fit-box="1" style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column',
           justifyContent: evs.length>5 ? 'flex-start' : 'space-evenly', gap:rowGap }}>
           {info.status==='closed'
             ? <div style={{ fontFamily:R_MONT, fontWeight:600, fontSize:story?44:36, letterSpacing:'.06em',
@@ -48,7 +49,7 @@ function DailyClassic({ doc, date, variant }){
               const bannerBg = T.id==='night' ? T.dc[w] : R_INK;
               const bannerFg = T.id==='night' ? T.dt[w] : R_CREAM;
               return (
-                <div key={ev.id} style={{ paddingBottom:rowGap*0.8,
+                <div key={ev.id} {...rowData(ev, ev.title)} style={{ paddingBottom:rowGap*0.8,
                   borderBottom: i<evs.length-1 ? '1.5px solid '+T.hairline : 'none' }}>
                   <div style={banner
                     ? { background:bannerBg, color:bannerFg, boxShadow:T.shadowSm, padding:(font*0.4)+'px '+(font*0.55)+'px',
@@ -122,7 +123,7 @@ function DailyFlood({ doc, date, variant }){
     <ThemeCtx.Provider value={T}>
       <div style={{ width:v.w, height:v.h, background:dc, position:'relative', overflow:'hidden',
         boxSizing:'border-box', display:'flex', flexDirection:'column' }}>
-        <div style={{ flex:1, minHeight:0, padding:pad+'px '+pad+'px 0', display:'flex', flexDirection:'column' }}>
+        <div data-fit-box="1" style={{ flex:1, minHeight:0, padding:pad+'px '+pad+'px 0', display:'flex', flexDirection:'column' }}>
           <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?25:21, letterSpacing:'.22em',
             textTransform:'uppercase', color:dim }}>TODAY AT REALITY</div>
           <div style={{ fontFamily:R_MONT, fontWeight:800, fontSize:name, lineHeight:.9,
@@ -136,7 +137,7 @@ function DailyFlood({ doc, date, variant }){
             {info.status==='closed'
               ? <DailyClosed note={info.note} font={story?44:36} color={T.fg} />
               : evs.map((ev,i)=>(
-                <div key={ev.id} style={{ paddingBottom: i<evs.length-1 ? gap*0.7 : 0,
+                <div key={ev.id} {...rowData(ev, ev.title)} style={{ paddingBottom: i<evs.length-1 ? gap*0.7 : 0,
                   borderBottom: i<evs.length-1 ? '1.5px solid '+T.hairline : 'none' }}>
                   <div style={{ display:'flex', alignItems:'baseline', gap:font*0.62 }}>
                     <span style={{ fontFamily:R_GROT, fontWeight:500, fontSize:font*0.88, flex:'none',
@@ -203,12 +204,12 @@ function DailyMisreg({ doc, date, variant }){
               margin:(story?22:17)+'px 0 '+Math.round(headH*0.09)+'px' }}>{r_dshort(date)}</div>
           </div>
         </div>
-        <div style={{ flex:1, minHeight:0, padding:D_S(n,[story?70:54, story?54:42, story?42:32, story?34:26])+'px '+pad+'px 0',
+        <div data-fit-box="1" style={{ flex:1, minHeight:0, padding:D_S(n,[story?70:54, story?54:42, story?42:32, story?34:26])+'px '+pad+'px 0',
           display:'flex', flexDirection:'column', justifyContent:DAILY_SPREAD }}>
           {info.status==='closed'
             ? <DailyClosed note={info.note} font={story?44:36} color={T.fg} />
             : evs.map(ev=>(
-              <div key={ev.id} style={{ paddingBottom:Math.round(gap*0.5), borderBottom:rule+'px solid '+dc }}>
+              <div key={ev.id} {...rowData(ev, ev.title)} style={{ paddingBottom:Math.round(gap*0.5), borderBottom:rule+'px solid '+dc }}>
                 <div style={{ display:'flex', alignItems:'baseline', gap:font*0.62 }}>
                   <span style={{ fontFamily:R_GROT, fontWeight:500, fontSize:font*0.88, flex:'none',
                     minWidth:Math.round(font*3.05), color:T.fgStrong, fontVariantNumeric:'tabular-nums' }}>{ev.start}</span>
@@ -276,13 +277,13 @@ function DailySpine({ doc, date, variant }){
               textTransform:'uppercase', color:T.dim }}>TODAY AT REALITY</div>
             <div style={{ height:story?6:5, background:dc, marginTop:story?20:15 }} />
           </div>
-          <div style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column',
+          <div data-fit-box="1" style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column',
             padding:D_S(n,[story?62:48, story?46:36, story?36:28, story?30:23])+'px 0',
             justifyContent:DAILY_SPREAD }}>
             {info.status==='closed'
               ? <DailyClosed note={info.note} font={story?42:34} color={T.fg} />
               : evs.map((ev,i)=>(
-                <div key={ev.id} style={{ display:'flex', gap:story?26:21, alignItems:'baseline',
+                <div key={ev.id} {...rowData(ev, ev.title)} style={{ display:'flex', gap:story?26:21, alignItems:'baseline',
                   paddingBottom: i<evs.length-1 ? gap : 0,
                   borderBottom: i<evs.length-1 ? '1.5px solid '+T.hairline : 'none' }}>
                   <div style={{ flex:'none', width:timeW, fontFamily:R_GROT, fontWeight:500,
@@ -370,12 +371,12 @@ function DailyChrono({ doc, date, variant }){
               </div>
             </div>}
         </div>
-        <div style={{ flex:1, minHeight:0, padding:D_S(n,[story?58:44, story?44:34, story?34:27, story?28:22])+'px '+pad+'px 0',
+        <div data-fit-box="1" style={{ flex:1, minHeight:0, padding:D_S(n,[story?58:44, story?44:34, story?34:27, story?28:22])+'px '+pad+'px 0',
           display:'flex', flexDirection:'column', justifyContent:DAILY_SPREAD }}>
           {info.status==='closed'
             ? <DailyClosed note={info.note} font={story?44:36} color={T.fg} />
             : evs.map((ev,i)=>(
-              <div key={ev.id} style={{ display:'flex', gap:D_S(n,[story?26:21, story?22:18, story?18:14, story?15:12]),
+              <div key={ev.id} {...rowData(ev, ev.title)} style={{ display:'flex', gap:D_S(n,[story?26:21, story?22:18, story?18:14, story?15:12]),
                 alignItems:'flex-start', paddingBottom: i<evs.length-1 ? gap : 0,
                 borderBottom: i<evs.length-1 ? '1.5px solid '+T.hairline : 'none' }}>
                 <span style={{ flex:'none', background:dc, color:dt, fontFamily:R_GROT, fontWeight:600,
@@ -446,7 +447,7 @@ function DailyTickets({ doc, date, variant }){
             <span style={{ fontFamily:R_MONT, fontWeight:700, fontSize:dateFs, flex:'none' }}>{r_dshort(date)}</span>
           </div>
         </div>
-        <div style={{ flex:1, minHeight:0, padding:(story?48:36)+'px '+(hpad+pr)+'px '+(story?40:30)+'px '+hpad+'px',
+        <div data-fit-box="1" style={{ flex:1, minHeight:0, padding:(story?48:36)+'px '+(hpad+pr)+'px '+(story?40:30)+'px '+hpad+'px',
           display:'flex', flexDirection:'column', justifyContent:DAILY_SPREAD, gap }}>
           {info.status==='closed'
             ? <DailyClosed note={info.note} font={story?44:36} color={T.fg} />
@@ -462,7 +463,7 @@ function DailyTickets({ doc, date, variant }){
                   {evs.map((ev,i)=>{
                     const banner = ev.emphasis==='banner';
                     return (
-                      <div key={ev.id} style={{ display:'grid', gridTemplateColumns:(font*2.9)+'px minmax(0,1fr) auto',
+                      <div key={ev.id} {...rowData(ev, ev.title)} style={{ display:'grid', gridTemplateColumns:(font*2.9)+'px minmax(0,1fr) auto',
                         columnGap:font*0.4, alignItems:'baseline', padding:(gap/2)+'px '+Math.round(font*0.5)+'px',
                         borderTop: i ? '1.5px solid '+K.hairline : 'none',
                         background: banner ? dc : 'transparent', color: banner ? dt : K.fg }}>
@@ -480,7 +481,7 @@ function DailyTickets({ doc, date, variant }){
                 const banner = ev.emphasis==='banner';
                 const rooms = roomLine(ev);
                 return (
-                  <div key={ev.id} style={{ display:'grid', gridTemplateColumns:(font*3.2)+'px minmax(0,1fr)',
+                  <div key={ev.id} {...rowData(ev, ev.title)} style={{ display:'grid', gridTemplateColumns:(font*3.2)+'px minmax(0,1fr)',
                     background: banner ? dc : K.bg, color: banner ? dt : K.fg,
                     border:'2px solid '+K.edge, boxShadow:pr+'px '+pr+'px 0 '+dc }}>
                     <div style={{ background: banner ? K.fg : dc, color: banner ? K.bg : dt, display:'grid',

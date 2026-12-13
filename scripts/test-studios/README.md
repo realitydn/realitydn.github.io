@@ -107,9 +107,17 @@ WhatsApp routine drives it, against a stub hub on port 4605 (`?hub=`):
 - **storage** (every page) — no localStorage write, no IndexedDB, no read of
   the saved doc or the token, no hub request but the feed, nothing on the
   page but the card;
-- **editor** — exporting a clipped WA card from the editor asks first.
+- **editor** — exporting a clipped WA card from the editor asks first;
+- **daily** — `channel=daily`: the stress week's story + cover captures must
+  match the **exports** suite's hand-export goldens (`tests/golden/schedule/
+  schedule-daily-*`, compared only, never rewritten by this suite), the
+  closed day gets no card, `exportDay` returns the push sizes (1080×1920,
+  1702×630); 14 days from the feed list every event; a cancelled and a
+  vanished feed event are listed `cancelled` and not drawn; `days=15` errors.
 
 The normal and injected PNGs are goldens in `tests/golden/schedule-auto/`.
+If the daily case fails after a deliberate change to the daily cards, update
+the exports goldens first (`--only exports --update`), then re-run auto.
 
 ## Determinism — how the runs are made repeatable
 

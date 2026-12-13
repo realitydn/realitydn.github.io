@@ -347,4 +347,4 @@ function ColumnStack({ doc, segs, channelId, look, level, colW, g }){
   );
 }
 
-export { HeaderFull, HeaderSlim, DayStack, GridArea, ColumnStack };
+export { HeaderFull, HeaderSlim, DayStack, GridArea, ColumnStack, rowData };

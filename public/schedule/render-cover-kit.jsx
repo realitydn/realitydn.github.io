@@ -7,6 +7,7 @@
    Tickets style's own stack (the cream tickets, or one ruled ticket).
    ============================================================ */
 import { ThemeCtx, DAILY_VARIANTS, ticketTokens } from './render-config.jsx';
+import { rowData } from './render-parts.jsx';
 import { DAILY_OPEN_MIN, DAILY_CLOSE_MIN, dailyMinutes } from './render-daily-kit.jsx';
 import { estW } from './render-fit.jsx';
 import { QRBlock } from './render-footer.jsx';
@@ -364,7 +365,7 @@ function CoverEvents({ fit, T, w, justify, chip }){
        legibility floor, so on a heavy enough day the estimate can still come up
        short — and when it does the honest failure is a clipped last row, not a
        row printed across the address. */
-    <div ref={boxRef} style={{ flex:1, minHeight:0, display:'flex', gap:fit.colGap, width:'100%',
+    <div ref={boxRef} data-fit-box="1" style={{ flex:1, minHeight:0, display:'flex', gap:fit.colGap, width:'100%',
       height:'100%', overflow:'hidden' }}>
       {fit.colItems.map((items,ci)=>(
         <div key={ci} style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column',
@@ -377,7 +378,7 @@ function CoverEvents({ fit, T, w, justify, chip }){
             if(fit.titles==='crop') Object.assign(tStyle, { whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' });
             else Object.assign(tStyle, { lineHeight:1.16, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' });
             return (
-              <div key={ev.id} style={{ display:'flex', alignItems:chip?'flex-start':'baseline', gap:f*0.5, minWidth:0,
+              <div key={ev.id} {...rowData(ev, title)} style={{ display:'flex', alignItems:chip?'flex-start':'baseline', gap:f*0.5, minWidth:0,
                 borderLeft: ev.emphasis==='banner' ? ('4px solid '+T.dc[w]) : 'none', paddingLeft: ev.emphasis==='banner' ? f*0.45 : 0 }}>
                 <span style={chip
                   ? { fontFamily:R_GROT, fontWeight:600, fontSize:f*0.8, background:T.dc[w], color:T.dt[w],
@@ -438,7 +439,7 @@ function CoverTicketEvents({ fit, T, w }){
   };
   const time = { fontFamily:R_MONT, fontWeight:700, fontVariantNumeric:'tabular-nums', whiteSpace:'nowrap' };
   if(fit.ruled) return (
-    <div ref={boxRef} style={{ flex:1, minHeight:0, width:'100%', height:'100%', boxSizing:'border-box',
+    <div ref={boxRef} data-fit-box="1" style={{ flex:1, minHeight:0, width:'100%', height:'100%', boxSizing:'border-box',
       paddingRight:pr, paddingBottom:pr, display:'flex' }}>
       <div style={{ flex:1, minWidth:0, display:'flex', flexDirection:'column', background:K.bg, color:K.fg,
         border:e+'px solid '+K.edge, boxShadow:pr+'px '+pr+'px 0 '+dc }}>
@@ -453,7 +454,7 @@ function CoverTicketEvents({ fit, T, w }){
           {evs.map((ev,i)=>{
             const banner = ev.emphasis==='banner', r = i % perCol, c = Math.floor(i / perCol);
             return (
-              <div key={ev.id} style={{ display:'flex', alignItems:'center', gap:f*0.4, minWidth:0,
+              <div key={ev.id} {...rowData(ev, title(ev))} style={{ display:'flex', alignItems:'center', gap:f*0.4, minWidth:0,
                 padding:CTK.rowPadY(f)+'px '+CTK.padX(f)+'px',
                 borderTop: r ? CTK.hair+'px solid '+K.hairline : 'none',
                 borderLeft: c ? CTK.hair+'px solid '+K.hairline : 'none',
@@ -470,14 +471,14 @@ function CoverTicketEvents({ fit, T, w }){
   return (
     /* `safe center`: a day that overflows starts at the top and clips at the
        bottom, like every other cover list — never off both edges */
-    <div ref={boxRef} style={{ flex:1, minHeight:0, width:'100%', height:'100%', overflow:'hidden', position:'relative',
+    <div ref={boxRef} data-fit-box="1" style={{ flex:1, minHeight:0, width:'100%', height:'100%', overflow:'hidden', position:'relative',
       boxSizing:'border-box', paddingRight:pr, paddingBottom:pr, display:'grid',
       gridTemplateColumns:'repeat('+cols+', minmax(0,1fr))', gridTemplateRows:'repeat('+perCol+', auto)',
       gridAutoFlow:'column', columnGap:CTK.colGap(f), rowGap:CTK.gap(f), alignContent:'safe center' }}>
       {evs.map(ev=>{
         const banner = ev.emphasis==='banner';
         return (
-          <div key={ev.id} style={{ display:'flex', minWidth:0, background: banner ? dc : K.bg, color: banner ? dt : K.fg,
+          <div key={ev.id} {...rowData(ev, title(ev))} style={{ display:'flex', minWidth:0, background: banner ? dc : K.bg, color: banner ? dt : K.fg,
             border:e+'px solid '+K.edge, boxShadow:pr+'px '+pr+'px 0 '+dc }}>
             <div style={Object.assign({ flex:'none', width:CTK.stub(f), display:'flex', alignItems:'center',
               justifyContent:'center', fontSize:f*0.78, background: banner ? K.fg : dc, color: banner ? K.bg : dt }, time)}>{ev.start}</div>
@@ -614,5 +615,5 @@ function CoverAxis({ doc, date, T, w, h }){
   );
 }
 
-export { coverFit, COVER_STYLES, COVER_QR, COVER_FOOT_H, coverFootH, coverPlan, coverInfo, CoverFitCtx,
+export { COVER_LAD, coverFit, COVER_STYLES, COVER_QR, COVER_FOOT_H, coverFootH, coverPlan, coverInfo, CoverFitCtx,
   CoverBody, CoverId, CoverIdStacked, CoverFootR, CoverPanelFoot, COVER_SIDE, CoverAxis };

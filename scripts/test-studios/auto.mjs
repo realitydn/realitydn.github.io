@@ -18,6 +18,12 @@
 //             saved doc or the sign-in token, or asks the hub for anything
 //             but the feed
 //   editor    the normal editor warns before exporting a clipped WA card
+//   daily     channel=daily: every open day's story + FB cover. The stress
+//             week's captures must match the EXPORTS suite's hand-export
+//             goldens (the same cards Export → Everything pushes — compared,
+//             never rewritten here); exportDay's default is the push size;
+//             feed events listed per day, a cancelled and a vanished feed
+//             event listed cancelled and not drawn; closed days get no card
 //
 // The PNGs (normal, injected) are golden-checked at half size like the
 // exports suite. Local only, like exports (text raster moves between OSes).
@@ -97,7 +103,7 @@ const FEED = [
 /** A stub hub: the feed (filtered by from/to like the real one), a log of every
  *  request, and a switch to make it fail. */
 function startStubHub() {
-  const state = { requests: [], fail: false };
+  const state = { requests: [], fail: false, status: {}, drop: {} };
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, HUB);
     state.requests.push(u.pathname);
@@ -105,7 +111,8 @@ function startStubHub() {
     if (u.pathname !== '/api/feed/v1/events.json') { res.writeHead(404, head); return res.end('{}'); }
     if (state.fail) { res.writeHead(503, head); return res.end('{"error":"dormant"}'); }
     const from = u.searchParams.get('from') || '0000', to = u.searchParams.get('to') || '9999';
-    const events = FEED.filter((e) => { const d = e.startsAt.slice(0, 10); return d >= from && d <= to; });
+    const events = FEED.filter((e) => { const d = e.startsAt.slice(0, 10); return d >= from && d <= to && !state.drop[e.id]; })
+      .map((e) => (state.status[e.id] ? { ...e, status: state.status[e.id] } : e));
     res.writeHead(200, head);
     res.end(JSON.stringify({ version: 1, events }));
   });
@@ -130,19 +137,22 @@ function storageSpy() {
   }
 }
 
-async function runAuto(browser, srv, query, injected) {
+async function runAuto(browser, srv, query, injected, channel = 'wa') {
   const { page, log } = await preparePage(browser, { viewport: { width: 1440, height: 900 } });
   await page.evaluateOnNewDocument(storageSpy);
   if (injected) await page.evaluateOnNewDocument((d) => { window.__SCHEDULE_AUTO_DOC__ = d; }, injected);
-  await page.goto(srv.url + '?auto=1&channel=wa&hub=' + encodeURIComponent(HUB) + '&' + query, { waitUntil: 'load', timeout: 30000 });
+  await page.goto(srv.url + '?auto=1&channel=' + channel + '&hub=' + encodeURIComponent(HUB) + '&' + query, { waitUntil: 'load', timeout: 30000 });
   await page.waitForFunction(() => window.__scheduleAuto && window.__scheduleAuto.status !== 'loading', { timeout: 70000, polling: 100 });
   const st = await page.evaluate(() => {
     const a = window.__scheduleAuto;
     const card = document.querySelector('[data-card]');
-    return { ...a, exportPng: typeof a.exportPng,
+    const auto = document.querySelector('[data-schedule-auto] #root > div, #root > div');
+    return { ...a, exportPng: typeof a.exportPng, exportDay: typeof a.exportDay,
+      rowsOnPage: [...document.querySelectorAll('[data-auto-day] [data-ev-date]')].map((r) => r.closest('[data-auto-day]').getAttribute('data-auto-day') + ' ' + r.closest('[data-auto-day]').getAttribute('data-auto-kind') + ' ' + r.getAttribute('data-ev-start') + ' ' + r.getAttribute('data-ev-title')),
       storage: window.__storageLog,
       // nothing but the card may be on the page: no AUTO marker, no editor
-      pageText: document.body.innerText.trim(), cardText: card ? card.innerText.trim() : null };
+      pageText: document.body.innerText.trim(),
+      cardText: card ? card.innerText.trim() : (document.querySelector('[data-auto-day]') ? document.body.innerText.trim() : null) };
   });
   return { page, log, st };
 }
@@ -171,6 +181,20 @@ function doubledDoc(doc) {
   d.events = d.events.concat(d.events.map((e) => ({ ...e, id: e.id + 'x', title: e.title + ' (again)', titleShort: null })));
   return d;
 }
+
+/** 2×2 box average — the exports suite's halving, so goldens compare. */
+function halve(img) {
+  const w = img.width >> 1, h = img.height >> 1, s = img.data, W = img.width;
+  const out = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const a = ((y * 2) * W + x * 2) * 4, b = a + 4, c = a + W * 4, d = c + 4, o = (y * w + x) * 4;
+    for (let k = 0; k < 4; k++) out[o + k] = (s[a + k] + s[b + k] + s[c + k] + s[d + k] + 2) >> 2;
+  }
+  return { width: w, height: h, data: out };
+}
+
+const dayImage = async (page, date, kind, opts) =>
+  imageFromPng(await page.evaluate((d, k, o) => window.__scheduleAuto.exportDay(d, k, o), date, kind, opts || undefined));
 
 async function pngImage(page, scale) {
   const png = await page.evaluate((s) => window.__scheduleAuto.exportPng({ scale: s }), scale);
@@ -330,6 +354,97 @@ export async function run({ browser, update, filter, loose }) {
       if (!/^rejected/.test(rej)) bad.push('exportPng on an error state ' + rej);
       await r.page.close();
       results.push(check('errors', bad));
+    }
+
+    // ---- daily: the same cards the hand export pushes, per day
+    if (want('daily')) {
+      // (a) the stress week against the exports suite's hand-export goldens
+      let r = await runAuto(browser, srv, 'start=2026-06-08&days=7&seed=stress', null, 'daily');
+      let bad = [];
+      const handPlan = await tolerancePlan(browser, 'schedule', TOL, loose);
+      if (r.st.status !== 'ready') bad.push('status ' + r.st.status + ': ' + r.st.error);
+      else {
+        if (r.st.channel !== 'daily' || r.st.exportDay !== 'function') bad.push('channel ' + r.st.channel + ', exportDay ' + r.st.exportDay);
+        if (r.st.days.length !== 7) bad.push(r.st.days.length + ' days, want 7');
+        const sun = r.st.days.find((d) => d.date === '2026-06-14');
+        if (!sun || sun.status !== 'closed' || sun.story || sun.cover) bad.push('closed Sunday should have no cards: ' + JSON.stringify(sun && { ...sun, events: undefined }));
+        const rej = await r.page.evaluate(() => window.__scheduleAuto.exportDay('2026-06-14', 'story').then(() => 'resolved', (e) => 'rejected: ' + e.message));
+        if (!/closed/.test(rej)) bad.push('exportDay on the closed day ' + rej);
+        for (const d of r.st.days.filter((x) => x.status === 'open')) {
+          for (const kind of ['story', 'cover']) {
+            const c = d[kind];
+            if (!c || !c.fit) { bad.push(d.date + ' ' + kind + ': no fit'); continue; }
+            if (!c.fit.fits) bad.push(d.date + ' ' + kind + ' does not fit: ' + fmtFit(c.fit) + ' (' + c.problem + ')');
+            const g = checkGolden({ suite: 'schedule', name: 'schedule-daily-' + d.date + '-' + kind,
+              image: halve(await dayImage(r.page, d.date, kind, { scale: 1 })), update: false, ...handPlan.tol });
+            if (!g.pass) bad.push('auto ' + d.date + ' ' + kind + ' ≠ the hand export: ' + g.note);
+          }
+          const drawn = d.events.filter((e) => !e.cancelled);
+          const rows = r.st.rowsOnPage.filter((x) => x.startsWith(d.date + ' story '));
+          if (rows.length !== drawn.length) bad.push(d.date + ': ' + drawn.length + ' events listed, ' + rows.length + ' rows on the story');
+        }
+        const story = await dayImage(r.page, '2026-06-08', 'story');
+        if (story.width !== 1080 || story.height !== 1920) bad.push('exportDay story is ' + story.width + '×' + story.height + ', want 1080×1920 (the push size)');
+        const cover = await dayImage(r.page, '2026-06-08', 'cover');
+        if (cover.width !== 1702 || cover.height !== 630) bad.push('exportDay cover is ' + cover.width + '×' + cover.height + ', want 1702×630 (the push size)');
+      }
+      bad.push(...storageProblems(r.st));
+      const fits = r.st.days ? r.st.days.filter((d) => d.story).map((d) => d.date.slice(8) + ' ' + d.story.fit.fontPx + '/' + d.cover.fit.fontPx).join(', ') : '';
+      results.push(check('daily stress = hand export', bad, fits));
+      await r.page.close();
+
+      // (b) from the feed; then that doc injected back after the feed lost one
+      // event and cancelled another
+      hub.state.requests.length = 0;
+      r = await runAuto(browser, srv, `start=${NORMAL_WEEK}&days=14`, null, 'daily');
+      bad = [];
+      if (r.st.status !== 'ready') bad.push('status ' + r.st.status + ': ' + r.st.error);
+      else {
+        if (r.st.days.length !== 14) bad.push(r.st.days.length + ' days, want 14');
+        const got = r.st.days.flatMap((d) => d.events.map((e) => d.date + ' ' + e.start + ' ' + e.title)).sort();
+        const want14 = FEED.filter((e) => e.startsAt.slice(0, 10) >= NORMAL_WEEK && e.startsAt.slice(0, 10) <= N(13))
+          .map((e) => e.startsAt.slice(0, 10) + ' ' + e.startsAt.slice(11, 16) + ' ' + e.title_en).sort();
+        if (got.join('\n') !== want14.join('\n')) bad.push('events differ from the feed: got ' + got.length + ', want ' + want14.length);
+        const bg = r.st.days[0].events.find((e) => e.title === 'Board Game Night');
+        if (!bg || bg.id !== 'occ-1' || bg.cancelled !== false || bg.rooms.join() !== '1L,2E') bad.push('Board Game Night entry: ' + JSON.stringify(bg));
+        const sf = r.st.days[2].events.find((e) => e.title === 'Short Films Talk');
+        if (!sf || sf.marks.join() !== 'fee') bad.push('Short Films Talk marks: ' + JSON.stringify(sf));
+      }
+      bad.push(...storageProblems(r.st));
+      const other = hub.state.requests.filter((p) => p !== '/api/feed/v1/events.json');
+      if (other.length) bad.push('asked the hub for ' + other.join(', '));
+      const doc = r.st.doc;
+      results.push(check('daily feed', bad, r.st.days ? r.st.days.reduce((n, d) => n + d.events.length, 0) + ' events over ' + r.st.days.length + ' days' : ''));
+      await r.page.close();
+
+      if (doc) {
+        hub.state.status['occ-1'] = 'cancelled';   // Board Game Night, N(0)
+        hub.state.drop['occ-2'] = true;            // Happy Hour, N(0): gone from the feed
+        r = await runAuto(browser, srv, `start=${NORMAL_WEEK}&days=7`, { json: doc }, 'daily');
+        hub.state.status = {}; hub.state.drop = {};
+        bad = [];
+        if (r.st.status !== 'ready') bad.push('status ' + r.st.status + ': ' + r.st.error);
+        else {
+          const mon = r.st.days[0];
+          const bg = mon.events.find((e) => e.id === 'occ-1'), hh = mon.events.find((e) => e.id === 'occ-2');
+          if (!bg || !bg.cancelled || bg.cancelReason !== 'status:cancelled') bad.push('cancelled Board Game Night: ' + JSON.stringify(bg));
+          if (!hh || !hh.cancelled || hh.cancelReason !== 'gone from the feed') bad.push('vanished Happy Hour: ' + JSON.stringify(hh));
+          const monRows = r.st.rowsOnPage.filter((x) => x.startsWith(NORMAL_WEEK + ' '));
+          if (monRows.some((x) => /Board Game Night|Happy Hour/.test(x))) bad.push('a cancelled event was drawn: ' + monRows.join(' | '));
+          // the hand export still makes an (empty) card for an open day
+          if (!mon.story || !mon.cover || mon.events.some((e) => !e.cancelled)) bad.push('Monday: cards ' + !!mon.story + '/' + !!mon.cover + ', drawn ' + mon.events.filter((e) => !e.cancelled).length);
+          if (!r.st.days[1].story || r.st.days[1].events.some((e) => e.cancelled)) bad.push('Tuesday should be untouched');
+        }
+        bad.push(...storageProblems(r.st));
+        results.push(check('daily cancelled', bad, r.st.days ? JSON.stringify(r.st.days[0].events.map((e) => e.title + (e.cancelled ? ' ✕' : ''))) : ''));
+        await r.page.close();
+      }
+
+      // (c) the day limit is 14 for daily (10 stays for wa)
+      r = await runAuto(browser, srv, `start=${NORMAL_WEEK}&days=15`, null, 'daily').catch((e) => ({ st: { status: 'crash', error: String(e) } }));
+      if (r.st.status !== 'error' || !/days must be a whole number 1–14/.test(r.st.error)) results.push(check('daily limits', ['days=15 → ' + r.st.status + ': ' + r.st.error]));
+      else results.push(check('daily limits', []));
+      if (r.page) await r.page.close();
     }
 
     // ---- editor: the normal export warns before a clipped WhatsApp card leaves

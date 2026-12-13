@@ -50,5 +50,5 @@ export { PartCanvas, partCount, partSize };
 export { CHANNELS, DAILY_VARIANTS, channelById, GEOM, LOOKS_LIST, PALETTES } from './render-config.jsx';
 export { computeCapacity, bestSplit, resolveFit, computeStackSizing } from './render-fit.jsx';
 export { ArrowChip } from './render-footer.jsx';
-export { DAILY_CARDS, dailyCardOf, dailySizing } from './render-daily-kit.jsx';
-export { COVER_STYLES, COVER_QR, COVER_FOOT_H, coverInfo } from './render-cover-kit.jsx';
+export { DAILY_CARDS, DAILY_LAD, dailyCardOf, dailySizing } from './render-daily-kit.jsx';
+export { COVER_LAD, COVER_STYLES, COVER_QR, COVER_FOOT_H, coverInfo } from './render-cover-kit.jsx';

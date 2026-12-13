@@ -292,6 +292,6 @@ function dailyMinutes(hhmm){
   return (h < 6 ? h+24 : h)*60 + (+p[2]);
 }
 
-export { DAILY_CARDS, dailyCardOf, DAILY_METRICS, DAILY_TICKETS_MAX, D_S, dailyLongLocs, dailySizing, dailyPlate,
+export { DAILY_LAD, DAILY_CARDS, dailyCardOf, DAILY_METRICS, DAILY_TICKETS_MAX, D_S, dailyLongLocs, dailySizing, dailyPlate,
   dailyFitName, dailyTail, dailyRooms, DAILY_SPREAD, DailyClosed, DailyCTA, dailyTitleStyle,
   DailyNameRow, DAILY_OPEN_MIN, DAILY_CLOSE_MIN, dailyMinutes };

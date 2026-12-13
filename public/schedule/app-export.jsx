@@ -266,4 +266,6 @@ function useExport({ doc, channelId, dailyVariant, setSelId }){
   return { exporting, exportMsg, hubMsg, exportJob, exportRef, doExport };
 }
 
-export { dlBlob, useExport };
+/* toStoryBlob / toCoverBlob: auto mode's exportDay (app-auto.jsx) hands back
+   exactly the bytes pushDigestCards sends. */
+export { dlBlob, useExport, toStoryBlob, toCoverBlob, dataUrlToBlob };

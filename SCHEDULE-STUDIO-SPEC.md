@@ -288,8 +288,8 @@ data model + editor + day strip (any-start range, splits) · **Ledger / Stack / 
 For a machine, not a person: REALITYApp's WhatsApp routine renders the week's card with Puppeteer and posts it twice a week (Sunday + Thursday afternoon). Code: `app-auto.jsx` (the mode), `render-measure.jsx` (the read-back it shares with the editor's export). Tests: `scripts/test-studios/auto.mjs` (`npm run test:studios -- --only auto`). **The app side is built against exactly what follows — change the two together.**
 
 **URL.** `/schedule/?auto=1&channel=wa&start=YYYY-MM-DD&days=N`
-- `channel` — `wa` only (default `wa`). Anything else → `status:'error'`.
-- `start` — a real calendar date. `days` — whole number 1–10 (default 7).
+- `channel` — `wa` (default) or `daily` (the per-day story + FB cover, see *Daily* below). Anything else → `status:'error'`.
+- `start` — a real calendar date. `days` — whole number 1–10 for `wa`, 1–14 for `daily` (default 7).
 - `seed=stress` — start from the June stress week instead of a fresh doc (tests only).
 - `hub=` — the usual localhost-only feed override (`studio-shared/cloud.js`); ignored on realitydn.com.
 
@@ -354,3 +354,50 @@ const png = await page.evaluate(() => window.__scheduleAuto.exportPng({ scale: 2
 ```
 
 **The editor uses the same read-back.** Exporting the WhatsApp channel, or Everything, first renders the WA card offscreen and measures it; a cut-off card asks before it exports ("The WhatsApp card is cut off: 8 rows cut off …"), instead of leaving the Studio in silence.
+
+### Daily — `channel=daily` *(built 13.12.26)*
+
+For the app's calendar-sync routine: when a day's events change, re-make that day's 9:16 story card and FB cover. `/schedule/?auto=1&channel=daily&start=YYYY-MM-DD&days=N` (N 1–14). Doc injection, the feed merge, the never-touches list, fonts and error handling are exactly as for `wa` above.
+
+**The cards are the hand export's.** For every open date in the range the page draws the same `PartCanvas` (`channelId 'daily'`, variant `story` / `cover`) that Export → Everything captures and `pushDigestCards` sends, from the same doc — card style, cover layout, theme and the auto-fit ladders included. Closed days get no card (the export makes none); an open day with no events still gets one (so does the export). The test suite holds auto mode's stress-week captures to the exports suite's hand-export goldens, pixel for pixel.
+
+**Cancelled events.** Drawn exactly as the hand export draws them — that is, **not at all**: the feed maps only published instances, and the merge drops a synced row the feed no longer has. They are *listed* on their day with `cancelled: true`, so a runner can see what left: a feed instance in the window whose `status` isn't `published` (`cancelReason: 'status:cancelled'` etc.), or a synced row the injected doc had on that date that the feed no longer carries and that wasn't deleted on purpose (`'gone from the feed'`).
+
+```js
+{
+  version: 1, status: 'ready', error: null,
+  range: { start: '2026-12-14', days: 7 },
+  channel: 'daily', card: 'classic', cover: 'banner', theme: 'day',
+  source, feed, warnings, doc,                  // as for wa
+  days: [{
+    date: '2026-12-19', status: 'open' | 'closed', note: null | 'CLOSED FOR STAFF TRIP',
+    events: [{                                   // drawn events in time order, then the cancelled ones
+      id: '009f03d8-…',          // the feed instance id (notionId); a hand-added row's own id
+      rowId, seriesId, title, titleShort, start: '20:00', end: null | '23:00' | 'late',
+      rooms: ['1L'], marks: ['fee'], emphasis: 'none',
+      cancelled: false, cancelReason: null }],
+    story: {                                     // null on a closed day
+      size: { w: 1080, h: 1920 },
+      fit: { fontPx: 50, step: 0, floorStep: 6, atFloor, shortTitles: false, density: 'full',
+             clipped, moreBadge: false, overflowPx, cutRows, truncatedTitles, fits },
+      problem: null | '1 row cut off',           // fitProblem(fit), the editor's wording
+      cut: ['009f03d8-…'] },                     // ids of events not wholly on the card
+    cover: { size: { w: 851, h: 315 }, fit: { … }, problem, cut },   // ladder 36 → 14 px
+  }],
+  exportDay: (date, 'story' | 'cover', { scale }?) => Promise<'data:image/png;base64,…'>,
+}
+```
+
+- **`fit` per card** is measured off the rendered card like `wa`: `step` counts down that card's own ladder (story `DAILY_LAD.story` 50 → 29 px, step 0 = largest; cover `COVER_LAD` 36 → 14 px), `fits` is the one to gate a post on, and the cover's own overflow check (`CoverFitCtx`) is folded into `clipped`. `truncatedTitles` counts rows whose title is clamped or ellipsised (still drawn; not a clip).
+- **`exportDay(date, kind)`** returns the bytes `pushDigestCards` sends for that date: captured at 2× as the export captures it, the story downsampled to 1080×1920 (`toStoryBlob`), the cover kept at 1702×630 (`toCoverBlob`). `{ scale: n }` returns the raw capture at n× instead. It rejects for a date outside the range or a closed day.
+- The editor's export does **not** yet warn before pushing a clipped daily card — auto mode's `fit` is the only signal so far.
+
+```js
+await page.goto('https://realitydn.com/schedule/?auto=1&channel=daily&start=2026-12-14&days=7');
+await page.waitForFunction(() => window.__scheduleAuto && window.__scheduleAuto.status !== 'loading', { timeout: 90000 });
+const r = await page.evaluate(() => { const a = window.__scheduleAuto; return { ...a, exportDay: undefined }; });
+const day = r.days.find(d => d.date === '2026-12-19');
+if (day.story && !day.story.fit.fits) { /* day.story.problem, day.story.cut */ }
+const story = await page.evaluate(() => window.__scheduleAuto.exportDay('2026-12-19', 'story'));   // 1080×1920
+const cover = await page.evaluate(() => window.__scheduleAuto.exportDay('2026-12-19', 'cover'));   // 1702×630
+```

@@ -17,6 +17,9 @@
      [data-ev-date]      one EventRow, with its date, times, the title it
                          DREW (short or full), rooms and marks
      [data-clip]         a grid cell's "+ MORE" badge
+     [data-fit-box]      the box a card's event list must stay inside — the
+                         daily story's lists overflow VISIBLY (over the
+                         footer), so a row past its box counts as cut too
    ============================================================ */
 import { GEOM } from './render-config.jsx';
 
@@ -33,23 +36,33 @@ function clippers(el, root){
   return out;
 }
 /* A row counts as drawn only when it sits wholly inside every clipping box
-   above it — a row half under a column's bottom edge is a row nobody can read. */
+   above it, and inside its event box — a row half under a column's bottom
+   edge, or printed over a footer, is a row nobody can read. */
 function rowDrawn(el, root){
   const r = el.getBoundingClientRect();
   if(r.height < 1) return false;
   const boxes = clippers(el, root);
+  const fb = el.closest('[data-fit-box]');
+  if(fb && root.contains(fb)) boxes.push(fb);
   for(let i=0;i<boxes.length;i++){
     const c = boxes[i].getBoundingClientRect();
     if(r.top < c.top - 1 || r.bottom > c.bottom + 1) return false;
   }
   return true;
 }
-/* The deepest any clipping box inside the card is overflowing, in CSS px. */
+/* The deepest any clipping box inside the card is overflowing, in CSS px —
+   and how far any row runs past its event box. A title's own clamp/ellipsis
+   (inside a row) is not counted here; that is truncatedTitles. */
 function maxOverflow(root){
   let worst = 0;
   const all = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
   for(let i=0;i<all.length;i++){
     const el = all[i];
+    if(el !== root && el.closest('[data-ev-date]')) continue;
+    if(el.hasAttribute('data-fit-box')){
+      const b = el.getBoundingClientRect().bottom;
+      el.querySelectorAll('[data-ev-date]').forEach(r=>{ const o = r.getBoundingClientRect().bottom - b; if(o > worst) worst = o; });
+    }
     const cs = getComputedStyle(el);
     if(cs.overflowY === 'visible' && cs.overflow === 'visible') continue;
     const over = el.scrollHeight - el.clientHeight;
@@ -59,14 +72,34 @@ function maxOverflow(root){
 }
 const splitList = s => s ? String(s).split(',').filter(Boolean) : [];
 
-function measureCard(node){
-  const root = (node && node.matches && node.matches('[data-card]')) ? node
-    : (node && node.querySelector && node.querySelector('[data-card]'));
+/* Titles cut by their own clamp or ellipsis (the FB cover's two-line names,
+   its crop mode). The row is there; the name isn't whole. */
+function truncatedTitles(root){
+  let n = 0;
+  root.querySelectorAll('[data-ev-date]').forEach(row=>{
+    const els = [row].concat(Array.prototype.slice.call(row.querySelectorAll('*')));
+    if(els.some(el=>{
+      const cs = getComputedStyle(el);
+      if(cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') return false;
+      return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    })) n++;
+  });
+  return n;
+}
+
+/* node: a card root, or anything holding one. A card without data-card (the
+   daily story and the FB cover) is measured from opts: { root, fit:{ fontPx,
+   step, floorStep } } — their size ladders live in their own kits. */
+function measureCard(node, opts){
+  opts = opts || {};
+  const root = opts.root || ((node && node.matches && node.matches('[data-card]')) ? node
+    : (node && node.querySelector && node.querySelector('[data-card]')));
   if(!root) throw new Error('no rendered card to measure');
   const channel = root.getAttribute('data-card');
-  const level = +root.getAttribute('data-fit-level') || 0;
+  const given = opts.fit || null;
+  const level = given ? given.step : (+root.getAttribute('data-fit-level') || 0);
   const den = +root.getAttribute('data-fit-den') || 0;
-  const g = GEOM[channel];
+  const g = GEOM[channel] || (given ? { font:new Array((given.floorStep|0)+1) } : null);
   const rows = Array.prototype.slice.call(root.querySelectorAll('[data-ev-date]'));
   const events = [];
   let cutRows = 0;
@@ -95,16 +128,17 @@ function measureCard(node){
   const moreBadge = !!root.querySelector('[data-clip]');
   const clipped = cutRows > 0 || overflowPx > 3;
   const fit = {
-    fontPx: +(+root.getAttribute('data-fit-font') || 0).toFixed(2),
+    fontPx: +(+(given ? given.fontPx : root.getAttribute('data-fit-font')) || 0).toFixed(2),
     step: level,
     floorStep: g ? g.font.length-1 : null,
     atFloor: g ? level >= g.font.length-1 : false,
-    shortTitles: level >= 3,
+    shortTitles: given ? !!given.shortTitles : level >= 3,
     density: DENSITY_NAMES[den] || 'full',
     clipped,
     moreBadge,
     overflowPx,
     cutRows,
+    truncatedTitles: truncatedTitles(root),
     fits: !clipped && !moreBadge,
   };
   return { fit, events, days: dayList };
@@ -113,7 +147,7 @@ function measureCard(node){
 /* One frame's worth of fit state — when two reads ~300ms apart agree, the
    overflow bump (render-fit.jsx useOverflowBump) has stopped stepping. */
 function fitSignature(node){
-  const root = node && (node.matches && node.matches('[data-card]') ? node : node.querySelector('[data-card]'));
+  const root = node && (node.matches && node.matches('[data-card]') ? node : (node.querySelector('[data-card]') || node));
   if(!root) return 'none';
   return [root.getAttribute('data-fit-level'), root.getAttribute('data-fit-den'),
     root.querySelectorAll('[data-clip]').length, Math.round(maxOverflow(root)),

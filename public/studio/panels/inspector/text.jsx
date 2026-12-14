@@ -56,7 +56,7 @@ function ContentFields({ el, doc, update, caps, feedEvents }){
         <Field label="Sub" value={el.sub} onChange={v=>update({sub:v})} />
       </React.Fragment>}
       {el.type==='wordmark' &&
-        <Hint tight>The canonical REALITY mark — fixed vector letterforms (Montserrat Alternates A/I/Y). Drag a handle or use Width/Height to resize; it scales crisp and never distorts. Recolour below.</Hint>}
+        <Hint tight>The canonical Reality mark — fixed vector letterforms (Montserrat Alternates A/I/Y). Drag a handle or use Width/Height to resize; it scales crisp and never distorts. Recolour below.</Hint>}
       {el.type==='weekly' && <React.Fragment>
         <div className="rs-rowflex">
           <Field label="Price (left)" value={el.price} onChange={v=>update({price:v})} />

@@ -38,7 +38,7 @@ export async function sendConfirmationEmail(env, email, formType, formData) {
         <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;" />
 
         <p style="color: #666; font-size: 12px;">
-          REALITY | Đà Nẵng<br/>
+          Reality - Đà Nẵng<br/>
           reality.dn@gmail.com
         </p>
       </div>
@@ -51,7 +51,7 @@ export async function sendConfirmationEmail(env, email, formType, formData) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'REALITY <hello@realitydn.com>',
+        from: 'Reality <hello@realitydn.com>',
         // Inbound mail to hello@ is unverified (MX still points at Hover;
         // REALITYApp docs/LLM_VISIBILITY_PLAN.md §8), so replies go to the
         // inbox someone reads.

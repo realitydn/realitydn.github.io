@@ -35,7 +35,7 @@ function DailyClassic({ doc, date, variant }){
         <div style={{ flex:'none', background:T.dc[w], color:T.dt[w], boxShadow:T.shadow,
           padding:(story?54:40)+'px '+(story?58:48)+'px', marginBottom:story?56:40 }}>
           <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?26:22, letterSpacing:'.22em',
-            textTransform:'uppercase', opacity:.92 }}>TODAY AT REALITY</div>
+            textTransform:'uppercase', opacity:.92 }}>Today at Reality</div>
           <DailyNameRow name={R_DF[w]} date={r_dshort(date)} nameFs={story?108:88} dateFs={story?54:44}
             gap={story?36:28} marginTop={story?18:12} />
         </div>
@@ -125,7 +125,7 @@ function DailyFlood({ doc, date, variant }){
         boxSizing:'border-box', display:'flex', flexDirection:'column' }}>
         <div data-fit-box="1" style={{ flex:1, minHeight:0, padding:pad+'px '+pad+'px 0', display:'flex', flexDirection:'column' }}>
           <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?25:21, letterSpacing:'.22em',
-            textTransform:'uppercase', color:dim }}>TODAY AT REALITY</div>
+            textTransform:'uppercase', color:dim }}>Today at Reality</div>
           <div style={{ fontFamily:R_MONT, fontWeight:800, fontSize:name, lineHeight:.9,
             letterSpacing:'-.01em', textTransform:'uppercase', color:dt, marginTop:story?16:12 }}>{R_DF[w]}</div>
           <div style={{ fontFamily:R_GROT, fontWeight:500, fontSize:story?44:36, color:dim,
@@ -197,7 +197,7 @@ function DailyMisreg({ doc, date, variant }){
             padding:(story?96:78)+'px '+pad+'px 0 '+(story?132:108)+'px',
             display:'flex', flexDirection:'column', justifyContent:'flex-end' }}>
             <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?25:21, letterSpacing:'.22em',
-              textTransform:'uppercase', color:P.dim }}>TODAY AT REALITY</div>
+              textTransform:'uppercase', color:P.dim }}>Today at Reality</div>
             <div style={{ fontFamily:R_MONT, fontWeight:800, fontSize:name, lineHeight:.88,
               letterSpacing:'-.012em', textTransform:'uppercase', color:P.fg, marginTop:story?20:15 }}>{R_DF[w]}</div>
             <div style={{ fontFamily:R_GROT, fontWeight:500, fontSize:story?42:34, color:P.dim,
@@ -274,7 +274,7 @@ function DailySpine({ doc, date, variant }){
           padding:pad+'px '+pad+'px 0 '+(story?62:50)+'px' }}>
           <div style={{ flex:'none' }}>
             <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?24:20, letterSpacing:'.22em',
-              textTransform:'uppercase', color:T.dim }}>TODAY AT REALITY</div>
+              textTransform:'uppercase', color:T.dim }}>Today at Reality</div>
             <div style={{ height:story?6:5, background:dc, marginTop:story?20:15 }} />
           </div>
           <div data-fit-box="1" style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column',
@@ -346,7 +346,7 @@ function DailyChrono({ doc, date, variant }){
           <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:24 }}>
             <div>
               <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?24:20, letterSpacing:'.22em',
-                textTransform:'uppercase', color:T.dim }}>TODAY AT REALITY</div>
+                textTransform:'uppercase', color:T.dim }}>Today at Reality</div>
               <div style={{ fontFamily:R_MONT, fontWeight:800, fontSize:name, lineHeight:.94,
                 letterSpacing:'-.012em', textTransform:'uppercase', color:T.fg, marginTop:story?14:11 }}>{R_DF[w]}</div>
             </div>
@@ -440,7 +440,7 @@ function DailyTickets({ doc, date, variant }){
         boxSizing:'border-box', display:'flex', flexDirection:'column' }}>
         <div style={{ flex:'none', background:dc, color:dt, padding:(story?60:44)+'px '+hpad+'px '+(story?44:32)+'px' }}>
           <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:story?26:22, letterSpacing:'.22em',
-            textTransform:'uppercase', opacity:.92 }}>TODAY AT REALITY</div>
+            textTransform:'uppercase', opacity:.92 }}>Today at Reality</div>
           <div style={{ display:'flex', alignItems:'baseline', gap:story?28:22, marginTop:story?14:10 }}>
             <span style={{ fontFamily:R_MONT, fontWeight:800, fontSize:name, lineHeight:.95,
               textTransform:'uppercase', whiteSpace:'nowrap' }}>{R_DF[w]}</span>

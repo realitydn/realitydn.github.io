@@ -18,7 +18,7 @@ const CATALOG = [
   ]},
   { group:'Blocks', items:[
     { type:'block',   label:'Colour block', hint:'Flat ink field' },
-    { type:'ticket',  label:'REALITY ticket', hint:'Banner / sizes in panel', wide:true },
+    { type:'ticket',  label:'Reality ticket', hint:'Banner / sizes in panel', wide:true },
     { type:'sessions',label:'Sessions', hint:'Series — paste the list' },
     { type:'specials',label:'Specials', hint:'Drinks + prices' },
     { type:'weekly',  label:'Weekly tag', hint:'Price · day · time', wide:true },

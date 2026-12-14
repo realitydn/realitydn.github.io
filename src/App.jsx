@@ -201,7 +201,7 @@ function GuidelinesSchema({ lang, title, description, id = 'guidelines-schema' }
           '@type': 'BreadcrumbList',
           '@id': url + '#breadcrumb',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'REALITY', item: home },
+            { '@type': 'ListItem', position: 1, name: 'Reality', item: home },
             { '@type': 'ListItem', position: 2, name: title, item: url },
           ],
         },

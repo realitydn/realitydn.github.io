@@ -49,7 +49,7 @@ const TEMPLATES = [
   /* ---- STICKERS · square die-cut stock, the visible shape drawn inside ---- */
   { id:"stk-stamp-round", name:"Round stamp", group:"Stickers", size:"st100", orient:"portrait", accent:"red", els:[
     {"type":"sticker","x":8,"y":8,"w":267,"h":267,"p":{"shape":"circle","fill":"white","ring":"red","ringW":8}},
-    {"type":"arctext","x":30,"y":30,"w":223,"h":223,"p":{"text":"REALITY · BAR · CAFÉ","fill":"red","fontSize":21}},
+    {"type":"arctext","x":30,"y":30,"w":223,"h":223,"p":{"text":"Reality · Bar · Café","fill":"red","fontSize":21}},
     {"type":"arctext","x":30,"y":30,"w":223,"h":223,"p":{"text":"ĐÀ NẴNG · SINCE 2024","fill":"red","fontSize":17,"flip":true}},
     {"type":"inkmark","x":110,"y":110,"w":64,"h":64,"p":{"form":"square-anchored","mode":"full"}}
   ]},
@@ -61,7 +61,7 @@ const TEMPLATES = [
   { id:"stk-qr-scan", name:"Scan sticker", group:"Stickers", size:"st75", orient:"portrait", accent:"pink", els:[
     {"type":"sticker","x":6,"y":6,"w":201,"h":201,"p":{"shape":"circle","fill":"white","ring":"pink","ringW":5}},
     {"type":"qr","x":57,"y":40,"w":99,"h":124,"p":{"data":"https://app.realitydn.com","caption":"WHAT'S ON","quiet":true}},
-    {"type":"kicker","x":34,"y":170,"w":145,"h":18,"p":{"text":"REALITY · ĐÀ NẴNG","ink":"pink","align":"center","fontSize":8}}
+    {"type":"kicker","x":34,"y":170,"w":145,"h":18,"p":{"text":"Reality - Đà Nẵng","ink":"pink","align":"center","fontSize":8}}
   ]},
 
   /* ---- QR STANDEE · far register, caps. The code is the whole point, so the
@@ -188,7 +188,7 @@ const TEMPLATES = [
     {"type":"footer","x":44,"y":740,"w":507,"h":66,"p":{"showQR":false}}
   ]},
   { id:"way-hours-a5", name:"Opening hours", group:"Wayfinding", size:"a5", orient:"portrait", accent:"green", els:[
-    {"type":"kicker","x":34,"y":48,"w":352,"h":22,"p":{"text":"REALITY · ĐÀ NẴNG","align":"center","ink":"green"}},
+    {"type":"kicker","x":34,"y":48,"w":352,"h":22,"p":{"text":"Reality - Đà Nẵng","align":"center","ink":"green"}},
     {"type":"headline","x":30,"y":78,"w":360,"h":66,"p":{"text":"GIỜ MỞ CỬA","fontSize":38,"align":"center","weight":800}},
     {"type":"rule","x":150,"y":158,"w":120,"h":4,"p":{"fill":"green","weight":4}},
     {"type":"pricelist","x":64,"y":200,"w":292,"h":230,"p":{"heading":"","upper":false,"rowSize":"l","dotLeader":true,"items":[
@@ -200,7 +200,7 @@ const TEMPLATES = [
     {"type":"footer","x":36,"y":505,"w":348,"h":64,"p":{"showQR":false}}
   ]},
   { id:"way-house-rules-a4", name:"House rules", group:"Wayfinding", size:"a4", orient:"portrait", accent:"blue", els:[
-    {"type":"kicker","x":44,"y":62,"w":507,"h":22,"p":{"text":"REALITY · HOUSE RULES","align":"center","ink":"blue"}},
+    {"type":"kicker","x":44,"y":62,"w":507,"h":22,"p":{"text":"Reality · House rules","align":"center","ink":"blue"}},
     {"type":"headline","x":44,"y":92,"w":507,"h":112,"p":{"text":"BE GOOD TO\nEACH OTHER","fontSize":54,"align":"center","weight":800,"leading":0.92}},
     {"type":"rule","x":248,"y":222,"w":100,"h":4,"p":{"fill":"blue","weight":4}},
     {"type":"pricelist","x":88,"y":268,"w":419,"h":195,"p":{"heading":"","listStyle":"bulleted","upper":false,"rowSize":"l","marker":"—","markerColor":"blue","items":[
@@ -217,7 +217,7 @@ const TEMPLATES = [
      item names are sentence case; prices are Grotesk facts with tabular
      figures, so a dot-leader column lines up. ---- */
   { id:"menu-drinks-a4", name:"Drinks — A4 board", group:"Menus", size:"a4", orient:"portrait", accent:"pink", els:[
-    {"type":"kicker","x":44,"y":44,"w":507,"h":20,"p":{"text":"REALITY · BAR · CAFÉ · ĐÀ NẴNG","ink":"pink","align":"center"}},
+    {"type":"kicker","x":44,"y":44,"w":507,"h":20,"p":{"text":"Reality · Bar · Café · Đà Nẵng","ink":"pink","align":"center"}},
     {"type":"headline","x":44,"y":70,"w":507,"h":72,"p":{"text":"Drinks","weight":800,"fontSize":56,"align":"center","upper":false}},
     {"type":"rule","x":44,"y":152,"w":507,"h":10,"p":{"weight":3,"fill":"ink","pattern":"solid"}},
     {"type":"pricelist","x":44,"y":186,"w":507,"h":152,"p":{"heading":"Cocktails","upper":false,"cols":2,"rowSize":"m","dotLeader":true,"items":[

@@ -64,10 +64,10 @@ export default function EventsSchema({ lang = 'EN', id = 'events-schema' }) {
       return;
     }
 
-    const placeName = venue?.name || 'REALITY';
+    const placeName = venue?.name || 'Reality';
 
     const items = upcoming.map((ev) => {
-      const name = pickTitle(ev, lang) || 'REALITY event';
+      const name = pickTitle(ev, lang) || 'Reality event';
       const description = pickDescription(ev, lang) || undefined;
       const locName = (lang === 'VN' ? ev.location?.name_vi : ev.location?.name_en) || ev.location?.name_en || placeName;
       // Every poster rendition the feed carries, largest-first; Google picks the

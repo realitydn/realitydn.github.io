@@ -308,8 +308,8 @@ eq('needsRsvp junk (true / "" / NaN)', needsRsvp({ rsvpCapacity: true }) || need
 eq('needsRsvp no event', needsRsvp(null), false);
 // The sentence is Donald's, verbatim in EN; every language carries its own
 // sentence, short label and door (no silent English on /vn/ … /ja/).
-eq('rsvpRequired EN verbatim', cfStr('EN').rsvpRequired, 'This event requires RSVP with a free REALITY account.');
-eq('rsvpRequired VN verbatim', cfStr('VN').rsvpRequired, 'Sự kiện này cần RSVP bằng tài khoản REALITY miễn phí.');
+eq('rsvpRequired EN verbatim', cfStr('EN').rsvpRequired, 'This event requires RSVP with a free Reality account.');
+eq('rsvpRequired VN verbatim', cfStr('VN').rsvpRequired, 'Sự kiện này cần RSVP bằng tài khoản Reality miễn phí.');
 eq('rsvpShort EN', cfStr('EN').rsvpShort, 'RSVP required');
 for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   for (const k of ['rsvpRequired', 'rsvpShort', 'rsvpInApp']) {

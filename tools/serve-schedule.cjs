@@ -85,7 +85,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log('\n  REALITY Schedule Studio');
+  console.log('\n  Reality Schedule Studio');
   console.log('  -----------------------');
   console.log('  Serving:  ' + ROOT);
   console.log('  Open:     http://localhost:' + PORT + '/');

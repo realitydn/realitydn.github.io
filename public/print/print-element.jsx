@@ -619,7 +619,7 @@ function PrintElement({ el, docAccentHex, docAccent, selected, dragging, editing
     </div>;
   }
   else if(t==='marquee'){
-    const sep = ' '+(el.sep||'★')+' ', unit = (el.text||'REALITY').toUpperCase()+sep;
+    const sep = ' '+(el.sep||'★')+' ', unit = (el.text||'Reality').toUpperCase()+sep;
     const reps = Math.max(3, Math.ceil(el.w/Math.max(40,(el.fontSize||15)*6)));
     /* strip pinned LEFT (alignItems on the column cross-axis) so the screen
        matches the PDF, which draws the repeat from x=6. */

@@ -198,7 +198,7 @@ function Topbar({ doc, setDoc, overrideCount, resetFormat, onExport, exporting, 
                   title={'Signed in as '+cloudUser+' — click to sign out (stays local-only)'}>Sign out</button>
               </React.Fragment>
             : <button className="rs-iconbtn" onClick={onCloudSignIn}
-                title={cs && cs.act==='signin' ? cs.tip : 'Sign in to the REALITY hub to sync drafts/templates and export to events'}>
+                title={cs && cs.act==='signin' ? cs.tip : 'Sign in to the Reality hub to sync drafts/templates and export to events'}>
                 {cs && cs.act==='signin' ? 'Sign in again' : 'Sign in'}</button>}
         </div>}
       </div>

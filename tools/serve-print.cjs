@@ -91,7 +91,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   const url = `http://localhost:${PORT}/${encodeURIComponent(ENTRY)}`;
-  console.log('\n  REALITY Print Studio');
+  console.log('\n  Reality Print Studio');
   console.log('  --------------------');
   console.log('  Serving:  ' + ROOT);
   console.log('  Open:     ' + url);

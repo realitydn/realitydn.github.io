@@ -74,7 +74,7 @@ function newDoc(startIso){
     events:[],
     splits:[],
     footer:{ supportNote:true,
-      supportText:'While many of our events are free, we do ask that everyone using the space order something, so that REALITY can continue!',
+      supportText:'While many of our events are free, we do ask that everyone using the space order something, so that Reality can continue!',
       wifi:'auto', wifiName:'REALITY', wifiPass:'thankyou', density:'auto' },
     style:{ look:'ledger', theme:'day', inkSaver:false },
     sizing:{},   /* per-channel weekly text sizing: { feed|stories: { base:'auto'|step, perDay:{date:step} } } */

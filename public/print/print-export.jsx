@@ -599,7 +599,7 @@ function renderElement(page, el, ctx){
   else if(t==='marquee'){
     drawSurface();
     const f=fontFor('mont',800), s=el.fontSize||15, a=f.heightAtSize(s,{descender:false}), sep=' '+(el.sep||'★')+' ';
-    const unit=(el.text||'REALITY').toUpperCase()+sep, uw=measure(unit,f,s,TRACK.label);
+    const unit=(el.text||'Reality').toUpperCase()+sep, uw=measure(unit,f,s,TRACK.label);
     const reps=Math.max(1,Math.ceil(el.w/Math.max(1,uw))+1); let str=''; for(let i=0;i<reps;i++) str+=unit;
     const baseTop=(el.h-s)/2+a-2;
     drawLineStr(str, 6, baseTop, f, s, textColor, TRACK.label);

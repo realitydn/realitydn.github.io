@@ -106,7 +106,7 @@ function EventEditor({ doc, setDoc, sel, setSelId }){
       })()}
       </Fold>
       {sel.notionId && <div className="ss-mini" style={{ marginTop:8 }}>
-        From the REALITY app — the title, time, place and flags follow the app on every sync.
+        From the Reality app — the title, time, place and flags follow the app on every sync.
         Short title, emphasis, hide-on, end time and skipped weeks are yours and stick
         {sel.seriesId ? ' to the whole series, week after week' : ''}.</div>}
       <Hint>Click the row again, press Esc, or click the canvas to deselect. Delete / Backspace removes the event (when not typing in a field); a weekly series asks first. Ctrl+Z undoes.</Hint>

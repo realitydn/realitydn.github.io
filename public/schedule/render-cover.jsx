@@ -109,7 +109,7 @@ function CoverCentered({ doc, date, T, w }){
   return (
     <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
       paddingLeft:sp, paddingRight:sp, paddingTop:plan.tight?10:18, paddingBottom:plan.tight?10:18, boxSizing:'border-box' }}>
-      <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:12, letterSpacing:'.3em', color:T.dim, textTransform:'uppercase' }}>TODAY AT REALITY</div>
+      <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:12, letterSpacing:'.3em', color:T.dim, textTransform:'uppercase' }}>Today at Reality</div>
       <div style={{ display:'flex', alignItems:'baseline', gap:14, marginTop:4 }}>
         <span style={{ fontFamily:R_MONT, fontWeight:700, fontSize:plan.tight?26:34, textTransform:'uppercase', color:T.fg }}>{R_DF[w]}</span>
         <span style={{ fontFamily:R_MONT, fontWeight:500, fontSize:plan.tight?19:24, color:T.dim }}>{r_dshort(date)}</span>
@@ -236,7 +236,7 @@ function CoverSpine({ doc, date, T, w }){
         boxSizing:'border-box', display:'flex', flexDirection:'column' }}>
         <div style={{ flex:'none', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
           <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:12, letterSpacing:'.2em',
-            textTransform:'uppercase', color:T.dim }}>TODAY AT REALITY</div>
+            textTransform:'uppercase', color:T.dim }}>Today at Reality</div>
           <RWordmark tight height={22} color={T.fg} />
         </div>
         <div style={{ flex:'none', height:4, background:T.dc[w], margin:'10px 0 0' }} />
@@ -272,7 +272,7 @@ function CoverChrono({ doc, date, T, w }){
           <div style={{ display:'flex', alignItems:'baseline', gap:12 }}>
             <div>
               <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:12, letterSpacing:'.2em',
-                textTransform:'uppercase', color:T.dim }}>TODAY AT REALITY</div>
+                textTransform:'uppercase', color:T.dim }}>Today at Reality</div>
               <div style={{ fontFamily:R_MONT, fontWeight:800, fontSize:tight?30:38, lineHeight:1,
                 textTransform:'uppercase', color:T.fg, marginTop:3 }}>{R_DF[w]}</div>
             </div>
@@ -309,7 +309,7 @@ function CoverTickets({ doc, date, T, w }){
         paddingLeft:sp, paddingRight:sp, boxSizing:'border-box' }}>
         <div style={{ minWidth:0 }}>
           <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:12, letterSpacing:'.22em',
-            textTransform:'uppercase', opacity:.92 }}>TODAY AT REALITY</div>
+            textTransform:'uppercase', opacity:.92 }}>Today at Reality</div>
           <div style={{ display:'flex', alignItems:'baseline', gap:12, marginTop:tight?2:4 }}>
             <span style={{ fontFamily:R_MONT, fontWeight:800, fontSize:dayFs, lineHeight:.95,
               textTransform:'uppercase', whiteSpace:'nowrap' }}>{R_DF[w]}</span>

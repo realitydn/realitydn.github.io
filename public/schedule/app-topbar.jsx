@@ -59,7 +59,7 @@ function Topbar({ doc, setDoc, onImport, onExport, exporting, exportMsg, hubMsg,
           ? <button onClick={onCloudSignOut} className="ss-iconbtn"
               title={'Signed in as '+cloudUser+' — click to sign out (stays local-only)'}>Sign out</button>
           : <button onClick={onCloudSignIn} className="ss-iconbtn"
-              title="Sign in to the REALITY hub to sync this draft and pull from the feed">Sign in</button>}
+              title="Sign in to the Reality hub to sync this draft and pull from the feed">Sign in</button>}
       </div>}
       <span className="ss-count">{count} EV</span>
     </div>

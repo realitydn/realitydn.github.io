@@ -23,7 +23,7 @@ function starterDoc(){
     showGrid:false, showBleed:true, snap:true, withBleed:false,
     marginMm:6, grid:{ cols:0, rows:0, gutter:12 },
     title:'', elements:[
-      Object.assign(apMake('kicker', 34, 40),  { w:360, text:'REALITY · ĐÀ NẴNG', align:'center', ink:'pink', tracking:0.26 }),
+      Object.assign(apMake('kicker', 34, 40),  { w:360, text:'Reality - Đà Nẵng', align:'center', ink:'pink', tracking:0.26 }),
       Object.assign(apMake('headline', 30, 74),{ w:360, h:96, text:'INFO SIGN', fontSize:46, align:'center' }),
       Object.assign(apMake('body', 40, 200),   { w:340, text:'Drag parts from the left. Pick a template to start fast.', align:'center', fontSize:14 }),
     ]

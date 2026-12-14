@@ -134,7 +134,7 @@ function Library({ lib, startSpawn }){
               </div>
               <button className="rs-addrow" onClick={restoreFromCloud} disabled={restoring}
                 style={{ marginBottom:6 }}
-                title="Ask your REALITY hub account for every template this browser hasn't got, and say what it found">
+                title="Ask your Reality hub account for every template this browser hasn't got, and say what it found">
                 {restoring ? '↻ Checking the hub…' : '↻ Restore from cloud'}</button>
               <input ref={tplFileRef} type="file" accept=".json,application/json" style={{ display:'none' }}
                 onChange={e=>{ const f=e.target.files[0]; if(f) importUserTpls(f); e.target.value=''; }} />

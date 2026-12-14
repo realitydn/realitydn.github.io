@@ -96,7 +96,7 @@ function statsSection(s) {
   if (!s) return [];
   const cats = (s.categories || []).filter((c) => c.events).map((c) => `${c.name} ${c.events.toLocaleString('en-US')}`).join(' · ');
   return [
-    `## REALITY by the numbers (to ${dmy(s.asOf)})`,
+    `## Reality by the numbers (to ${dmy(s.asOf)})`,
     '',
     `- ${s.totals.events.toLocaleString('en-US')} events since opening on ${dmy(s.openedOn)}, from ${s.totals.series} different series and one-offs (${s.totals.seriesRepeated} of them have run more than once)`,
     `- ${s.last30.events} events in the last 30 days; about ${Math.round(s.perWeek90)} a week over the last 90 days`,
@@ -268,7 +268,7 @@ function givingLines(giving) {
     return `- ${r.heldOn ? `${longDate(r.heldOn)} · ` : ''}${title} · ${vnd(r.amountVnd)} raised${to}${handed}${summary}`;
   });
   return [
-    '## Fundraisers held at REALITY',
+    '## Fundraisers held at Reality',
     '',
     `${vnd(view.totalVnd)} (Vietnamese đồng) raised and handed over across ${view.rows.length} fundraiser${view.rows.length === 1 ? '' : 's'}, newest first:`,
     '',
@@ -284,9 +284,9 @@ function buildLlms(ctx) {
   const ih = en.infoHost;
   const L = [];
   L.push(
-    '# REALITY',
+    '# Reality',
     '',
-    `> REALITY (REALITY Đà Nẵng; also written Da Nang / Danang) is a café by day, cocktail bar by night and community space at 86 Mai Thúc Lân, Đà Nẵng, Việt Nam. It hosts community events nearly every day — live music, open mics, pub quiz, language exchanges, board game and chess nights, film club, dance classes, talks, workshops and art shows. Its stated mission: to be the easiest place in Đà Nẵng to make friends, a platform for communities, and a bridge between locals and foreigners. Open daily 11:00–02:00.`,
+    `> Reality (Reality - Đà Nẵng; also written Da Nang / Danang) is a café by day, cocktail bar by night and community space at 86 Mai Thúc Lân, Đà Nẵng, Việt Nam. It hosts community events nearly every day — live music, open mics, pub quiz, language exchanges, board game and chess nights, film club, dance classes, talks, workshops and art shows. Its stated mission: to be the easiest place in Đà Nẵng to make friends, a platform for communities, and a bridge between locals and foreigners. Open daily 11:00–02:00.`,
     '',
     `Last updated: ${today} (generated from the website's source at build time; the live event calendar is always at https://app.realitydn.com/).`,
     '',
@@ -302,12 +302,12 @@ function buildLlms(ctx) {
     '- Languages: website in six languages — English, Tiếng Việt, Русский, Українська, 한국어, 日本語; the venue itself is bilingual EN/VI',
     '- Contact: reality.dn@gmail.com',
     '',
-    '## The REALITY app',
+    '## The Reality app',
     '',
     '- [app.realitydn.com](https://app.realitydn.com/): the live event calendar. Every event has its own page with date, time, description and RSVP; reminders and calendar subscription',
     '- [Menu](https://app.realitydn.com/menu): the drinks + snacks menu with prices in VND, in all six languages',
     `- [Calendar feed (ICS)](${icsUrl}): subscribe in any calendar app`,
-    '- For "what\'s on at REALITY tonight/this week", the app calendar is the authoritative, always-current source',
+    '- For "what\'s on at Reality tonight/this week", the app calendar is the authoritative, always-current source',
     '',
   );
   if (lineup && lineup.length) {
@@ -320,7 +320,7 @@ function buildLlms(ctx) {
     '## Hosting events and renting rooms',
     '',
     '- Anyone can propose an event or art exhibition: [proposal form](https://realitydn.com/#proposal). Read the [Event Guidelines](https://realitydn.com/event-guidelines/) first',
-    '- Free public community events: REALITY helps reserve and set up the space and promote the event; guests are asked to buy a drink. Ticketed public events either rent the space or split entry 50/50 with REALITY',
+    '- Free public community events: Reality helps reserve and set up the space and promote the event; guests are asked to buy a drink. Ticketed public events either rent the space or split entry 50/50 with Reality',
     '- Private or for-profit events that reserve a whole room pay an hourly rental fee:',
     ...rates.map((r) => `  - ${r}`),
     ...ih.pricing.notes.map((n) => `- ${n}`),
@@ -331,8 +331,8 @@ function buildLlms(ctx) {
     '',
     '- [Homepage (English)](https://realitydn.com/): events, info & FAQ, drinks menu, visit details',
     '- [Trang chủ (Tiếng Việt)](https://realitydn.com/vn/): bản tiếng Việt đầy đủ (also [/ru/](https://realitydn.com/ru/), [/uk/](https://realitydn.com/uk/), [/ko/](https://realitydn.com/ko/), [/ja/](https://realitydn.com/ja/))',
-    '- [Event & Branding Guidelines](https://realitydn.com/event-guidelines/): rules for hosting public, private and art events at REALITY',
-    '- [REALITY in numbers](https://realitydn.com/event-report/): every event since opening, counted weekly: totals, the last 30 days, the regular series and when things happen ([Tiếng Việt](https://realitydn.com/event-report/vn/))',
+    '- [Event & Branding Guidelines](https://realitydn.com/event-guidelines/): rules for hosting public, private and art events at Reality',
+    '- [Reality in numbers](https://realitydn.com/event-report/): every event since opening, counted weekly: totals, the last 30 days, the regular series and when things happen ([Tiếng Việt](https://realitydn.com/event-report/vn/))',
     '- [Drinks menu (PDF)](https://realitydn.com/menu-drinks-en.pdf)',
     '- [llms-full.txt](https://realitydn.com/llms-full.txt): the full FAQ, rules, priced menu, event guidelines and upcoming events in one file',
     '',
@@ -354,13 +354,13 @@ function buildLlmsFull(ctx) {
   const ih = en.infoHost;
   const L = [];
   L.push(
-    '# REALITY — full reference',
+    '# Reality — full reference',
     '',
-    `> Everything REALITY's website says, in one file for AI assistants and search. Generated ${today} from the site's source; the live calendar is https://app.realitydn.com/ (ICS: ${icsUrl}).`,
+    `> Everything Reality's website says, in one file for AI assistants and search. Generated ${today} from the site's source; the live calendar is https://app.realitydn.com/ (ICS: ${icsUrl}).`,
     '',
     '## Entity summary',
     '',
-    '- Name: REALITY (also "REALITY Đà Nẵng", "REALITY Da Nang")',
+    '- Name: Reality (also "Reality - Đà Nẵng", "Reality Da Nang")',
     '- Type: café, cocktail bar and community space (bar + coffee shop; drinks and snacks, not a restaurant)',
     '- Address: 86 Mai Thúc Lân, Đà Nẵng, Việt Nam (86 Mai Thuc Lan, My An, Da Nang / Danang, Vietnam) — Mỹ An, in the An Thượng (An Thuong) area, near Mỹ Khê beach',
     geo ? `- Coordinates: ${geo.lat}, ${geo.lng}` : null,

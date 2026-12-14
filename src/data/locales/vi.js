@@ -10,7 +10,7 @@ export default {
   "heroTitle": "cà phê / cocktail / cộng đồng",
   "heroSub": "Chúng tôi muốn trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
   "heroPhotos": {
-    "label": "Hình ảnh tại REALITY",
+    "label": "Hình ảnh tại Reality",
     "pause": "Tạm dừng trình chiếu",
     "play": "Tiếp tục trình chiếu",
     "photo": "Ảnh {n}/{total}"
@@ -60,7 +60,7 @@ export default {
     "navPrivate": "Riêng tư / Trả phí",
     "navArt": "Triển lãm nghệ thuật",
     "welcomeTitle": "Mình có cần quen ai để tham gia sự kiện không?",
-    "welcomeBody": "Bạn không cần quen ai cả, và chắc chắn sẽ gặp được những người bạn mới! REALITY có 3 sứ mệnh:",
+    "welcomeBody": "Bạn không cần quen ai cả, và chắc chắn sẽ gặp được những người bạn mới! Reality có 3 sứ mệnh:",
     "welcomeMissions": [
       "Trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
       "Trở thành nền tảng cho các cộng đồng.",
@@ -90,8 +90,8 @@ export default {
     "publicTitle": "Cho Sự kiện Cộng đồng Công khai",
     "publicRules": [
       "Chúng tôi có thể làm việc với bạn để sắp xếp lượng không gian cần thiết cho sự kiện, và hỗ trợ setup không gian cùng thiết bị phục vụ hoạt động của bạn.",
-      "Về tài liệu và thông báo sự kiện, chúng tôi sẵn sàng giúp lan tỏa và phối hợp về marketing online (xem: Cách REALITY có thể Hỗ trợ Quảng bá). Vui lòng tuân thủ hướng dẫn thương hiệu bên dưới để chúng tôi dễ hỗ trợ, và nhớ ghi đại loại như \"Hãy mua đồ uống từ REALITY để ủng hộ quán nhé!\" vào mô tả sự kiện để khách không bất ngờ hoặc cảm thấy bị dụ tới.",
-      "Nếu bạn tổ chức sự kiện công khai có thu phí vào cửa, bạn có thể thuê không gian (chi tiết ở mục bên dưới), hoặc chia đôi phí vào cửa với REALITY theo tỷ lệ 50/50.",
+      "Về tài liệu và thông báo sự kiện, chúng tôi sẵn sàng giúp lan tỏa và phối hợp về marketing online (xem: Cách Reality có thể Hỗ trợ Quảng bá). Vui lòng tuân thủ hướng dẫn thương hiệu bên dưới để chúng tôi dễ hỗ trợ, và nhớ ghi đại loại như \"Hãy mua đồ uống từ Reality để ủng hộ quán nhé!\" vào mô tả sự kiện để khách không bất ngờ hoặc cảm thấy bị dụ tới.",
+      "Nếu bạn tổ chức sự kiện công khai có thu phí vào cửa, bạn có thể thuê không gian (chi tiết ở mục bên dưới), hoặc chia đôi phí vào cửa với Reality theo tỷ lệ 50/50.",
       "Vui lòng đến trước ít nhất 15 phút để hỗ trợ setup—sắp xếp bàn ghế theo nhu cầu, đảm bảo các dây cáp kết nối máy chiếu hay loa đã sẵn sàng, v.v."
     ],
     "publicCTA": "Đề xuất sự kiện",
@@ -135,9 +135,9 @@ export default {
     "artGuidelinesLabel": "Hướng dẫn",
     "artGuidelines": [
       "Do lượng công việc liên quan đến treo tranh, sản xuất marketing online và vật lý, và lên lịch tiệc khai mạc, chúng tôi ưu tiên các triển lãm có thể treo trong một tháng.",
-      "Chúng tôi thu 30% hoa hồng trên các tác phẩm bán được tại REALITY.",
+      "Chúng tôi thu 30% hoa hồng trên các tác phẩm bán được tại Reality.",
       "Do thuần phong mỹ tục của Việt Nam thân yêu, có một số chủ đề khó hoặc không thể trưng bày.",
-      "Chúng tôi không thể bảo đảm hay bảo hiểm tác phẩm treo tại REALITY, mặc dù cho đến nay chúng tôi có thành tích tuyệt vời về khách hàng tôn trọng và tác phẩm không bị hư hại.",
+      "Chúng tôi không thể bảo đảm hay bảo hiểm tác phẩm treo tại Reality, mặc dù cho đến nay chúng tôi có thành tích tuyệt vời về khách hàng tôn trọng và tác phẩm không bị hư hại.",
       "Chúng tôi nhận yêu cầu triển lãm nhóm miễn là có một curator hoặc đầu mối liên hệ rõ ràng; giao tiếp với hàng chục nghệ sĩ cùng lúc vượt quá khả năng của chúng tôi."
     ],
     "artCTA": "Đề xuất triển lãm",
@@ -153,11 +153,11 @@ export default {
   "darkTitle": "Đến khám phá.",
   "galleryTitle": "Hình ảnh không gian",
   "joinWA": "Tham gia nhóm WhatsApp",
-  "waBlurb": "Cập nhật sự kiện, meetup và tin tức của REALITY.",
+  "waBlurb": "Cập nhật sự kiện, meetup và tin tức của Reality.",
   "cal": {
     "eyebrow": "Sắp diễn ra",
-    "title": "Sự kiện tại REALITY",
-    "intro": "REALITY là quán cà phê ban ngày, quầy cocktail về đêm và không gian cộng đồng tại 86 Mai Thúc Lân, Mỹ An, khu An Thượng, Đà Nẵng, gần biển Mỹ Khê. Tuần nào cũng có pub quiz, giao lưu ngôn ngữ, open mic, đêm board game và câu lạc bộ phim, cùng các buổi trò chuyện, workshop và triển lãm nghệ thuật. Phần lớn sự kiện đều miễn phí, và người mới luôn được chào đón.",
+    "title": "Sự kiện tại Reality",
+    "intro": "Reality là quán cà phê ban ngày, quầy cocktail về đêm và không gian cộng đồng tại 86 Mai Thúc Lân, Mỹ An, khu An Thượng, Đà Nẵng, gần biển Mỹ Khê. Tuần nào cũng có pub quiz, giao lưu ngôn ngữ, open mic, đêm board game và câu lạc bộ phim, cùng các buổi trò chuyện, workshop và triển lãm nghệ thuật. Phần lớn sự kiện đều miễn phí, và người mới luôn được chào đón.",
     "loading": "Đang tải lịch sự kiện…",
     "empty": "Hiện chưa có sự kiện nào — theo dõi mạng xã hội của chúng tôi để cập nhật.",
     "errorTitle": "Không tải được lịch",
@@ -169,16 +169,16 @@ export default {
     "tonight": "Tối nay",
     "posterAlt": "{title} — poster",
     "skip": "Bỏ qua phần còn lại của lịch",
-    "fallbackTitle": "Sự kiện REALITY",
+    "fallbackTitle": "Sự kiện Reality",
     "hostedBy": "Do {name} tổ chức",
     "everyWeekday": "{weekday} hằng tuần"
   },
   "eventOverlay": {
-    "openInApp": "Mở trên webapp REALITY",
+    "openInApp": "Mở trên webapp Reality",
     "close": "Đóng"
   },
   "getApp": {
-    "title": "Webapp REALITY",
+    "title": "Webapp Reality",
     "blurb": "Toàn bộ lịch sự kiện, kèm RSVP và nhắc lịch.",
     "cta": "Mở webapp",
     "button": "Webapp"
@@ -210,7 +210,7 @@ export default {
     "contactPlaceholder": "Số WhatsApp hoặc tên Instagram",
     "publicLinksToggle": "Thêm liên kết công khai đến nhóm hoặc mạng xã hội của bạn",
     "publicLinksLabel": "Liên kết công khai",
-    "publicLinksHelp": "Liên kết sẽ được đăng cùng phần mô tả sự kiện trên lịch của REALITY, để khách có thể tìm hiểu về bạn và cộng đồng của bạn. Thông tin liên hệ ở trên vẫn được giữ kín — chỉ những liên kết này được hiển thị.",
+    "publicLinksHelp": "Liên kết sẽ được đăng cùng phần mô tả sự kiện trên lịch của Reality, để khách có thể tìm hiểu về bạn và cộng đồng của bạn. Thông tin liên hệ ở trên vẫn được giữ kín — chỉ những liên kết này được hiển thị.",
     "publicLinksPlaceholder": "instagram.com/nhomcuaban, link mời vào nhóm WhatsApp, trang web…",
     "publicLinksAdd": "Thêm liên kết khác",
     "publicLinksRemove": "Xoá liên kết này",
@@ -295,13 +295,13 @@ export default {
     "workLinkPlaceholder": "https://...",
     "publicLinksToggle": "Thêm liên kết công khai đến trang hoặc mạng xã hội của bạn",
     "publicLinksLabel": "Liên kết công khai",
-    "publicLinksHelp": "Liên kết sẽ được đăng cùng triển lãm của bạn trên lịch của REALITY, để khách có thể tìm hiểu và theo dõi tác phẩm của bạn. Thông tin liên hệ và liên kết portfolio ở trên vẫn được giữ kín — chỉ những liên kết này được hiển thị.",
+    "publicLinksHelp": "Liên kết sẽ được đăng cùng triển lãm của bạn trên lịch của Reality, để khách có thể tìm hiểu và theo dõi tác phẩm của bạn. Thông tin liên hệ và liên kết portfolio ở trên vẫn được giữ kín — chỉ những liên kết này được hiển thị.",
     "publicLinksPlaceholder": "instagram.com/tencuaban, trang web của bạn…",
     "publicLinksAdd": "Thêm liên kết khác",
     "publicLinksRemove": "Xoá liên kết này",
     "showDescription": "Hãy cho chúng tôi biết về triển lãm bạn có ý định",
     "showDescriptionPlaceholder": "Bao gồm: tên, chất liệu, chủ đề, số lượng tác phẩm, kích thước, và bán hay triển lãm",
-    "showAreasLabel": "Các khu vực nào của REALITY?",
+    "showAreasLabel": "Các khu vực nào của Reality?",
     "showAreas": {
       "floor1": "Tầng 1",
       "floor2l": "Phòng khách tầng 2",
@@ -339,8 +339,8 @@ export default {
     "fallbackMessage": "Nếu bạn tiếp tục gặp sự cố, vui lòng liên hệ qua"
   },
   "eventGuidelines": {
-    "title": "Hướng dẫn Sự kiện REALITY",
-    "subtitle": "Cảm ơn bạn đã liên hệ REALITY để tổ chức sự kiện ở đây!",
+    "title": "Hướng dẫn Sự kiện Reality",
+    "subtitle": "Cảm ơn bạn đã liên hệ Reality để tổ chức sự kiện ở đây!",
     "intro": "Chúng tôi có một số quy định và yêu cầu để đảm bảo không gian luôn thân thiện với mọi người, và để sự kiện thành công cho cả chúng tôi, bạn, khách mời, hàng xóm, và bất kỳ ai liên quan.",
     "generalRulesTitle": "Quy định chung",
     "generalRules": [
@@ -364,8 +364,8 @@ export default {
     "publicEventsTitle": "Cho Sự kiện Cộng đồng Công khai",
     "publicEvents": [
       "Chúng tôi có thể làm việc với bạn để sắp xếp lượng không gian cần thiết cho sự kiện, và hỗ trợ setup không gian cùng thiết bị phục vụ hoạt động của bạn.",
-      "Về tài liệu và thông báo sự kiện, chúng tôi sẵn sàng giúp lan tỏa và phối hợp về marketing online (xem: Cách REALITY có thể Hỗ trợ Quảng bá). Vui lòng tuân thủ hướng dẫn thương hiệu bên dưới để chúng tôi dễ hỗ trợ, và nhớ ghi đại loại như \"Hãy mua đồ uống từ REALITY để ủng hộ quán nhé!\" vào mô tả sự kiện để khách không bất ngờ hoặc cảm thấy bị dụ tới.",
-      "Nếu bạn tổ chức sự kiện công khai có thu phí vào cửa, bạn có thể thuê không gian (chi tiết ở mục bên dưới), hoặc chia đôi phí vào cửa với REALITY theo tỷ lệ 50/50.",
+      "Về tài liệu và thông báo sự kiện, chúng tôi sẵn sàng giúp lan tỏa và phối hợp về marketing online (xem: Cách Reality có thể Hỗ trợ Quảng bá). Vui lòng tuân thủ hướng dẫn thương hiệu bên dưới để chúng tôi dễ hỗ trợ, và nhớ ghi đại loại như \"Hãy mua đồ uống từ Reality để ủng hộ quán nhé!\" vào mô tả sự kiện để khách không bất ngờ hoặc cảm thấy bị dụ tới.",
+      "Nếu bạn tổ chức sự kiện công khai có thu phí vào cửa, bạn có thể thuê không gian (chi tiết ở mục bên dưới), hoặc chia đôi phí vào cửa với Reality theo tỷ lệ 50/50.",
       "Vui lòng đến trước ít nhất 15 phút để hỗ trợ setup–sắp xếp bàn ghế theo nhu cầu, đảm bảo các dây cáp kết nối máy chiếu hay loa đã sẵn sàng, v.v."
     ],
     "privateEventsTitle": "Cho Sự kiện Riêng tư hoặc Vì Lợi nhuận",
@@ -375,13 +375,13 @@ export default {
     ],
     "classesTitle": "Cho Lớp học",
     "classes": [
-      "Chúng tôi không thể đảm bảo không gian riêng cho lớp học nếu không thuê phòng, nhưng vẫn hoan nghênh các giáo viên tổ chức lớp đều đặn trong không gian của chúng tôi. Vui lòng trao đổi với quản lý để xem nhu cầu của bạn và liệu REALITY có phù hợp không."
+      "Chúng tôi không thể đảm bảo không gian riêng cho lớp học nếu không thuê phòng, nhưng vẫn hoan nghênh các giáo viên tổ chức lớp đều đặn trong không gian của chúng tôi. Vui lòng trao đổi với quản lý để xem nhu cầu của bạn và liệu Reality có phù hợp không."
     ],
     "brandingTitle": "Hướng dẫn Thương hiệu",
     "brandingIntro": "Vì chúng tôi tổ chức nhiều sự kiện từ nhiều cộng đồng khác nhau, chúng tôi cần duy trì bản sắc hình ảnh và thương hiệu rõ ràng để không bị pha loãng.",
     "brandingMaterialsTitle": "Đối với tài liệu của bạn:",
     "brandingMaterials": [
-      "Đối với tài liệu bạn phát hành, vui lòng viết REALITY dưới dạng \"REALITY\", \"REALITY - Đà Nẵng\" (đầy đủ dấu), \"REALITY - cafe / bar / spaces\", hoặc \"REALITY - coffee / cocktails / community\" nếu bạn muốn viết thật dài.",
+      "Đối với tài liệu bạn phát hành, vui lòng viết Reality dưới dạng \"Reality\", \"Reality - Đà Nẵng\" (đầy đủ dấu), \"Reality - cafe / bar / spaces\", hoặc \"Reality - coffee / cocktails / community\" nếu bạn muốn viết thật dài.",
       "Vui lòng tích hợp logo của chúng tôi vào bất kỳ tài sản hình ảnh nào bạn tạo cho sự kiện."
     ],
     "brandingSocialsTitle": "Đối với tài liệu chúng tôi quảng bá qua mạng xã hội:",
@@ -389,49 +389,49 @@ export default {
       "Với tài liệu sự kiện chúng tôi quảng bá qua kênh của mình, chúng tôi chỉ chấp nhận ảnh chụp người khi họ là diễn giả/nghệ sĩ/chủ thể chính của sự kiện, hoặc là ảnh trích từ phim sẽ được chiếu.",
       "Chúng tôi rất mong tài liệu có cả tiếng Anh và tiếng Việt (cùng ngôn ngữ khác phù hợp với sự kiện), và tiếng Việt phải có dấu đầy đủ (\"86 Mai Thúc Lân\" chứ không phải \"86 Mai Thuc Lan\")."
     ],
-    "promoteTitle": "Cách REALITY có thể Hỗ trợ Quảng bá",
-    "promoteIntro": "Tất nhiên, chúng tôi muốn mọi sự kiện tại REALITY đều thành công, và chúng tôi muốn góp phần làm điều đó.",
+    "promoteTitle": "Cách Reality có thể Hỗ trợ Quảng bá",
+    "promoteIntro": "Tất nhiên, chúng tôi muốn mọi sự kiện tại Reality đều thành công, và chúng tôi muốn góp phần làm điều đó.",
     "promoteWeTitle": "Những gì chúng tôi có thể làm:",
     "promoteWe": [
-      "Chúng tôi sẵn sàng thiết kế poster cho sự kiện công khai của bạn theo phong cách riêng của REALITY để đăng trên kênh của chúng tôi (và của bạn nếu bạn muốn!). Chỉ cần gửi cho chúng tôi các tài sản hình ảnh liên quan (logo, tranh, v.v.) ít nhất một tuần trước sự kiện.",
+      "Chúng tôi sẵn sàng thiết kế poster cho sự kiện công khai của bạn theo phong cách riêng của Reality để đăng trên kênh của chúng tôi (và của bạn nếu bạn muốn!). Chỉ cần gửi cho chúng tôi các tài sản hình ảnh liên quan (logo, tranh, v.v.) ít nhất một tuần trước sự kiện.",
       "Chúng tôi sẽ thêm sự kiện vào lịch của mình, các lịch sự kiện khác chúng tôi đăng bài, tạo sự kiện Facebook, và đăng vào Cộng đồng WhatsApp đang hoạt động của chúng tôi.",
       "Chúng tôi sẽ đăng lại story Instagram mà bạn tag chúng tôi và \"collaborate\" trên các bài đăng bạn mời, theo cách phù hợp với feed của mình. (ví dụ nếu bạn đăng 20 story một ngày, chúng tôi sẽ đăng lại một số và bỏ qua số còn lại)"
     ],
     "promoteYouTitle": "Những gì bạn có thể làm:",
     "promoteYou": [
       "Đăng sự kiện vào các nhóm Facebook, WhatsApp, và kênh mạng xã hội khác mà bạn nghĩ sẽ có người quan tâm.",
-      "Nếu bạn in bưu thiếp hoặc tờ rơi, hãy dán ở bất cứ đâu phù hợp, và để lại một ít tại REALITY để chúng tôi củng cố nhận diện ở đó.",
+      "Nếu bạn in bưu thiếp hoặc tờ rơi, hãy dán ở bất cứ đâu phù hợp, và để lại một ít tại Reality để chúng tôi củng cố nhận diện ở đó.",
       "Nếu bạn nghĩ ra cách nào khác chúng ta có thể hợp tác để lan tỏa, hãy pitch chúng tôi nhé! Chúng tôi tổ chức khá nhiều sự kiện công khai mỗi tuần nên năng lực có hạn, nhưng nếu là điều chúng tôi làm được và trong khả năng, chúng tôi rất muốn giúp."
     ],
     "checklistTitle": "Danh sách Sự kiện",
     "checklistBody": "Sẵn sàng gửi đề xuất?",
-    "ctaTitle": "Bước tiếp theo là điền Form Đề xuất Sự kiện REALITY.",
+    "ctaTitle": "Bước tiếp theo là điền Form Đề xuất Sự kiện Reality.",
     "ctaButton": "Điền form đề xuất",
     "crossRefs": {
-      "promote": "Cách REALITY có thể Hỗ trợ Quảng bá",
+      "promote": "Cách Reality có thể Hỗ trợ Quảng bá",
       "branding": "hướng dẫn thương hiệu"
     }
   },
   "hostGuide": {
     "title": "Hướng dẫn tổ chức",
-    "message": "Hướng dẫn tổ chức sự kiện tại REALITY. Sắp ra mắt.",
-    "backButton": "Quay lại REALITY"
+    "message": "Hướng dẫn tổ chức sự kiện tại Reality. Sắp ra mắt.",
+    "backButton": "Quay lại Reality"
   },
   "skipLink": "Bỏ qua đến nội dung",
   "langMenuLabel": "Ngôn ngữ",
-  "backHome": "Về trang chủ REALITY",
+  "backHome": "Về trang chủ Reality",
   "a11y": {
-    "home": "Trang chủ REALITY",
+    "home": "Trang chủ Reality",
     "menu": "Menu trang web",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
     "whatsapp": "Tham gia cộng đồng WhatsApp của chúng tôi",
     "instagram": "Theo dõi chúng tôi trên Instagram",
     "facebook": "Theo dõi chúng tôi trên Facebook",
-    "mapTitle": "Bản đồ đến REALITY, 86 Mai Thúc Lân",
+    "mapTitle": "Bản đồ đến Reality, 86 Mai Thúc Lân",
     "openImage": "Mở ảnh",
     "closeImage": "Đóng ảnh",
-    "galleryImage": "REALITY — ảnh chụp không gian quán",
+    "galleryImage": "Reality — ảnh chụp không gian quán",
     "prevSlide": "Trang trước",
     "nextSlide": "Trang tiếp theo",
     "goToSlide": "Đến trang {n}",
@@ -444,7 +444,7 @@ export default {
     "stayInTouch": "Giữ liên lạc",
     "joinCommunity": "Tham gia cộng đồng",
     "scanWA": "Quét mã để vào WhatsApp",
-    "qrAlt": "Mã QR: tham gia cộng đồng WhatsApp của REALITY",
+    "qrAlt": "Mã QR: tham gia cộng đồng WhatsApp của Reality",
     "counting": "Trang web này chỉ đếm lượt truy cập và lượt bấm, không dùng cookie."
   },
   "visit": {
@@ -470,20 +470,20 @@ export default {
     "day": "Ngày",
     "night": "Đêm"
   },
-  "heroPrefix": "REALITY Đà Nẵng —",
+  "heroPrefix": "Reality - Đà Nẵng —",
   "faq": {
-    "whatQ": "REALITY có những sự kiện gì?",
-    "whatA": "Gần như ngày nào cũng có: nhạc sống, open mic và acoustic jam trên sân thượng, pub quiz, đêm board game, đêm cờ vua, câu lạc bộ phim và chiếu phim ngắn, karaoke, giao lưu ngôn ngữ và câu lạc bộ văn hoá (giao lưu người Việt – người nước ngoài, câu lạc bộ tiếng Pháp, tiếng Trung), lớp nhảy, buổi nói chuyện, workshop và triển lãm nghệ thuật. Lịch sự kiện mới nhất có trên webapp REALITY:",
-    "freeQ": "Sự kiện ở REALITY có miễn phí không?",
-    "freeA": "Phần lớn sự kiện đều miễn phí — bạn chỉ cần mua đồ uống để ủng hộ quán. Một số sự kiện có phí vào cửa hoặc cần đăng ký trước; điều này được ghi rõ trên lịch hàng tuần, trên poster và trên trang của từng sự kiện trên webapp REALITY.",
-    "hoursQ": "REALITY mở cửa lúc mấy giờ?",
-    "hoursA": "REALITY mở cửa mỗi ngày từ 11:00 đến 2:00 sáng, kể cả cuối tuần. Sân thượng tầng 3 đóng cửa lúc nửa đêm.",
-    "whereQ": "REALITY ở đâu tại Đà Nẵng?",
+    "whatQ": "Reality có những sự kiện gì?",
+    "whatA": "Gần như ngày nào cũng có: nhạc sống, open mic và acoustic jam trên sân thượng, pub quiz, đêm board game, đêm cờ vua, câu lạc bộ phim và chiếu phim ngắn, karaoke, giao lưu ngôn ngữ và câu lạc bộ văn hoá (giao lưu người Việt – người nước ngoài, câu lạc bộ tiếng Pháp, tiếng Trung), lớp nhảy, buổi nói chuyện, workshop và triển lãm nghệ thuật. Lịch sự kiện mới nhất có trên webapp Reality:",
+    "freeQ": "Sự kiện ở Reality có miễn phí không?",
+    "freeA": "Phần lớn sự kiện đều miễn phí — bạn chỉ cần mua đồ uống để ủng hộ quán. Một số sự kiện có phí vào cửa hoặc cần đăng ký trước; điều này được ghi rõ trên lịch hàng tuần, trên poster và trên trang của từng sự kiện trên webapp Reality.",
+    "hoursQ": "Reality mở cửa lúc mấy giờ?",
+    "hoursA": "Reality mở cửa mỗi ngày từ 11:00 đến 2:00 sáng, kể cả cuối tuần. Sân thượng tầng 3 đóng cửa lúc nửa đêm.",
+    "whereQ": "Reality ở đâu tại Đà Nẵng?",
     "whereA": "86 Mai Thúc Lân, Đà Nẵng, Việt Nam — khu Mỹ An, gần biển Mỹ Khê. Quán có ba tầng: quán cà phê và sảnh ở tầng 1, không gian sự kiện và sảnh ở tầng 2, và sân thượng ở tầng 3.",
-    "hostA": "Gửi ý tưởng của bạn qua Form đề xuất sự kiện ở mục Tổ chức sự kiện trên trang chủ. Với sự kiện cộng đồng công khai, chúng tôi giúp giữ chỗ, sắp xếp không gian và thiết bị, và hỗ trợ quảng bá; chỉ mong khách mua đồ uống. Sự kiện công khai có thu phí vào cửa thì thuê không gian hoặc chia đôi tiền vé 50/50 với REALITY. Sự kiện riêng tư hoặc thương mại cần giữ nguyên một phòng sẽ trả phí thuê theo giờ. Vui lòng đọc Hướng dẫn Sự kiện trước:",
-    "rentQ": "Có thể thuê phòng ở REALITY cho sự kiện riêng không?",
+    "hostA": "Gửi ý tưởng của bạn qua Form đề xuất sự kiện ở mục Tổ chức sự kiện trên trang chủ. Với sự kiện cộng đồng công khai, chúng tôi giúp giữ chỗ, sắp xếp không gian và thiết bị, và hỗ trợ quảng bá; chỉ mong khách mua đồ uống. Sự kiện công khai có thu phí vào cửa thì thuê không gian hoặc chia đôi tiền vé 50/50 với Reality. Sự kiện riêng tư hoặc thương mại cần giữ nguyên một phòng sẽ trả phí thuê theo giờ. Vui lòng đọc Hướng dẫn Sự kiện trước:",
+    "rentQ": "Có thể thuê phòng ở Reality cho sự kiện riêng không?",
     "rentA": "Có. Giữ nguyên một phòng, hoặc giới thiệu sản phẩm hay dịch vụ thương mại, sẽ tính phí thuê theo giờ tuỳ theo phòng và khung giờ. Giá mỗi giờ, đơn vị nghìn đồng (₫):",
-    "petsQ": "Có được mang chó hoặc thú cưng đến REALITY không?"
+    "petsQ": "Có được mang chó hoặc thú cưng đến Reality không?"
   },
   // THE DECK — the home page (23.11.26). Mirrors the "deck" block in en.js
   // key for key. Vietnamese written by Claude (not a literal rendering of the English placeholders).
@@ -547,8 +547,8 @@ export default {
       "floor": "Tầng {n}",
       "street": "mặt đường",
       "playing": "Đang phát trên loa",
-      "appTitle": "Webapp REALITY",
-      "appBody": "Mọi sự kiện sắp tới đều có trên webapp REALITY: lịch đầy đủ và mọi thông tin chi tiết.",
+      "appTitle": "Webapp Reality",
+      "appBody": "Mọi sự kiện sắp tới đều có trên webapp Reality: lịch đầy đủ và mọi thông tin chi tiết.",
       "appCta": "Mở webapp"
     },
     "first": {
@@ -564,11 +564,11 @@ export default {
         },
         {
           "t": "Làm gì tuỳ bạn",
-          "b": "Tham gia một sự kiện, chơi bida ngoài sân, làm việc một chút, làm quen vài người. REALITY phản chiếu chính những người có mặt ở đây."
+          "b": "Tham gia một sự kiện, chơi bida ngoài sân, làm việc một chút, làm quen vài người. Reality phản chiếu chính những người có mặt ở đây."
         }
       ],
       "joinQ": "Cứ thế tham gia được không?",
-      "joinA": "Được chứ! Bạn không cần quen ai trước mà vẫn gặp được rất nhiều người: tham gia một sự kiện, ngồi ở quầy bar, hay đơn giản là chào mọi người một câu. REALITY có 3 sứ mệnh:",
+      "joinA": "Được chứ! Bạn không cần quen ai trước mà vẫn gặp được rất nhiều người: tham gia một sự kiện, ngồi ở quầy bar, hay đơn giản là chào mọi người một câu. Reality có 3 sứ mệnh:",
       "joinB": "và nơi này thường thu hút những người thấy đó là các sứ mệnh đáng theo đuổi.",
       "joinC": "Về sự kiện, hãy xem {calendar} để biết sự kiện có yêu cầu gì riêng không (đăng ký trước, phí vào cửa, v.v.), còn nếu có thắc mắc, mời bạn tham gia {whatsapp}, v.v.",
       "joinCalendar": "lịch đầy đủ",
@@ -603,7 +603,7 @@ export default {
       "count": "{n} lần gây quỹ",
       "short": "đã gây quỹ",
       "raised": "Đã gây quỹ {total} tại đây",
-      "lede": "Những lần gây quỹ tại REALITY, và số tiền đã đi đâu.",
+      "lede": "Những lần gây quỹ tại Reality, và số tiền đã đi đâu.",
       "fundraiser": "Gây quỹ",
       "last": "Gần nhất: {title} · {date}",
       "givenTo": "Trao cho",
@@ -642,7 +642,7 @@ export default {
         "art": {
           "name": "Triển lãm nghệ thuật",
           "price": "Hoa hồng 30% trên tác phẩm bán được",
-          "for": "Tác phẩm thị giác treo tại REALITY, tốt nhất là trọn một tháng."
+          "for": "Tác phẩm thị giác treo tại Reality, tốt nhất là trọn một tháng."
         }
       },
       "propose": {
@@ -664,8 +664,8 @@ export default {
     "connect": {
       "ways": "{n} liên kết",
       "app": "Webapp",
-      "webappTitle": "Webapp REALITY",
-      "webapp": "Ghé xem webapp REALITY - Có lịch đầy đủ + mọi thông tin sự kiện.",
+      "webappTitle": "Webapp Reality",
+      "webapp": "Ghé xem webapp Reality - Có lịch đầy đủ + mọi thông tin sự kiện.",
       "webappCta": "Mở webapp",
       "email": "Gửi email cho chúng tôi",
       "social": "Instagram + Facebook"
@@ -681,12 +681,12 @@ export default {
     "langs": "Ngôn ngữ khác"
   },
   "seo": {
-    "homeTitle": "REALITY Đà Nẵng — Quán Cà Phê, Bar & Không Gian Cộng Đồng",
+    "homeTitle": "Reality - Đà Nẵng | Quán Cà Phê, Bar & Không Gian Cộng Đồng",
     "homeDescription": "Quán cà phê ban ngày, quán bar cocktail về đêm tại 86 Mai Thúc Lân, Đà Nẵng. Nhạc sống, pub quiz, giao lưu ngôn ngữ, open mic, board game. Mở 11:00–2:00.",
-    "notFoundTitle": "Không tìm thấy trang — REALITY Đà Nẵng",
-    "guidelinesTitle": "Hướng dẫn Sự kiện & Thương hiệu — REALITY Đà Nẵng",
-    "guidelinesDescription": "Hướng dẫn tổ chức sự kiện tại REALITY Đà Nẵng — quy định chung, sự kiện công khai/riêng tư, và hướng dẫn thương hiệu của chúng tôi.",
-    "hostGuideTitle": "Hướng dẫn tổ chức — REALITY",
-    "hostGuideDescription": "Hướng dẫn tổ chức sự kiện tại REALITY — đang được cập nhật."
+    "notFoundTitle": "Không tìm thấy trang | Reality - Đà Nẵng",
+    "guidelinesTitle": "Hướng dẫn Sự kiện & Thương hiệu | Reality - Đà Nẵng",
+    "guidelinesDescription": "Hướng dẫn tổ chức sự kiện tại Reality - Đà Nẵng: quy định chung, sự kiện công khai/riêng tư, và hướng dẫn thương hiệu của chúng tôi.",
+    "hostGuideTitle": "Hướng dẫn tổ chức — Reality",
+    "hostGuideDescription": "Hướng dẫn tổ chức sự kiện tại Reality — đang được cập nhật."
   }
 };

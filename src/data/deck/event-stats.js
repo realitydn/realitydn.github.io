@@ -34,7 +34,7 @@ export const SNAPSHOT = {
     { name: 'Chess Night', runs: 71 },
     { name: 'Film Club', runs: 68 },
     { name: 'Coffee + Conversation', runs: 67 },
-    { name: 'REALITY Pub Quiz', runs: 63 },
+    { name: 'Reality Pub Quiz', runs: 63 },
     { name: 'Create in Community', runs: 59 },
     { name: 'Karaoke!', runs: 57 },
   ],

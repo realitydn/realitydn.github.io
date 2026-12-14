@@ -82,8 +82,8 @@ const CATALOG = [
     { type:'burst',    label:'Sunburst',     hint:'Radiating rays' },
   ]},
   { group:'Marks · brand', items:[
-    { type:'footer',   label:'REALITY footer', hint:'Mark · address · QR', wide:true },
-    { type:'wordmark', label:'REALITY mark',   hint:'The wordmark, vector' },
+    { type:'footer',   label:'Reality footer', hint:'Mark · address · QR', wide:true },
+    { type:'wordmark', label:'Reality mark',   hint:'The wordmark, vector' },
     { type:'inkmark',  label:'Ink mark',       hint:'The strip / square · canon' },
     { type:'badge',    label:'Badge',          hint:'Rotated chip' },
     { type:'seal',     label:'Seal',           hint:'Round stamp' },
@@ -151,8 +151,8 @@ const DEFAULTS = {
      so there's no ground prop here. Default = module 18pt on the 2×9 strip. */
   inkmark:   { w:36,  h:162, props:{ form:'strip-v', mode:'full', day:'fri' } },
   badge:     { w:120, h:120, props:{ top:'EVERY', big:'WED', sub:'ALL YEAR', surface:'accent', fill:'amber', rot:-5, border:2, lift:'default' } },
-  seal:      { w:130, h:130, props:{ top:'REALITY · ĐÀ NẴNG', big:'★', sub:'SINCE 2024', fill:'ink', ink:'ink', rot:-6 } },
-  marquee:   { w:440, h:40,  props:{ text:'REALITY', sep:'★', surface:'solid', fill:'pink', ink:'auto', fontSize:15 } },
+  seal:      { w:130, h:130, props:{ top:'Reality - Đà Nẵng', big:'★', sub:'SINCE 2024', fill:'ink', ink:'ink', rot:-6 } },
+  marquee:   { w:440, h:40,  props:{ text:'Reality', sep:'★', surface:'solid', fill:'pink', ink:'auto', fontSize:15 } },
   arrow:     { w:170, h:100, props:{ dir:'right', label:'TOILETS', fam:'mont', fontSize:18, ink:'auto', fill:'pink', surface:'none' } },
   contact:   { w:320, h:54,  props:{ site:SITE, addr:ADDR, fam:'mont', fontSize:11, ink:'ink', fill:'pink', surface:'none', align:'left' } },
   /* die-cut bed: the shaped white/accent ground a sticker sits on, with a
@@ -165,7 +165,7 @@ const DEFAULTS = {
      stroke (so it doubles as a non-rectangular die-cut bed). */
   shape:     { w:200, h:200, props:{ kind:'hexagon', fill:'blue', stroke:0, strokeColor:'ink', lift:'none', echo:false, echoAccent:'auto', echoDx:7, echoDy:7, blend:'normal' } },
   /* text set on a circular arc — the round-sticker rim treatment. */
-  arctext:   { w:240, h:240, props:{ text:'REALITY · ĐÀ NẴNG', fam:'mont', weight:700, fontSize:24, tracking:0.08, fill:'ink', flip:false, radiusAdj:0, upper:true } },
+  arctext:   { w:240, h:240, props:{ text:'Reality - Đà Nẵng', fam:'mont', weight:700, fontSize:24, tracking:0.08, fill:'ink', flip:false, radiusAdj:0, upper:true } },
   /* Year 2 geometric glyph — 24×24 primitives scaled to the box, drawn as true
      vector strokes in the PDF. `solid` fills the closed primitives. */
   icon:      { w:110, h:110, props:{ kind:'drink', ink:'ink', solid:false, strokeScale:1, echo:false, echoAccent:'auto', echoDx:5, echoDy:5, lift:'none', blend:'normal' } },

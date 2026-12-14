@@ -97,7 +97,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   const url = `http://localhost:${PORT}/${encodeURIComponent(ENTRY)}`;
-  console.log('\n  REALITY Poster Studio');
+  console.log('\n  Reality Poster Studio');
   console.log('  ---------------------');
   console.log('  Serving:  ' + ROOT);
   console.log('  Open:     ' + url);

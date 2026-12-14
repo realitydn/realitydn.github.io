@@ -23,7 +23,7 @@ const CAP_COL = { ok:'#3d3526', tight:'#fdb515', over:'#ed2224' };
 function confirmDelete(ev){
   if(!ev || ev.repeat!=='weekly') return true;
   return window.confirm('Delete the whole weekly series "'+ev.title+'"? It disappears from EVERY week, not just this one.'
-    + (ev.notionId ? '\n\nIt comes from the REALITY app, so it will stay hidden from future syncs until you restore it (Document → Hidden from app sync).' : '')
+    + (ev.notionId ? '\n\nIt comes from the Reality app, so it will stay hidden from future syncs until you restore it (Document → Hidden from app sync).' : '')
     + '\n\nTo drop a single week, use "Skip the week" instead. Ctrl+Z undoes either way.');
 }
 

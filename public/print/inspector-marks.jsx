@@ -82,7 +82,7 @@ function ContactPanel({ el, update }){
 }
 
 function WordmarkPanel({ el, update }){
-  return <div className="ps-mini" style={{ marginBottom:8 }}>The canonical REALITY vector — Montserrat with the Alternates A·I·Y. Colour below.</div>;
+  return <div className="ps-mini" style={{ marginBottom:8 }}>The canonical Reality vector — Montserrat with the Alternates A·I·Y. Colour below.</div>;
 }
 
 function InkMarkPanel({ el, update }){

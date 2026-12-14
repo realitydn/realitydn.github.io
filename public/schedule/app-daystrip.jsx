@@ -79,7 +79,7 @@ function DayStrip({ doc, setDoc, capacity, selDate, onPickDate, feedStat, onRetr
       {feedStat && feedStat.state==='empty' && <span className="ss-feedstat">No app events in this range</span>}
       {feedStat && feedStat.state==='error' &&
         <span className="ss-feedstat err" role="status">
-          Couldn’t reach the REALITY feed — app events may be out of date.
+          Couldn’t reach the Reality feed — app events may be out of date.
           <button className="ss-iconbtn" onClick={onRetryFeed}>Retry</button>
         </span>}
     </div>

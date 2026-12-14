@@ -109,12 +109,12 @@ async function fetchFeedRows(range){
   try{
     res = await fetch(url, { credentials:'omit', mode:'cors', cache:'no-store', signal:ctrl ? ctrl.signal : undefined });
   }catch(e){
-    throw new Error('the REALITY feed could not be reached (' + ((e && e.name === 'AbortError') ? 'timed out' : (e && e.message) || e) + ')');
+    throw new Error('the Reality feed could not be reached (' + ((e && e.name === 'AbortError') ? 'timed out' : (e && e.message) || e) + ')');
   }finally{ clearTimeout(t); }
-  if(!res.ok) throw new Error('the REALITY feed answered HTTP ' + res.status);
+  if(!res.ok) throw new Error('the Reality feed answered HTTP ' + res.status);
   let fd;
-  try{ fd = await res.json(); }catch(e){ throw new Error('the REALITY feed sent something that is not JSON'); }
-  if(!fd || !Array.isArray(fd.events)) throw new Error('the REALITY feed has no events list');
+  try{ fd = await res.json(); }catch(e){ throw new Error('the Reality feed sent something that is not JSON'); }
+  if(!fd || !Array.isArray(fd.events)) throw new Error('the Reality feed has no events list');
   const built = buildDocFromFeed(fd, { locations:LOCATIONS, range, makeId:suid });
   return { rows:built.events, errors:built.errors, total:fd.events.length, raw:fd.events };
 }
@@ -316,7 +316,7 @@ function AutoApp({ params }){
       const feed = await fetchFeedRows(range);
       const warnings = feed.errors.slice();
       if(!feed.total){
-        if(!given && params.seed !== 'stress') throw new Error('the REALITY feed returned no events for ' + range.start + ' (+' + (range.days - 1) + ' days)');
+        if(!given && params.seed !== 'stress') throw new Error('the Reality feed returned no events for ' + range.start + ' (+' + (range.days - 1) + ' days)');
         warnings.push('the feed returned no events; the card shows the given doc as it is');
       }else{
         doc = applyFeedToDoc(doc, feed.rows).doc;

@@ -53,7 +53,7 @@ function useLibrary({ docRef, setDoc, setSelectedIds, setCloudMsg, cloudProgress
   async function restoreFromCloud(){
     if(restoring) return;
     if(!RCloud || !RCloud.isSignedIn()){
-      window.alert('Sign in to the REALITY hub first (top right) — that’s where the off-machine copies live.');
+      window.alert('Sign in to the Reality hub first (top right) — that’s where the off-machine copies live.');
       return;
     }
     setRestoring(true); setCloudMsg('Checking the hub…');

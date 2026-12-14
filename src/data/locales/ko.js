@@ -10,12 +10,12 @@ export default {
   "heroTitle": "커피 / 칵테일 / 커뮤니티",
   "heroSub": "다낭에서 친구 사귀기 가장 쉬운 곳이 되는 것, 그게 저희의 미션이에요.",
   "heroPhotos": {
-    "label": "REALITY 사진",
+    "label": "Reality 사진",
     "pause": "사진 일시정지",
     "play": "사진 재생",
     "photo": "사진 {n}/{total}"
   },
-  "eventsEyebrow": "요즘 REALITY",
+  "eventsEyebrow": "요즘 Reality",
   "eventsTitle": "다가오는 이벤트",
   "infoTitle": "안내",
   "infoItems": [
@@ -60,7 +60,7 @@ export default {
     "navPrivate": "대관 / 유료",
     "navArt": "아트 전시",
     "welcomeTitle": "이벤트에 참여하려면 아는 사람이 있어야 하나요?",
-    "welcomeBody": "아는 사람이 없어도 괜찮아요. 오시면 분명 새로운 사람들을 만나게 될 거예요! REALITY에는 세 가지 미션이 있어요:",
+    "welcomeBody": "아는 사람이 없어도 괜찮아요. 오시면 분명 새로운 사람들을 만나게 될 거예요! Reality에는 세 가지 미션이 있어요:",
     "welcomeMissions": [
       "다낭에서 친구 사귀기 가장 쉬운 곳이 되기.",
       "커뮤니티를 위한 플랫폼이 되기.",
@@ -90,8 +90,8 @@ export default {
     "publicTitle": "공개 커뮤니티 이벤트의 경우",
     "publicRules": [
       "이벤트에 필요한 만큼의 공간을 함께 확보하고, 계획하신 활동에 맞춰 공간과 장비 세팅을 도와드려요.",
-      "이벤트 홍보물과 공지는 저희도 기꺼이 함께 알리고, 온라인 마케팅에서도 협업할 수 있어요(참고: REALITY가 홍보를 돕는 방법). 저희가 소식을 널리 퍼뜨릴 수 있도록 아래의 브랜드 가이드라인을 지켜 주시고, 이벤트 소개글에는 “REALITY에서 음료 한 잔 사서 가게를 응원해 주세요!” 같은 문구를 꼭 넣어 주세요. 오신 분들이 당황하거나 뭔가에 낚인 기분이 들지 않도록요.",
-      "입장료가 있는 공개 이벤트라면, 공간을 대관하거나(아래 섹션 참고) 입장료 수익을 REALITY와 50/50으로 나누는 방법 중에서 선택할 수 있어요.",
+      "이벤트 홍보물과 공지는 저희도 기꺼이 함께 알리고, 온라인 마케팅에서도 협업할 수 있어요(참고: Reality가 홍보를 돕는 방법). 저희가 소식을 널리 퍼뜨릴 수 있도록 아래의 브랜드 가이드라인을 지켜 주시고, 이벤트 소개글에는 “Reality에서 음료 한 잔 사서 가게를 응원해 주세요!” 같은 문구를 꼭 넣어 주세요. 오신 분들이 당황하거나 뭔가에 낚인 기분이 들지 않도록요.",
+      "입장료가 있는 공개 이벤트라면, 공간을 대관하거나(아래 섹션 참고) 입장료 수익을 Reality와 50/50으로 나누는 방법 중에서 선택할 수 있어요.",
       "세팅을 함께할 수 있도록 이벤트 시작 최소 15분 전에는 도착해 주세요. 테이블과 의자가 원하는 대로 놓였는지, 프로젝터나 스피커에 연결할 케이블이 준비됐는지 등을 확인해 주세요."
     ],
     "publicCTA": "이벤트 제안하기",
@@ -135,9 +135,9 @@ export default {
     "artGuidelinesLabel": "가이드라인",
     "artGuidelines": [
       "작품을 걸고, 온라인·오프라인 홍보물을 만들고, 오프닝 파티 일정을 잡는 데 손이 많이 가다 보니, 한 달 내내 걸어 둘 수 있는 전시를 강하게 선호해요.",
-      "REALITY에서 판매된 작품에는 30%의 수수료를 받고 있어요.",
+      "Reality에서 판매된 작품에는 30%의 수수료를 받고 있어요.",
       "저희가 사랑하는 베트남의 정서상, 다루기 어렵거나 아예 불가능한 주제도 있어요.",
-      "REALITY에 걸린 작품을 보증하거나 보상해 드릴 수는 없어요. 다만 지금까지는 손님들이 작품을 아껴 준 덕분에, 작품이 상한 적은 한 번도 없답니다.",
+      "Reality에 걸린 작품을 보증하거나 보상해 드릴 수는 없어요. 다만 지금까지는 손님들이 작품을 아껴 준 덕분에, 작품이 상한 적은 한 번도 없답니다.",
       "그룹전 문의도 받아요. 단, 큐레이터나 대표 연락 창구가 분명해야 해요. 수십 명의 아티스트와 동시에 소통하는 건 저희 능력을 한참 벗어나는 일이거든요."
     ],
     "artCTA": "전시 제안하기",
@@ -153,11 +153,11 @@ export default {
   "darkTitle": "직접 와서 확인해 보세요.",
   "galleryTitle": "갤러리",
   "joinWA": "WhatsApp 커뮤니티 들어오기",
-  "waBlurb": "REALITY의 이벤트, 즉흥 모임, 새로운 소식을 가장 먼저 받아 보세요.",
+  "waBlurb": "Reality의 이벤트, 즉흥 모임, 새로운 소식을 가장 먼저 받아 보세요.",
   "cal": {
     "eyebrow": "다가오는 일정",
-    "title": "REALITY의 다가오는 이벤트",
-    "intro": "REALITY는 낮에는 카페, 밤에는 칵테일 바, 그리고 언제나 커뮤니티 공간이에요. 다낭 안트엉(An Thượng) 지역 미안(Mỹ An)의 86 Mai Thúc Lân, 미케 해변(Mỹ Khê) 근처에 있어요. 매주 펍퀴즈, 언어교환, 오픈 마이크, 보드게임 나이트, 필름 클럽이 열리고 토크, 워크숍, 전시도 있어요. 대부분의 이벤트는 무료이고, 처음 오시는 분도 언제나 환영이에요.",
+    "title": "Reality의 다가오는 이벤트",
+    "intro": "Reality는 낮에는 카페, 밤에는 칵테일 바, 그리고 언제나 커뮤니티 공간이에요. 다낭 안트엉(An Thượng) 지역 미안(Mỹ An)의 86 Mai Thúc Lân, 미케 해변(Mỹ Khê) 근처에 있어요. 매주 펍퀴즈, 언어교환, 오픈 마이크, 보드게임 나이트, 필름 클럽이 열리고 토크, 워크숍, 전시도 있어요. 대부분의 이벤트는 무료이고, 처음 오시는 분도 언제나 환영이에요.",
     "loading": "일정을 불러오는 중…",
     "empty": "지금은 예정된 이벤트가 없어요 — 새 소식은 SNS에서 확인해 주세요.",
     "errorTitle": "캘린더를 불러오지 못했어요",
@@ -169,22 +169,22 @@ export default {
     "tonight": "오늘 밤",
     "posterAlt": "{title} — 포스터",
     "skip": "나머지 일정 건너뛰기",
-    "fallbackTitle": "REALITY 이벤트",
+    "fallbackTitle": "Reality 이벤트",
     "hostedBy": "진행: {name}",
     "everyWeekday": "매주 {weekday}요일"
   },
   "eventOverlay": {
-    "openInApp": "REALITY 웹앱에서 열기",
+    "openInApp": "Reality 웹앱에서 열기",
     "close": "닫기"
   },
   "getApp": {
-    "title": "REALITY 웹앱",
+    "title": "Reality 웹앱",
     "blurb": "RSVP와 알림이 있는 전체 캘린더.",
     "cta": "웹앱 열기",
     "button": "웹앱"
   },
   "proposal": {
-    "eyebrow": "REALITY에서 이벤트를",
+    "eyebrow": "Reality에서 이벤트를",
     "title": "같이 만들어요",
     "subtitle": "이벤트나 전시 아이디어가 있나요? 꼭 들려주세요.",
     "eventTab": "이벤트 제안하기",
@@ -210,7 +210,7 @@ export default {
     "contactPlaceholder": "WhatsApp 번호 또는 Instagram 계정",
     "publicLinksToggle": "그룹이나 소셜 미디어 공개 링크 추가",
     "publicLinksLabel": "공개 링크",
-    "publicLinksHelp": "이벤트 설명과 함께 REALITY 캘린더에 표시되어, 손님들이 여러분과 여러분의 커뮤니티를 찾아볼 수 있어요. 위의 연락처는 공개되지 않고, 이 링크만 표시돼요.",
+    "publicLinksHelp": "이벤트 설명과 함께 Reality 캘린더에 표시되어, 손님들이 여러분과 여러분의 커뮤니티를 찾아볼 수 있어요. 위의 연락처는 공개되지 않고, 이 링크만 표시돼요.",
     "publicLinksPlaceholder": "instagram.com/그룹이름, WhatsApp 그룹 초대 링크, 웹사이트…",
     "publicLinksAdd": "링크 추가",
     "publicLinksRemove": "이 링크 삭제",
@@ -295,13 +295,13 @@ export default {
     "workLinkPlaceholder": "https://...",
     "publicLinksToggle": "페이지나 소셜 미디어 공개 링크 추가",
     "publicLinksLabel": "공개 링크",
-    "publicLinksHelp": "전시와 함께 REALITY 캘린더에 표시되어, 관람객들이 여러분을 찾아보고 작품을 팔로우할 수 있어요. 위의 연락처와 포트폴리오 링크는 공개되지 않고, 이 링크만 표시돼요.",
+    "publicLinksHelp": "전시와 함께 Reality 캘린더에 표시되어, 관람객들이 여러분을 찾아보고 작품을 팔로우할 수 있어요. 위의 연락처와 포트폴리오 링크는 공개되지 않고, 이 링크만 표시돼요.",
     "publicLinksPlaceholder": "instagram.com/이름, 웹사이트…",
     "publicLinksAdd": "링크 추가",
     "publicLinksRemove": "이 링크 삭제",
     "showDescription": "구상 중인 전시에 대해 들려주세요",
     "showDescriptionPlaceholder": "제목, 매체, 주제, 작품 수, 크기, 판매용인지 전시용인지 적어 주세요",
-    "showAreasLabel": "REALITY의 어느 공간인가요?",
+    "showAreasLabel": "Reality의 어느 공간인가요?",
     "showAreas": {
       "floor1": "1층",
       "floor2l": "2층 라운지",
@@ -339,8 +339,8 @@ export default {
     "fallbackMessage": "계속 문제가 생긴다면, 이쪽으로 연락 주세요:"
   },
   "eventGuidelines": {
-    "title": "REALITY 이벤트 가이드라인",
-    "subtitle": "REALITY에서 이벤트를 열고 싶다고 연락 주셔서 감사해요!",
+    "title": "Reality 이벤트 가이드라인",
+    "subtitle": "Reality에서 이벤트를 열고 싶다고 연락 주셔서 감사해요!",
     "intro": "공간이 누구에게나 열려 있도록, 그리고 저희에게도, 여러분에게도, 손님과 이웃과 그 밖의 모두에게도 이벤트가 잘 굴러가도록 지켜야 할 규칙과 부탁이 몇 가지 있어요.",
     "generalRulesTitle": "기본 규칙",
     "generalRules": [
@@ -364,8 +364,8 @@ export default {
     "publicEventsTitle": "공개 커뮤니티 이벤트의 경우",
     "publicEvents": [
       "이벤트에 필요한 만큼의 공간을 함께 확보하고, 계획하신 활동에 맞춰 공간과 장비 세팅을 도와드려요.",
-      "이벤트 홍보물과 공지는 저희도 기꺼이 함께 알리고, 온라인 마케팅에서도 협업할 수 있어요(참고: REALITY가 홍보를 돕는 방법). 저희가 소식을 널리 퍼뜨릴 수 있도록 아래의 브랜드 가이드라인을 지켜 주시고, 이벤트 소개글에는 “REALITY에서 음료 한 잔 사서 가게를 응원해 주세요!” 같은 문구를 꼭 넣어 주세요. 오신 분들이 당황하거나 뭔가에 낚인 기분이 들지 않도록요.",
-      "입장료가 있는 공개 이벤트라면, 공간을 대관하거나(아래 섹션 참고) 입장료 수익을 REALITY와 50/50으로 나누는 방법 중에서 선택할 수 있어요.",
+      "이벤트 홍보물과 공지는 저희도 기꺼이 함께 알리고, 온라인 마케팅에서도 협업할 수 있어요(참고: Reality가 홍보를 돕는 방법). 저희가 소식을 널리 퍼뜨릴 수 있도록 아래의 브랜드 가이드라인을 지켜 주시고, 이벤트 소개글에는 “Reality에서 음료 한 잔 사서 가게를 응원해 주세요!” 같은 문구를 꼭 넣어 주세요. 오신 분들이 당황하거나 뭔가에 낚인 기분이 들지 않도록요.",
+      "입장료가 있는 공개 이벤트라면, 공간을 대관하거나(아래 섹션 참고) 입장료 수익을 Reality와 50/50으로 나누는 방법 중에서 선택할 수 있어요.",
       "세팅을 함께할 수 있도록 이벤트 시작 최소 15분 전에는 도착해 주세요. 테이블과 의자가 원하는 대로 놓였는지, 프로젝터나 스피커에 연결할 케이블이 준비됐는지 등을 확인해 주세요."
     ],
     "privateEventsTitle": "대관·영리 이벤트의 경우",
@@ -375,13 +375,13 @@ export default {
     ],
     "classesTitle": "수업·클래스의 경우",
     "classes": [
-      "대관 없이 수업 전용 공간을 보장해 드릴 수는 없지만, 저희 공간에서 정기적으로 수업을 여는 선생님들은 언제나 환영이에요. 우선 매니저와 이야기를 나누면서, 필요한 것들에 REALITY가 잘 맞는지 함께 확인해 봐요."
+      "대관 없이 수업 전용 공간을 보장해 드릴 수는 없지만, 저희 공간에서 정기적으로 수업을 여는 선생님들은 언제나 환영이에요. 우선 매니저와 이야기를 나누면서, 필요한 것들에 Reality가 잘 맞는지 함께 확인해 봐요."
     ],
     "brandingTitle": "브랜드 가이드라인",
-    "brandingIntro": "여러 커뮤니티의 다양한 이벤트를 열다 보니, REALITY다움이 희미해지지 않도록 비주얼과 브랜드 아이덴티티를 단단히 지켜야 해요.",
+    "brandingIntro": "여러 커뮤니티의 다양한 이벤트를 열다 보니, Reality다움이 희미해지지 않도록 비주얼과 브랜드 아이덴티티를 단단히 지켜야 해요.",
     "brandingMaterialsTitle": "직접 만드는 홍보물에는:",
     "brandingMaterials": [
-      "배포하는 홍보물에서 REALITY는 “REALITY”, “REALITY - Đà Nẵng”(성조 기호까지 포함해서), “REALITY - cafe / bar / spaces”, 아니면 아주 길게 가고 싶은 날엔 “REALITY - coffee / cocktails / community”로 표기해 주세요.",
+      "배포하는 홍보물에서 Reality는 “Reality”, “Reality - Đà Nẵng”(성조 기호까지 포함해서), “Reality - cafe / bar / spaces”, 아니면 아주 길게 가고 싶은 날엔 “Reality - coffee / cocktails / community”로 표기해 주세요.",
       "이벤트용으로 만드는 모든 비주얼에는 저희 로고를 넣어 주세요."
     ],
     "brandingSocialsTitle": "저희 SNS로 홍보할 소재에는:",
@@ -389,49 +389,49 @@ export default {
       "저희 SNS로 홍보하는 이벤트 소재의 경우, 인물 사진은 그분이 이벤트의 메인 연사·공연자·주인공이거나 상영될 영화의 스틸 컷일 때만 받고 있어요.",
       "소재에는 영어와 베트남어를 모두(그리고 이벤트에 맞는 다른 언어도) 넣어 주시면 정말 좋아요. 그리고 베트남어에는 성조 기호를 정확히 붙여 주세요(“86 Mai Thuc Lan”이 아니라 “86 Mai Thúc Lân”이에요)."
     ],
-    "promoteTitle": "REALITY가 홍보를 돕는 방법",
-    "promoteIntro": "REALITY에서 열리는 모든 이벤트가 잘되길 바라는 건 당연하고, 그렇게 되도록 저희도 힘을 보태고 싶어요.",
+    "promoteTitle": "Reality가 홍보를 돕는 방법",
+    "promoteIntro": "Reality에서 열리는 모든 이벤트가 잘되길 바라는 건 당연하고, 그렇게 되도록 저희도 힘을 보태고 싶어요.",
     "promoteWeTitle": "저희가 할 수 있는 일:",
     "promoteWe": [
-      "공개 이벤트의 포스터를 REALITY 하우스 스타일로 기꺼이 만들어 드려요. 저희 SNS 채널에 쓰는 용도지만, 원하시면 여러분 채널에서도 쓰세요! 관련 비주얼 소재(로고, 아트 등)를 이벤트 최소 일주일 전까지 보내 주세요.",
+      "공개 이벤트의 포스터를 Reality 하우스 스타일로 기꺼이 만들어 드려요. 저희 SNS 채널에 쓰는 용도지만, 원하시면 여러분 채널에서도 쓰세요! 관련 비주얼 소재(로고, 아트 등)를 이벤트 최소 일주일 전까지 보내 주세요.",
       "여러분의 이벤트를 저희 캘린더와 저희가 올리는 다른 이벤트 캘린더에 올리고, Facebook 이벤트를 만들고, 활발한 WhatsApp 커뮤니티에도 소식을 전할게요.",
       "저희를 태그한 Instagram 스토리는 리포스트하고, 초대해 주신 게시물에는 저희 피드에 맞는 선에서 ‘협업’해요. (예를 들어 하루에 스토리를 20개 올리신다면, 몇 개는 리포스트하고 몇 개는 건너뛸 거예요)"
     ],
     "promoteYouTitle": "여러분이 해 주시면 좋은 일:",
     "promoteYou": [
       "관심 있어 할 만한 Facebook 그룹, WhatsApp 그룹, 다른 SNS 채널에 이벤트를 올려 주세요.",
-      "엽서나 전단을 인쇄한다면 어디든 붙이고 놓아 주시고, REALITY에도 조금 남겨 주세요. 매장에서도 함께 알릴 수 있게요.",
+      "엽서나 전단을 인쇄한다면 어디든 붙이고 놓아 주시고, Reality에도 조금 남겨 주세요. 매장에서도 함께 알릴 수 있게요.",
       "함께 알릴 다른 아이디어가 떠오르면 언제든 제안해 주세요! 매주 많은 공개 이벤트를 열다 보니 여력이 아주 넉넉하지는 않지만, 저희가 할 수 있는 범위의 일이라면 기꺼이 도울게요."
     ],
     "checklistTitle": "이벤트 체크리스트",
     "checklistBody": "제안할 준비가 되셨나요?",
-    "ctaTitle": "다음 단계는 REALITY 이벤트 제안 폼 작성이에요.",
+    "ctaTitle": "다음 단계는 Reality 이벤트 제안 폼 작성이에요.",
     "ctaButton": "제안 폼 작성하기",
     "crossRefs": {
-      "promote": "REALITY가 홍보를 돕는 방법",
+      "promote": "Reality가 홍보를 돕는 방법",
       "branding": "브랜드 가이드라인"
     }
   },
   "hostGuide": {
     "title": "호스트 가이드",
-    "message": "REALITY 이벤트 호스트 가이드. 곧 공개해요.",
-    "backButton": "REALITY로 돌아가기"
+    "message": "Reality 이벤트 호스트 가이드. 곧 공개해요.",
+    "backButton": "Reality로 돌아가기"
   },
   "skipLink": "본문으로 건너뛰기",
   "langMenuLabel": "언어",
-  "backHome": "REALITY 홈으로 돌아가기",
+  "backHome": "Reality 홈으로 돌아가기",
   "a11y": {
-    "home": "REALITY 홈",
+    "home": "Reality 홈",
     "menu": "사이트 메뉴",
     "openMenu": "메뉴 열기",
     "closeMenu": "메뉴 닫기",
     "whatsapp": "WhatsApp 커뮤니티 참여하기",
     "instagram": "Instagram에서 팔로우하기",
     "facebook": "Facebook에서 팔로우하기",
-    "mapTitle": "REALITY 지도, 86 Mai Thúc Lân",
+    "mapTitle": "Reality 지도, 86 Mai Thúc Lân",
     "openImage": "사진 열기",
     "closeImage": "사진 닫기",
-    "galleryImage": "REALITY — 공간 사진",
+    "galleryImage": "Reality — 공간 사진",
     "prevSlide": "이전 슬라이드",
     "nextSlide": "다음 슬라이드",
     "goToSlide": "{n}번 슬라이드로 이동",
@@ -444,7 +444,7 @@ export default {
     "stayInTouch": "소식 받기",
     "joinCommunity": "커뮤니티 참여",
     "scanWA": "스캔해서 WhatsApp 참여하기",
-    "qrAlt": "QR 코드: REALITY WhatsApp 커뮤니티 참여",
+    "qrAlt": "QR 코드: Reality WhatsApp 커뮤니티 참여",
     "counting": "이 사이트는 방문 수와 탭 수만 셉니다. 쿠키는 쓰지 않아요."
   },
   "visit": {
@@ -470,20 +470,20 @@ export default {
     "day": "낮",
     "night": "밤"
   },
-  "heroPrefix": "REALITY 다낭 —",
+  "heroPrefix": "Reality 다낭 —",
   "faq": {
-    "whatQ": "REALITY에서는 어떤 이벤트가 열리나요?",
-    "whatA": "거의 매일 낮과 밤에 뭔가가 열려요: 라이브 음악, 오픈 마이크와 루프탑 어쿠스틱 잼, 펍 퀴즈, 보드게임 나이트, 체스 나이트, 필름 클럽과 단편영화 상영, 노래방, 언어 교환과 문화 클럽(베트남인·외국인 교류 모임, 프랑스어·중국어 클럽), 댄스 클래스, 강연, 워크숍, 그리고 아트 전시. 최신 일정은 REALITY 앱에서 볼 수 있어요:",
-    "freeQ": "REALITY 이벤트는 무료인가요?",
-    "freeA": "대부분의 이벤트는 무료예요. 공간을 응원하는 의미로 음료 한 잔 주문해 주세요. 입장료가 있거나 사전 등록이 필요한 이벤트도 있는데, 주간 일정표와 포스터, 그리고 REALITY 앱의 각 이벤트 페이지에 표시해 둬요.",
-    "hoursQ": "REALITY 영업시간은 어떻게 되나요?",
-    "hoursA": "REALITY는 주말 포함 매일 11:00부터 새벽 2:00까지 영업해요. 3층 루프탑 파티오는 자정에 닫아요.",
-    "whereQ": "REALITY는 다낭 어디에 있나요?",
+    "whatQ": "Reality에서는 어떤 이벤트가 열리나요?",
+    "whatA": "거의 매일 낮과 밤에 뭔가가 열려요: 라이브 음악, 오픈 마이크와 루프탑 어쿠스틱 잼, 펍 퀴즈, 보드게임 나이트, 체스 나이트, 필름 클럽과 단편영화 상영, 노래방, 언어 교환과 문화 클럽(베트남인·외국인 교류 모임, 프랑스어·중국어 클럽), 댄스 클래스, 강연, 워크숍, 그리고 아트 전시. 최신 일정은 Reality 앱에서 볼 수 있어요:",
+    "freeQ": "Reality 이벤트는 무료인가요?",
+    "freeA": "대부분의 이벤트는 무료예요. 공간을 응원하는 의미로 음료 한 잔 주문해 주세요. 입장료가 있거나 사전 등록이 필요한 이벤트도 있는데, 주간 일정표와 포스터, 그리고 Reality 앱의 각 이벤트 페이지에 표시해 둬요.",
+    "hoursQ": "Reality 영업시간은 어떻게 되나요?",
+    "hoursA": "Reality는 주말 포함 매일 11:00부터 새벽 2:00까지 영업해요. 3층 루프탑 파티오는 자정에 닫아요.",
+    "whereQ": "Reality는 다낭 어디에 있나요?",
     "whereA": "86 Mai Thúc Lân, 다낭, 베트남 — 미케 해변(Mỹ Khê) 근처 미안(Mỹ An) 지역이에요. 1층 카페와 라운지, 2층 이벤트 공간과 라운지, 3층 루프탑 파티오까지 세 개 층이 있어요.",
-    "hostA": "홈페이지 ‘이벤트 열기’의 이벤트 제안 양식으로 아이디어를 보내 주세요. 공개 커뮤니티 이벤트라면 공간 예약과 세팅, 장비 준비, 홍보까지 함께 도와드려요. 손님들이 음료를 주문해 주시기만 부탁드려요. 입장료가 있는 공개 이벤트는 공간을 대관하거나 입장 수익을 REALITY와 50/50으로 나눠요. 방 전체를 예약하는 비공개·영리 이벤트는 시간당 대관료가 있어요. 먼저 이벤트 가이드라인을 읽어 주세요:",
-    "rentQ": "비공개 행사를 위해 REALITY 공간을 대관할 수 있나요?",
+    "hostA": "홈페이지 ‘이벤트 열기’의 이벤트 제안 양식으로 아이디어를 보내 주세요. 공개 커뮤니티 이벤트라면 공간 예약과 세팅, 장비 준비, 홍보까지 함께 도와드려요. 손님들이 음료를 주문해 주시기만 부탁드려요. 입장료가 있는 공개 이벤트는 공간을 대관하거나 입장 수익을 Reality와 50/50으로 나눠요. 방 전체를 예약하는 비공개·영리 이벤트는 시간당 대관료가 있어요. 먼저 이벤트 가이드라인을 읽어 주세요:",
+    "rentQ": "비공개 행사를 위해 Reality 공간을 대관할 수 있나요?",
     "rentA": "네. 방 전체를 예약하거나 상업적인 상품·서비스를 소개하는 경우, 방과 시간대에 따라 시간당 대관료가 있어요. 시간당 요금(단위: 천 동, ₫):",
-    "petsQ": "REALITY에 강아지나 반려동물을 데려가도 되나요?"
+    "petsQ": "Reality에 강아지나 반려동물을 데려가도 되나요?"
   },
   // THE DECK — the home page (23.11.26). Mirrors the "deck" block in en.js
   // key for key. Drafted by Claude 23.11.26; not yet read by a native speaker.
@@ -547,8 +547,8 @@ export default {
       "floor": "{n}층",
       "street": "지상층",
       "playing": "지금 재생 중",
-      "appTitle": "REALITY 웹앱",
-      "appBody": "앞으로 열리는 모든 이벤트는 REALITY 웹앱에 있어요. 전체 캘린더와 모든 이벤트 상세 정보까지.",
+      "appTitle": "Reality 웹앱",
+      "appBody": "앞으로 열리는 모든 이벤트는 Reality 웹앱에 있어요. 전체 캘린더와 모든 이벤트 상세 정보까지.",
       "appCta": "웹앱 열기"
     },
     "first": {
@@ -564,11 +564,11 @@ export default {
         },
         {
           "t": "하고 싶은 대로",
-          "b": "이벤트에 참여하고, 파티오에서 포켓볼을 치고, 일도 좀 하고, 사람들도 만나 보세요. REALITY는 이곳에 있는 사람들을 비추는 거울이에요."
+          "b": "이벤트에 참여하고, 파티오에서 포켓볼을 치고, 일도 좀 하고, 사람들도 만나 보세요. Reality는 이곳에 있는 사람들을 비추는 거울이에요."
         }
       ],
       "joinQ": "그냥 가서 참여해도 되나요?",
-      "joinA": "네! 아는 사람이 없어도 많은 사람을 만날 수 있어요. 이벤트에 참여하거나, 바에 자리를 잡거나, 그냥 인사만 건네도 돼요. REALITY에는 세 가지 미션이 있어요:",
+      "joinA": "네! 아는 사람이 없어도 많은 사람을 만날 수 있어요. 이벤트에 참여하거나, 바에 자리를 잡거나, 그냥 인사만 건네도 돼요. Reality에는 세 가지 미션이 있어요:",
       "joinB": "그리고 이 미션이 좋다고 느끼는 분들이 주로 모여요.",
       "joinC": "이벤트에 대해서는 {calendar}에서 이벤트별 조건(사전 등록, 입장료 등)이 있는지 확인해 주세요. 궁금한 점이 있으면 {whatsapp} 등에 참여해 주세요.",
       "joinCalendar": "전체 캘린더",
@@ -603,7 +603,7 @@ export default {
       "count": "모금 {n}회",
       "short": "모금",
       "raised": "이곳에서 모금한 금액 {total}",
-      "lede": "REALITY에서 열린 모금 행사와 기부금이 전달된 곳.",
+      "lede": "Reality에서 열린 모금 행사와 기부금이 전달된 곳.",
       "fundraiser": "모금 행사",
       "last": "최근: {title} · {date}",
       "givenTo": "전달처",
@@ -664,8 +664,8 @@ export default {
     "connect": {
       "ways": "링크 {n}개",
       "app": "웹앱",
-      "webappTitle": "REALITY 웹앱",
-      "webapp": "REALITY 웹앱을 확인해 보세요 - 전체 캘린더 + 모든 이벤트 상세 정보가 있어요.",
+      "webappTitle": "Reality 웹앱",
+      "webapp": "Reality 웹앱을 확인해 보세요 - 전체 캘린더 + 모든 이벤트 상세 정보가 있어요.",
       "webappCta": "웹앱 열기",
       "email": "이메일 보내기",
       "social": "Instagram + Facebook"
@@ -681,12 +681,12 @@ export default {
     "langs": "다른 언어"
   },
   "seo": {
-    "homeTitle": "REALITY 다낭 — 카페, 칵테일 바 & 커뮤니티 공간",
+    "homeTitle": "Reality 다낭 — 카페, 칵테일 바 & 커뮤니티 공간",
     "homeDescription": "다낭 86 Mai Thúc Lân의 낮에는 카페, 밤에는 칵테일 바인 커뮤니티 공간. 라이브 음악, 펍 퀴즈, 언어 교환, 오픈 마이크, 보드게임 이벤트. 매일 11:00–2:00 영업.",
-    "notFoundTitle": "페이지를 찾을 수 없어요 — REALITY 다낭",
-    "guidelinesTitle": "이벤트 & 브랜드 가이드라인 — REALITY 다낭",
-    "guidelinesDescription": "REALITY 다낭에서 이벤트를 열기 위한 가이드라인 — 기본 규칙, 공개·대관 이벤트, 브랜드 가이드라인 안내.",
-    "hostGuideTitle": "호스트 가이드 — REALITY",
-    "hostGuideDescription": "REALITY 다낭에서 이벤트를 잘 여는 법을 담은 가이드 — 곧 공개돼요."
+    "notFoundTitle": "페이지를 찾을 수 없어요 — Reality 다낭",
+    "guidelinesTitle": "이벤트 & 브랜드 가이드라인 — Reality 다낭",
+    "guidelinesDescription": "Reality 다낭에서 이벤트를 열기 위한 가이드라인 — 기본 규칙, 공개·대관 이벤트, 브랜드 가이드라인 안내.",
+    "hostGuideTitle": "호스트 가이드 — Reality",
+    "hostGuideDescription": "Reality 다낭에서 이벤트를 잘 여는 법을 담은 가이드 — 곧 공개돼요."
   }
 };

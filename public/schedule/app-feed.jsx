@@ -18,7 +18,7 @@ async function fetchFeedRows(range){
   if(!RCloud || !RCloud.fetchFeed) throw new Error('Cloud client unavailable.');
   const w = a_feedWindow(range);
   const fd = await RCloud.fetchFeed({ from:w.from, to:w.to });
-  if(!fd || !Array.isArray(fd.events)) throw new Error('The REALITY feed could not be reached.');
+  if(!fd || !Array.isArray(fd.events)) throw new Error('The Reality feed could not be reached.');
   const built = a_buildFeed(fd, { locations:A_LOCS, range, makeId:a_uid });
   return { rows:built.events, errors:built.errors, total:fd.events.length };
 }

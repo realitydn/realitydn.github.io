@@ -11,24 +11,24 @@ A key missing from 'vi' falls back to English rather than breaking the build.
 STRINGS = {
     'en': {
         'html_lang': 'en',
-        'doc_title': 'REALITY in numbers: {total} events since {opened}',
+        'doc_title': 'Reality in numbers: {total} events since {opened}',
         'meta_description': (
-            'REALITY, a café, bar and community space at 86 Mai Thúc Lân, Đà Nẵng, has hosted '
+            'Reality, a café, bar and community space at 86 Mai Thúc Lân, Đà Nẵng, has hosted '
             '{total} events since it opened on {opened}: {last30} in the last 30 days, from '
             '{series} different series and one-offs. Updated every week.'),
-        'og_title': 'REALITY in numbers',
-        'kicker': 'REALITY in numbers',
-        'home_label': 'REALITY home page',
+        'og_title': 'Reality in numbers',
+        'kicker': 'Reality in numbers',
+        'home_label': 'Reality home page',
         'lang_label': 'Language',
         'to_dark': 'Switch to dark mode',
         'to_light': 'Switch to light mode',
         'lead': (
-            'REALITY is a café, bar and community space at 86 Mai Thúc Lân, Đà Nẵng. '
+            'Reality is a café, bar and community space at 86 Mai Thúc Lân, Đà Nẵng. '
             'Since it opened on {opened}, it has hosted {total} events: {last30} in the last '
             '30 days, with something on {active_days} of those 30 days. They come from '
             '{series} different series and one-offs, and {running} series are running now.'),
         'lead_every': (
-            'REALITY is a café, bar and community space at 86 Mai Thúc Lân, Đà Nẵng. '
+            'Reality is a café, bar and community space at 86 Mai Thúc Lân, Đà Nẵng. '
             'Since it opened on {opened}, it has hosted {total} events: {last30} in the last '
             '30 days, with something on every one of those days. They come from '
             '{series} different series and one-offs, and {running} series are running now.'),
@@ -191,7 +191,7 @@ STRINGS = {
 
         # method
         'method_title': 'How this was counted',
-        'method_note': ('Everything on REALITY’s calendar in the period: Google Calendar before '
+        'method_note': ('Everything on Reality’s calendar in the period: Google Calendar before '
                         '8.6.26, and the webapp’s public events feed since then. Non-events (happy '
                         'hours, closures, cancellations) and stacked duplicates are taken out, and '
                         'title variants of one series count as that series.'),
@@ -213,15 +213,15 @@ STRINGS = {
         'fold_close': 'Close',
 
         'footer_method': (
-            'Counted from REALITY’s own calendar: Google Calendar before 8.6.26, and the '
+            'Counted from Reality’s own calendar: Google Calendar before 8.6.26, and the '
             'webapp’s public events feed since then. Private parties count in the totals but '
             'aren’t named here.'),
         'footer_updated': 'Updated every week. Figures to {d}.',
         'footer_data': 'The same numbers as data',
 
-        'dataset_name': 'REALITY events, counted',
+        'dataset_name': 'Reality events, counted',
         'dataset_description': (
-            'Weekly counts of the events held at REALITY, 86 Mai Thúc Lân, Đà Nẵng, since it '
+            'Weekly counts of the events held at Reality, 86 Mai Thúc Lân, Đà Nẵng, since it '
             'opened on 26 May 2025: totals, the trailing 30-day count, series running and '
             'events by kind.'),
 
@@ -236,27 +236,27 @@ STRINGS = {
 
     'vi': {
         'html_lang': 'vi',
-        'doc_title': 'REALITY qua những con số: {total} sự kiện kể từ {opened}',
+        'doc_title': 'Reality qua những con số: {total} sự kiện kể từ {opened}',
         'meta_description': (
-            'REALITY, quán cà phê, quán bar và không gian cộng đồng tại 86 Mai Thúc Lân, '
+            'Reality, quán cà phê, quán bar và không gian cộng đồng tại 86 Mai Thúc Lân, '
             'Đà Nẵng, đã tổ chức {total} sự kiện kể từ ngày mở cửa {opened}: {last30} sự kiện '
             'trong 30 ngày qua, thuộc {series} chuỗi và sự kiện một lần khác nhau. '
             'Cập nhật hằng tuần.'),
-        'og_title': 'REALITY qua những con số',
-        'kicker': 'REALITY qua những con số',
-        'home_label': 'Trang chủ REALITY',
+        'og_title': 'Reality qua những con số',
+        'kicker': 'Reality qua những con số',
+        'home_label': 'Trang chủ Reality',
         'lang_label': 'Ngôn ngữ',
         'to_dark': 'Chuyển sang giao diện tối',
         'to_light': 'Chuyển sang giao diện sáng',
         'lead': (
-            'REALITY là quán cà phê, quán bar và không gian cộng đồng tại 86 Mai Thúc Lân, '
-            'Đà Nẵng. Từ ngày mở cửa {opened} đến nay, REALITY đã tổ chức {total} sự kiện: '
+            'Reality là quán cà phê, quán bar và không gian cộng đồng tại 86 Mai Thúc Lân, '
+            'Đà Nẵng. Từ ngày mở cửa {opened} đến nay, Reality đã tổ chức {total} sự kiện: '
             '{last30} sự kiện trong 30 ngày qua, và {active_days} trên 30 ngày đó có sự kiện. '
             'Các sự kiện thuộc {series} chuỗi và sự kiện một lần khác nhau, và hiện có '
             '{running} chuỗi đang diễn ra.'),
         'lead_every': (
-            'REALITY là quán cà phê, quán bar và không gian cộng đồng tại 86 Mai Thúc Lân, '
-            'Đà Nẵng. Từ ngày mở cửa {opened} đến nay, REALITY đã tổ chức {total} sự kiện: '
+            'Reality là quán cà phê, quán bar và không gian cộng đồng tại 86 Mai Thúc Lân, '
+            'Đà Nẵng. Từ ngày mở cửa {opened} đến nay, Reality đã tổ chức {total} sự kiện: '
             '{last30} sự kiện trong 30 ngày qua, và ngày nào trong 30 ngày đó cũng có sự kiện. '
             'Các sự kiện thuộc {series} chuỗi và sự kiện một lần khác nhau, và hiện có '
             '{running} chuỗi đang diễn ra.'),
@@ -405,7 +405,7 @@ STRINGS = {
         'most_note': '25 chuỗi diễn ra nhiều lần nhất kể từ ngày mở cửa.',
 
         'method_title': 'Cách tính',
-        'method_note': ('Mọi mục trên lịch của REALITY trong khoảng thời gian này: Google Calendar '
+        'method_note': ('Mọi mục trên lịch của Reality trong khoảng thời gian này: Google Calendar '
                         'trước 8.6.26, và nguồn sự kiện công khai của webapp từ đó đến nay. Những '
                         'mục không phải sự kiện (happy hour, ngày đóng cửa, sự kiện bị huỷ) và các '
                         'mục trùng lặp được bỏ ra, còn các tiêu đề khác nhau của cùng một chuỗi '
@@ -427,15 +427,15 @@ STRINGS = {
         'fold_close': 'Đóng',
 
         'footer_method': (
-            'Đếm từ lịch của chính REALITY: Google Calendar trước 8.6.26, và nguồn sự kiện '
+            'Đếm từ lịch của chính Reality: Google Calendar trước 8.6.26, và nguồn sự kiện '
             'công khai của webapp từ đó đến nay. Tiệc riêng có trong tổng số nhưng không '
             'được nêu tên ở đây.'),
         'footer_updated': 'Cập nhật hằng tuần. Số liệu tính đến {d}.',
         'footer_data': 'Cùng số liệu, dạng dữ liệu',
 
-        'dataset_name': 'Sự kiện tại REALITY, qua những con số',
+        'dataset_name': 'Sự kiện tại Reality, qua những con số',
         'dataset_description': (
-            'Số liệu hằng tuần về các sự kiện tại REALITY, 86 Mai Thúc Lân, Đà Nẵng, kể từ '
+            'Số liệu hằng tuần về các sự kiện tại Reality, 86 Mai Thúc Lân, Đà Nẵng, kể từ '
             'ngày mở cửa 26.5.25: tổng số, số sự kiện trong 30 ngày gần nhất, các chuỗi đang '
             'diễn ra và sự kiện theo thể loại.'),
 

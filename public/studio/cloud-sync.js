@@ -205,8 +205,8 @@ function cloudState(auth, issues, draftIssue){
     const who = auth.lapsed.email ? ' ('+auth.lapsed.email+')' : '';
     return { cls:'error', label:'Signed out', act:'signin',
       tip: (auth.lapsed.reason==='rejected'
-        ? 'The REALITY hub stopped accepting this sign-in'+who+', so nothing has gone to the cloud since.'
-        : 'The sign-in to the REALITY hub'+who+' ran out (it lasts 12 hours), so nothing has gone to the cloud since.')
+        ? 'The Reality hub stopped accepting this sign-in'+who+', so nothing has gone to the cloud since.'
+        : 'The sign-in to the Reality hub'+who+' ran out (it lasts 12 hours), so nothing has gone to the cloud since.')
         +' Everything is still saved in this browser. Sign in again and it catches up.' };
   }
   if(!auth || !auth.signedIn) return null;
@@ -234,7 +234,7 @@ function cloudState(auth, issues, draftIssue){
   if(auth.soon){
     const ends = auth.expiresAt ? new Date(auth.expiresAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) : '';
     return { cls:'fallback', label:'Sign-in ends in '+(auth.mins||0)+' min', act:'signin',
-      tip: 'The sign-in to the REALITY hub ends'+(ends? ' at '+ends : ' soon')+'. Sign in again now to keep syncing without a gap.' };
+      tip: 'The sign-in to the Reality hub ends'+(ends? ' at '+ends : ' soon')+'. Sign in again now to keep syncing without a gap.' };
   }
   return null;
 }

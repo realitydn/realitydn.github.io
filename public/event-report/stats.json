@@ -238,7 +238,7 @@
       "name": "Arts, Film, Music",
       "nameVi": "Nghệ thuật, Phim, Âm nhạc",
       "hex": "#18a7e0",
-      "events": 631
+      "events": 630
     },
     {
       "key": "language",
@@ -266,7 +266,7 @@
       "name": "Other",
       "nameVi": "Khác",
       "hex": "#0d0905",
-      "events": 73
+      "events": 74
     }
   ]
 }

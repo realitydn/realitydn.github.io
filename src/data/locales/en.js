@@ -12,7 +12,7 @@ export default {
   "heroTitle": "coffee / cocktails / community",
   "heroSub": "We're on a mission to become the easiest place in Đà Nẵng to make friends.",
   "heroPhotos": {
-    "label": "Photos of REALITY",
+    "label": "Photos of Reality",
     "pause": "Pause the photos",
     "play": "Play the photos",
     "photo": "Photo {n} of {total}"
@@ -62,7 +62,7 @@ export default {
     "navPrivate": "Private / Paid",
     "navArt": "Art Show",
     "welcomeTitle": "Do I need to know anyone to join events?",
-    "welcomeBody": "You don't need to know anyone to join, and you will certainly meet other people! We have 3 missions at REALITY:",
+    "welcomeBody": "You don't need to know anyone to join, and you will certainly meet other people! We have 3 missions at Reality:",
     "welcomeMissions": [
       "To become the easiest place to make friends in Đà Nẵng.",
       "To be a platform for communities.",
@@ -92,8 +92,8 @@ export default {
     "publicTitle": "For Public Community Events",
     "publicRules": [
       "We can work with you to reserve the amount of space needed for your event, and help set up the space and equipment to facilitate your planned activities.",
-      "For event materials and announcements, we're happy to help spread the word and collaborate on online marketing (see: How REALITY Can Help with Promotion). Please follow our brand guidelines below so we can help spread the word, and please make sure to include something along the lines of \"Please buy a drink from REALITY to support the business!\" in event descriptions so that guests aren't surprised or feel like they got tricked into something.",
-      "If you're holding a public event that has an entry fee, you can either rent the space (as detailed in the section below), or split the cost of entry with REALITY 50/50.",
+      "For event materials and announcements, we're happy to help spread the word and collaborate on online marketing (see: How Reality Can Help with Promotion). Please follow our brand guidelines below so we can help spread the word, and please make sure to include something along the lines of \"Please buy a drink from Reality to support the business!\" in event descriptions so that guests aren't surprised or feel like they got tricked into something.",
+      "If you're holding a public event that has an entry fee, you can either rent the space (as detailed in the section below), or split the cost of entry with Reality 50/50.",
       "Please arrive at least 15 minutes before the event to help facilitate setup—ensure the tables and chairs are arranged as you need, ensure the right cords are there to connect with the projector or speakers, etc."
     ],
     "publicCTA": "Propose an Event",
@@ -137,9 +137,9 @@ export default {
     "artGuidelinesLabel": "Guidelines",
     "artGuidelines": [
       "Due to the amount of work involved in hanging art, producing online and physical marketing, and scheduling for opening parties, we strongly preference shows that can stay up for a full month.",
-      "We ask for a 30% commission on pieces sold at REALITY.",
+      "We ask for a 30% commission on pieces sold at Reality.",
       "Due to the mores of our beloved Việt Nam, there are some subject matters that are difficult or impossible for us to show.",
-      "We cannot warranty or ensure the work hung at REALITY, though so far we have an excellent track record of respectful guests and undamaged art.",
+      "We cannot warranty or ensure the work hung at Reality, though so far we have an excellent track record of respectful guests and undamaged art.",
       "We do accept queries for group shows so long as there is a clear curator or point of contact; interfacing with potentially dozens of artists at once far exceeds our bandwidth."
     ],
     "artCTA": "Propose an Exhibition",
@@ -155,11 +155,11 @@ export default {
   "darkTitle": "Come find out.",
   "galleryTitle": "Gallery",
   "joinWA": "Join our WhatsApp Community",
-  "waBlurb": "Know what's happening at REALITY—events, last-minute meetups, and updates.",
+  "waBlurb": "Know what's happening at Reality—events, last-minute meetups, and updates.",
   "cal": {
     "eyebrow": "What's on",
-    "title": "Upcoming at REALITY",
-    "intro": "REALITY is a café by day, cocktail bar by night and community space at 86 Mai Thúc Lân in Mỹ An, in the An Thượng area of Đà Nẵng, near Mỹ Khê beach. Every week there's a pub quiz, language exchanges, an open mic, board game nights and film club, plus talks, workshops and art shows. Most events are free, and newcomers are always welcome.",
+    "title": "Upcoming at Reality",
+    "intro": "Reality is a café by day, cocktail bar by night and community space at 86 Mai Thúc Lân in Mỹ An, in the An Thượng area of Đà Nẵng, near Mỹ Khê beach. Every week there's a pub quiz, language exchanges, an open mic, board game nights and film club, plus talks, workshops and art shows. Most events are free, and newcomers are always welcome.",
     "loading": "Loading what's on…",
     "empty": "No events scheduled right now — check our socials for what's on.",
     "errorTitle": "Couldn't load the calendar",
@@ -171,16 +171,16 @@ export default {
     "tonight": "Tonight",
     "posterAlt": "{title} — poster",
     "skip": "Skip the rest of the calendar",
-    "fallbackTitle": "REALITY event",
+    "fallbackTitle": "Reality event",
     "hostedBy": "Hosted by {name}",
     "everyWeekday": "Every {weekday}"
   },
   "eventOverlay": {
-    "openInApp": "Open in the REALITY webapp",
+    "openInApp": "Open in the Reality webapp",
     "close": "Close"
   },
   "getApp": {
-    "title": "The REALITY webapp",
+    "title": "The Reality webapp",
     "blurb": "The full calendar, with RSVPs and reminders.",
     "cta": "Open the webapp",
     "button": "Webapp"
@@ -212,7 +212,7 @@ export default {
     "contactPlaceholder": "WhatsApp number or Instagram handle",
     "publicLinksToggle": "Add a public link to your group or social media",
     "publicLinksLabel": "Public links",
-    "publicLinksHelp": "It will be listed with your event description on REALITY's calendar, so guests can look you up and find your community. Your contact details above stay private — only these links are shown.",
+    "publicLinksHelp": "It will be listed with your event description on Reality's calendar, so guests can look you up and find your community. Your contact details above stay private — only these links are shown.",
     "publicLinksPlaceholder": "instagram.com/yourgroup, a WhatsApp group invite, your website…",
     "publicLinksAdd": "Add another link",
     "publicLinksRemove": "Remove this link",
@@ -297,13 +297,13 @@ export default {
     "workLinkPlaceholder": "https://...",
     "publicLinksToggle": "Add a public link to your page or social media",
     "publicLinksLabel": "Public links",
-    "publicLinksHelp": "It will be listed with your exhibition on REALITY's calendar, so visitors can look you up and follow your work. Your contact details and portfolio link above stay private — only these links are shown.",
+    "publicLinksHelp": "It will be listed with your exhibition on Reality's calendar, so visitors can look you up and follow your work. Your contact details and portfolio link above stay private — only these links are shown.",
     "publicLinksPlaceholder": "instagram.com/yourname, your website…",
     "publicLinksAdd": "Add another link",
     "publicLinksRemove": "Remove this link",
     "showDescription": "Tell us about the show you have in mind",
     "showDescriptionPlaceholder": "Include: title, media, subject, # of pieces, size, and whether it's for sale or exhibition",
-    "showAreasLabel": "What areas of REALITY?",
+    "showAreasLabel": "What areas of Reality?",
     "showAreas": {
       "floor1": "First floor",
       "floor2l": "Second floor lounge",
@@ -341,8 +341,8 @@ export default {
     "fallbackMessage": "If you continue to have issues, please reach out via"
   },
   "eventGuidelines": {
-    "title": "REALITY Events Guidelines",
-    "subtitle": "Thank you for reaching out to REALITY about hosting your event here!",
+    "title": "Reality Events Guidelines",
+    "subtitle": "Thank you for reaching out to Reality about hosting your event here!",
     "intro": "We have a few different rules and requirements we need to follow to ensure the accessibility of the space, and the success of events for us and you and guests and neighbors and whoever else.",
     "generalRulesTitle": "General Rules",
     "generalRules": [
@@ -366,8 +366,8 @@ export default {
     "publicEventsTitle": "For Public Community Events",
     "publicEvents": [
       "We can work with you to reserve the amount of space needed for your event, and help set up the space and equipment to facilitate your planned activities.",
-      "For event materials and announcements, we're happy to help spread the word and collaborate on online marketing (see: How REALITY Can Help with Promotion). Please follow our brand guidelines below so we can help spread the word, and please make sure to include something along the lines of \"Please buy a drink from REALITY to support the business!\" in event descriptions so that guests aren't surprised or feel like they got tricked into something.",
-      "If you're holding a public event that has an entry fee, you can either rent the space (as detailed in the section below), or split the cost of entry with REALITY 50/50.",
+      "For event materials and announcements, we're happy to help spread the word and collaborate on online marketing (see: How Reality Can Help with Promotion). Please follow our brand guidelines below so we can help spread the word, and please make sure to include something along the lines of \"Please buy a drink from Reality to support the business!\" in event descriptions so that guests aren't surprised or feel like they got tricked into something.",
+      "If you're holding a public event that has an entry fee, you can either rent the space (as detailed in the section below), or split the cost of entry with Reality 50/50.",
       "Please arrive at least 15 minutes before the event to help facilitate setup–ensure the tables and chairs are arranged as you need, ensure the right cords are there to connect with the projector or speakers, etc."
     ],
     "privateEventsTitle": "For Private or For-Profit Events",
@@ -377,13 +377,13 @@ export default {
     ],
     "classesTitle": "For Classes",
     "classes": [
-      "While we can't guarantee private space for classes without room rental, we do welcome teachers to hold regular classes in our space. Please talk to a member of management to discuss your needs and figure out if REALITY is a good fit for them."
+      "While we can't guarantee private space for classes without room rental, we do welcome teachers to hold regular classes in our space. Please talk to a member of management to discuss your needs and figure out if Reality is a good fit for them."
     ],
     "brandingTitle": "Branding Guidelines",
     "brandingIntro": "As we hold a variety of events from a multitude of communities, we need to maintain a strong visual and brand identity so as not to become diluted.",
     "brandingMaterialsTitle": "For your materials:",
     "brandingMaterials": [
-      "For materials you distribute, please refer to and stylize REALITY as \"REALITY\", \"REALITY - Đà Nẵng\" (including diacritics), \"REALITY - cafe / bar / spaces\", or \"REALITY - coffee / cocktails / community\" if you're feeling like a really long one.",
+      "For materials you distribute, please refer to and stylize Reality as \"Reality\", \"Reality - Đà Nẵng\" (including diacritics), \"Reality - cafe / bar / spaces\", or \"Reality - coffee / cocktails / community\" if you're feeling like a really long one.",
       "Please incorporate our logo into any visual assets you produce for your event."
     ],
     "brandingSocialsTitle": "For materials we promote through our socials:",
@@ -391,8 +391,8 @@ export default {
       "For event materials we promote through our socials, we accept photographs of people only if they are the featured speaker/performer/subject of the event or in the case of stills from a film that will be shown.",
       "We strongly prefer materials include both English and Vietnamese text (and any other appropriate language for the event), and for Vietnamese to be presented with proper diacritical marks (\"86 Mai Thúc Lân\" not \"86 Mai Thuc Lan\")."
     ],
-    "promoteTitle": "How REALITY Can Help with Promotion",
-    "promoteIntro": "We, of course, want every event at REALITY to be a success, and we want to help make them so.",
+    "promoteTitle": "How Reality Can Help with Promotion",
+    "promoteIntro": "We, of course, want every event at Reality to be a success, and we want to help make them so.",
     "promoteWeTitle": "The ways we can help:",
     "promoteWe": [
       "We are happy to make a poster for your public event in our own house style to be used on our own social channels (and yours, if you like!). Just send us any relevant visual assets (logo, art, etc.) at least a week before your event.",
@@ -402,38 +402,38 @@ export default {
     "promoteYouTitle": "The ways you can help:",
     "promoteYou": [
       "Post the event to relevant Facebook groups, WhatsApp Groups, and other social channels you think would be interested.",
-      "If you choose to print postcards or flyers, please post them wherever, and leave some at REALITY so we can reinforce the awareness there.",
+      "If you choose to print postcards or flyers, please post them wherever, and leave some at Reality so we can reinforce the awareness there.",
       "If you think of other ways we could collaborate to help spread awareness, please pitch us! We host a lot of public events per week, so our bandwidth is somewhat limited, but if there's something we can do and it's within our means, we'd love to help."
     ],
     "checklistTitle": "Event Checklist",
     "checklistBody": "Ready to make your proposal?",
-    "ctaTitle": "Next step is to fill out the REALITY Events Proposal Form.",
+    "ctaTitle": "Next step is to fill out the Reality Events Proposal Form.",
     "ctaButton": "Fill out the proposal form",
     "crossRefs": {
-      "promote": "How REALITY Can Help with Promotion",
+      "promote": "How Reality Can Help with Promotion",
       "branding": "brand guidelines"
     }
   },
   "hostGuide": {
     "title": "Host Guide",
-    "message": "A guide to hosting at REALITY. Coming soon.",
-    "backButton": "Go back to REALITY"
+    "message": "A guide to hosting at Reality. Coming soon.",
+    "backButton": "Go back to Reality"
   },
   "skipLink": "Skip to content",
   "langMenuLabel": "Language",
-  "backHome": "Back to REALITY home",
+  "backHome": "Back to Reality home",
   "a11y": {
-    "home": "REALITY home",
+    "home": "Reality home",
     "menu": "Site menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "whatsapp": "Join our WhatsApp community",
     "instagram": "Follow us on Instagram",
     "facebook": "Follow us on Facebook",
-    "mapTitle": "Map to REALITY, 86 Mai Thúc Lân",
+    "mapTitle": "Map to Reality, 86 Mai Thúc Lân",
     "openImage": "Open photo",
     "closeImage": "Close photo",
-    "galleryImage": "REALITY — a photo from the space",
+    "galleryImage": "Reality — a photo from the space",
     "prevSlide": "Previous slide",
     "nextSlide": "Next slide",
     "goToSlide": "Go to slide {n}",
@@ -446,7 +446,7 @@ export default {
     "stayInTouch": "Stay in touch",
     "joinCommunity": "Join our community",
     "scanWA": "Scan to join WhatsApp",
-    "qrAlt": "QR code: join the REALITY WhatsApp community",
+    "qrAlt": "QR code: join the Reality WhatsApp community",
     "counting": "This site counts visits and taps, without cookies."
   },
   "visit": {
@@ -472,20 +472,20 @@ export default {
     "day": "Day",
     "night": "Night"
   },
-  "heroPrefix": "REALITY Đà Nẵng —",
+  "heroPrefix": "Reality - Đà Nẵng —",
   "faq": {
-    "whatQ": "What events are on at REALITY?",
-    "whatA": "Something almost every day and night: live music, open mics and rooftop acoustic jams, pub quiz, board game nights, chess night, film club and short-film screenings, karaoke, language exchanges and culture clubs (Vietnamese–foreigner socials, French and Mandarin clubs), dance classes, talks, workshops and art exhibitions. The current calendar is in the REALITY webapp:",
-    "freeQ": "Are events at REALITY free?",
-    "freeA": "Most events are free to attend — please buy a drink to support the space. Some events have an entry fee or ask for pre-registration; that's marked on the weekly schedule, on the event posters and on each event in the REALITY webapp.",
-    "hoursQ": "What are REALITY's opening hours?",
-    "hoursA": "REALITY is open every day, 11:00 – 2:00 (11 AM to 2 AM), weekends included. The third-floor rooftop patio closes at midnight.",
-    "whereQ": "Where is REALITY in Đà Nẵng?",
+    "whatQ": "What events are on at Reality?",
+    "whatA": "Something almost every day and night: live music, open mics and rooftop acoustic jams, pub quiz, board game nights, chess night, film club and short-film screenings, karaoke, language exchanges and culture clubs (Vietnamese–foreigner socials, French and Mandarin clubs), dance classes, talks, workshops and art exhibitions. The current calendar is in the Reality webapp:",
+    "freeQ": "Are events at Reality free?",
+    "freeA": "Most events are free to attend — please buy a drink to support the space. Some events have an entry fee or ask for pre-registration; that's marked on the weekly schedule, on the event posters and on each event in the Reality webapp.",
+    "hoursQ": "What are Reality's opening hours?",
+    "hoursA": "Reality is open every day, 11:00 – 2:00 (11 AM to 2 AM), weekends included. The third-floor rooftop patio closes at midnight.",
+    "whereQ": "Where is Reality in Đà Nẵng?",
     "whereA": "86 Mai Thúc Lân, Đà Nẵng, Việt Nam — in the Mỹ An area near Mỹ Khê beach. Three floors: a ground-floor café and lounge, a second-floor event space and lounge, and a third-floor rooftop patio.",
-    "hostA": "Send us your idea through the Event Proposal Form under Host an event on the home page. For public community events we help reserve and set up the space and equipment and help promote the event; we just ask that guests buy a drink. A public event with an entry fee either rents the space or splits entry 50/50 with REALITY. Private or for-profit events that reserve a whole room pay an hourly rental fee. Please read the Event Guidelines first:",
-    "rentQ": "Can I rent a room at REALITY for a private event?",
+    "hostA": "Send us your idea through the Event Proposal Form under Host an event on the home page. For public community events we help reserve and set up the space and equipment and help promote the event; we just ask that guests buy a drink. A public event with an entry fee either rents the space or splits entry 50/50 with Reality. Private or for-profit events that reserve a whole room pay an hourly rental fee. Please read the Event Guidelines first:",
+    "rentQ": "Can I rent a room at Reality for a private event?",
     "rentA": "Yes. Reserving a whole room, or presenting a commercial product or service, carries an hourly rental fee based on the room and time of day. Rates per hour, in thousands of VND (₫):",
-    "petsQ": "Can I bring my dog or pet to REALITY?"
+    "petsQ": "Can I bring my dog or pet to Reality?"
   },
   // ───────────────────────────────────────────────────────────────────────
   // THE DECK — the home page (23.11.26). EVERY NEW ENGLISH STRING written for
@@ -562,8 +562,8 @@ export default {
       "floor": "Floor {n}",
       "street": "street level",
       "playing": "On the speakers",
-      "appTitle": "The REALITY webapp",
-      "appBody": "Everything coming up is in the REALITY webapp: the full calendar and all the event details.",
+      "appTitle": "The Reality webapp",
+      "appBody": "Everything coming up is in the Reality webapp: the full calendar and all the event details.",
       "appCta": "Open the webapp"
     },
     "first": {
@@ -579,11 +579,11 @@ export default {
         },
         {
           "t": "Do what you wanna",
-          "b": "Join an event, play pool on the patio, do some work, meet some people. REALITY is a reflection of the people in it."
+          "b": "Join an event, play pool on the patio, do some work, meet some people. Reality is a reflection of the people in it."
         }
       ],
       "joinQ": "Can I just join in?",
-      "joinA": "Yes! You don't need to know anyone to meet a bunch of people, whether by joining an event, posting up at the bar, or just saying hi to folks. We have 3 missions at REALITY:",
+      "joinA": "Yes! You don't need to know anyone to meet a bunch of people, whether by joining an event, posting up at the bar, or just saying hi to folks. We have 3 missions at Reality:",
       "joinB": "and we tend to attract the kind of people who feel those are good missions.",
       "joinC": "Regarding events, check {calendar} to see if there's any particular requirements for an event (pre-registration, entry fee, etc.), and if you've got questions, please join {whatsapp} etc.",
       "joinCalendar": "the full calendar",
@@ -618,7 +618,7 @@ export default {
       "count": "{n} fundraisers",
       "short": "raised",
       "raised": "{total} raised here",
-      "lede": "Fundraisers held at REALITY, and where the money went.",
+      "lede": "Fundraisers held at Reality, and where the money went.",
       "fundraiser": "Fundraiser",
       "last": "Last: {title} · {date}",
       "givenTo": "Given to",
@@ -679,8 +679,8 @@ export default {
     "connect": {
       "ways": "{n} links",
       "app": "Webapp",
-      "webappTitle": "The REALITY webapp",
-      "webapp": "Check out the REALITY webapp - It has the full calendar + all the event details.",
+      "webappTitle": "The Reality webapp",
+      "webapp": "Check out the Reality webapp - It has the full calendar + all the event details.",
       "webappCta": "Open the webapp",
       "email": "Email us",
       "social": "Instagram + Facebook"
@@ -696,12 +696,12 @@ export default {
     "langs": "Other languages"
   },
   "seo": {
-    "homeTitle": "REALITY Đà Nẵng — Café, Cocktail Bar & Community Space",
+    "homeTitle": "Reality - Đà Nẵng | Café, Cocktail Bar & Community Space",
     "homeDescription": "Café by day, cocktail bar by night and community space in Đà Nẵng. Live music, pub quiz, language exchange, open mic & board games. Open daily 11:00–2:00.",
-    "notFoundTitle": "Page not found — REALITY Đà Nẵng",
-    "guidelinesTitle": "Event & Branding Guidelines — REALITY Đà Nẵng",
-    "guidelinesDescription": "Guidelines for hosting at REALITY Đà Nẵng — general rules, public and private events, and our branding guidelines.",
-    "hostGuideTitle": "Host Guide — REALITY",
-    "hostGuideDescription": "A guide to hosting well at REALITY Đà Nẵng — coming soon."
+    "notFoundTitle": "Page not found | Reality - Đà Nẵng",
+    "guidelinesTitle": "Event & Branding Guidelines | Reality - Đà Nẵng",
+    "guidelinesDescription": "Guidelines for hosting at Reality - Đà Nẵng: general rules, public and private events, and our branding guidelines.",
+    "hostGuideTitle": "Host Guide — Reality",
+    "hostGuideDescription": "A guide to hosting well at Reality - Đà Nẵng. Coming soon."
   }
 };

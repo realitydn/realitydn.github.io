@@ -19,12 +19,12 @@ const SITE = 'https://realitydn.com';
 const MENU_ID = `${SITE}/#drinks-menu`;
 
 const NAMES = {
-  EN: 'REALITY Drinks Menu',
-  VN: 'Menu đồ uống REALITY',
-  RU: 'Меню напитков REALITY',
-  UK: 'Меню напоїв REALITY',
-  KO: 'REALITY 음료 메뉴',
-  JA: 'REALITY ドリンクメニュー',
+  EN: 'Reality Drinks Menu',
+  VN: 'Menu đồ uống Reality',
+  RU: 'Меню напитков Reality',
+  UK: 'Меню напоїв Reality',
+  KO: 'Reality 음료 메뉴',
+  JA: 'Reality ドリンクメニュー',
 };
 
 export default function MenuSchema({ lang = 'EN', id = 'menu-schema' }) {

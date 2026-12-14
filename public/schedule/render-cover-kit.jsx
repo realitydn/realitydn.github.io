@@ -509,7 +509,7 @@ function CoverBody({ doc, date, T, w, fit, justify, chip, tickets }){
 function CoverId({ T, w, date, color, dayFs, kFs }){
   return (
     <div>
-      <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:kFs||13, letterSpacing:'.2em', textTransform:'uppercase', opacity:.92, color }}>TODAY AT REALITY</div>
+      <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:kFs||13, letterSpacing:'.2em', textTransform:'uppercase', opacity:.92, color }}>Today at Reality</div>
       <div style={{ display:'flex', alignItems:'baseline', gap:14, marginTop:4 }}>
         <span style={{ fontFamily:R_MONT, fontWeight:700, fontSize:dayFs||38, lineHeight:.98, textTransform:'uppercase', color }}>{R_DF[w]}</span>
         <span style={{ fontFamily:R_MONT, fontWeight:500, fontSize:Math.round((dayFs||38)*0.62), lineHeight:1, color }}>{r_dshort(date)}</span>
@@ -520,7 +520,7 @@ function CoverId({ T, w, date, color, dayFs, kFs }){
 function CoverIdStacked({ w, date, color, dayFs, kFs }){   /* weekday on its own line — fits narrow panels */
   return (
     <div>
-      <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:kFs||12, letterSpacing:'.2em', textTransform:'uppercase', opacity:.92, color }}>TODAY AT REALITY</div>
+      <div style={{ fontFamily:R_MONT, fontWeight:700, fontSize:kFs||12, letterSpacing:'.2em', textTransform:'uppercase', opacity:.92, color }}>Today at Reality</div>
       <div style={{ fontFamily:R_MONT, fontWeight:800, fontSize:dayFs||30, lineHeight:1, textTransform:'uppercase', marginTop:6, color }}>{R_DF[w]}</div>
       <div style={{ fontFamily:R_MONT, fontWeight:500, fontSize:Math.round((dayFs||30)*0.62), marginTop:5, color }}>{r_dshort(date)}</div>
     </div>

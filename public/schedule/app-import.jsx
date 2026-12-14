@@ -76,18 +76,18 @@ function ImportModal({ doc, setDoc, onClose }){
   return (
     <div className="ss-overlay" onClick={()=>onClose(null)}>
       <div className="ss-modal" onClick={e=>e.stopPropagation()}>
-        <div className="ss-sech" style={{ marginTop:0 }}>Import — paste a week, a CSV, or pull from the REALITY feed</div>
+        <div className="ss-sech" style={{ marginTop:0 }}>Import — paste a week, a CSV, or pull from the Reality feed</div>
         <textarea className="ss-area" style={{ minHeight:190 }} autoFocus value={text}
           placeholder={'MON\n17:00: How to DJ 2E $\n19:00 - ALL NIGHT: Board Game Night 1L/2L/2E/3P\nTUE\n…\n\n— or paste / load Schedule Studio CSV v1 —\ndate,start,end,title,title_short,locations,flags,emphasis'}
           onChange={e=>{ setText(e.target.value); if(feed) setFeed(null); }} />
         <div className="ss-actions" style={{ marginTop:10 }}>
           <button className="ss-iconbtn" onClick={()=>fileRef.current.click()}>Load .csv / .txt file…</button>
           {hasCloud && <button className="ss-iconbtn" onClick={pullFromFeed}
-            title="Build this range's events from the published REALITY Events Feed (best-effort; no-op if the feed is unavailable)">
-            {feed && feed.loading ? 'Pulling…' : 'Pull from REALITY feed'}</button>}
+            title="Build this range's events from the published Reality Events Feed (best-effort; no-op if the feed is unavailable)">
+            {feed && feed.loading ? 'Pulling…' : 'Pull from Reality feed'}</button>}
           <button className="ss-iconbtn" onClick={()=>{
               const n = doc.events.filter(e=>!e.notionId).length;
-              if(!n){ window.alert('No un-synced events — everything here came from the REALITY app.'); return; }
+              if(!n){ window.alert('No un-synced events — everything here came from the Reality app.'); return; }
               if(!window.confirm('Remove '+n+' un-synced (local) event'+(n===1?'':'s')+'? Only events synced from the app remain. Anything typed in by hand here is removed.')) return;
               setDoc(d=>Object.assign({}, d, { events:d.events.filter(e=>e.notionId) }));
               onClose(null);

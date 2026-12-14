@@ -15,7 +15,7 @@
 export const HERO_PHOTOS = [
   {
     src: '/images/hero.jpg',
-    alt: 'The front of REALITY at 86 Mai Thúc Lân, Đà Nẵng — the REALITY sign over a pink shopfront under the trees',
+    alt: 'The front of Reality at 86 Mai Thúc Lân, Đà Nẵng — the Reality sign over a pink shopfront under the trees',
     width: 800,
     height: 1067,
   },

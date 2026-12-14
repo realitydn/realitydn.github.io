@@ -573,7 +573,7 @@ class Page:
              'url': url, 'inLanguage': self.S['html_lang'], 'isAccessibleForFree': True,
              'creator': {'@id': SITE + '/#business'}, 'dateModified': p['cutoff'],
              'temporalCoverage': f"{p['opened']}/{p['cutoff']}",
-             'spatialCoverage': {'@type': 'Place', 'name': 'REALITY, 86 Mai Thúc Lân, Đà Nẵng'},
+             'spatialCoverage': {'@type': 'Place', 'name': 'Reality, 86 Mai Thúc Lân, Đà Nẵng'},
              'variableMeasured': ['events held', 'events in the last 30 days', 'series running',
                                   'events by category'],
              'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json',
@@ -622,7 +622,7 @@ class Page:
 <link rel="alternate" hreflang="x-default" href="{self.urls['en']}">
 <link rel="alternate" type="application/json" href="{self.urls['stats']}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="REALITY">
+<meta property="og:site_name" content="Reality">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{esc(self._('og_title'))}">
 <meta property="og:description" content="{esc(desc)}">

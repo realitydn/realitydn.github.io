@@ -17,7 +17,7 @@ export default function Logo({ className = "h-7 md:h-8", color = "var(--fg)" }) 
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 512 84"
       className={className}
-      aria-label="REALITY"
+      aria-label="Reality"
       role="img"
     >
       <g fill={color}>

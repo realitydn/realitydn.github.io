@@ -9,7 +9,7 @@ function TicketContent({ el, update }){
       <React.Fragment>
         <Chips label="Format" options={[{v:'banner',l:'Banner'},{v:'standard',l:'Standard'},{v:'slim',l:'Slim'},{v:'mini',l:'Mini'}]}
           value={el.variant||'standard'} onChange={v=>update(TICKET_FORMATS[v])} />
-        <Hint tight>Wordmark is the canonical REALITY mark (fixed).</Hint>
+        <Hint tight>Wordmark is the canonical Reality mark (fixed).</Hint>
         <Field label="Website" value={el.site} onChange={v=>update({site:v})} />
         <Field label="Address" value={el.addr} onChange={v=>update({addr:v})} />
         <Chips label="QR" options={[{v:true,l:'Show'},{v:false,l:'Hide'}]} value={el.showQR} onChange={v=>update({showQR:v})} />

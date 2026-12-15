@@ -39,7 +39,9 @@ import './print-imposition.js';
 import './app.jsx';            // + its hooks (use-*.js) and panels (topbar, library, inspector*, …)
 
 import { makeElement } from './print-data.jsx';
-import { TEMPLATES, TEMPLATE_GROUPS, buildTemplate } from './print-templates.js';
+import { TEMPLATES, TEMPLATE_GROUPS, buildTemplate, bottleLabelSetDocs } from './print-templates.js';
+import { bottleLabel, BOTTLE_LABEL_SET } from './bottle-labels.js';
+import { PrintExport } from './print-imposition.js';
 import { ImageControls, IMG_TREATS, IMG_TREAT_PRESETS } from './image-controls.jsx';
 
 /* Test hooks — the studio test suite (scripts/test-studios) reaches these
@@ -49,5 +51,6 @@ import { ImageControls, IMG_TREATS, IMG_TREAT_PRESETS } from './image-controls.j
    the files were classic scripts; kept as exactly those names. */
 Object.assign(window, {
   makeElement, TEMPLATES, TEMPLATE_GROUPS, buildTemplate,
+  bottleLabelSetDocs, bottleLabel, BOTTLE_LABEL_SET, PrintExport,   // tools/print-bottle-labels.cjs
   ImageControls, IMG_TREATS, IMG_TREAT_PRESETS,
 });

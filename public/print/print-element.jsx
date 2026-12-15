@@ -146,7 +146,11 @@ function TextBlock({ el, textCol, justify, hidden, accentHex, plateHex }){
   let fs = el.fontSize;
   if(el.fit){
     const lines=(el.text||'').split('\n').map(l=>isUpper?l.toUpperCase():l);
-    fs = peFit(lines, el.fam, el.weight, el.w*0.94, Math.min(Math.max(el.h*1.3, el.fontSize), 320), el.tracking||0);
+    /* a multi-line fit also stops at the box height — the width alone would set
+       two short lines taller than the box (bottle-label names, 15.12.26) */
+    const padV = (el.surface&&el.surface!=='none') ? 16 : 0, lead = el.leading!=null?el.leading:0.95;
+    const capH = lines.length>1 ? (el.h-padV)/(lines.length*lead) : Infinity;
+    fs = peFit(lines, el.fam, el.weight, el.w*0.94, Math.min(Math.max(el.h*1.3, el.fontSize), 320, capH, el.fitMax||Infinity), el.tracking||0);
   }
   const vertical = el.orient==='v';
   const style = {

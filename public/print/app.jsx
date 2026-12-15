@@ -92,7 +92,8 @@ function App({ boot }){
        { label:'Undo', group:'Edit', run:undo },
        { label:'Redo', group:'Edit', run:redo },
        { label:'Save PDF — 1 up', group:'Export', run:()=>ex.onExport('single') },
-       { label:'Save PDF — gang on A4', group:'Export', run:()=>ex.onExport('gang') }]
+       { label:'Save PDF — gang on A4', group:'Export', run:()=>ex.onExport('gang') },
+       { label:'Save PDF — all bottle labels (A4 sheets, waterproof vinyl)', group:'Export', run:()=>ex.onExport('labelset') }]
     ));
   }, [doc.size, doc.orient, doc.showBleed, doc.showGrid, doc.snap]);
 

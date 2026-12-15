@@ -109,7 +109,7 @@ function Topbar({ doc, setDoc, onResize, onExport, exporting, exportMsg, zoomPct
               Save PDF<small>1 UP · {AP_SZ[doc.size].label}{bleedOn?' · BLEED':''}</small>
             </button>
             <button className="ps-savebtn alt" disabled={exporting || !gang} onClick={()=>{ commit(); onExport('gang'); }}
-              title={gang ? ('Gang '+gang.per+'× '+AP_SZ[doc.size].label+' onto one A4 sheet, trim-only (A-sizes tile A4 edge to edge — no room for bleed), short cut ticks at the corners') : 'Ganging is for A5–A8 (they tile an A4 sheet)'}>
+              title={gang ? (gang.labels ? (gang.per+'× this '+AP_SZ[doc.size].label+' bottle label on one A4 sheet, 6 mm gutters, cut ticks at every corner — print on waterproof matte vinyl (PP decal)') : ('Gang '+gang.per+'× '+AP_SZ[doc.size].label+' onto one A4 sheet, trim-only (A-sizes tile A4 edge to edge — no room for bleed), short cut ticks at the corners')) : 'Ganging is for A5–A8 and the bottle labels'}>
               Gang on A4<small>{gang ? gang.per+' UP' : '—'}</small>
             </button>
           </div>

@@ -60,8 +60,18 @@ const SIZES = {
   st50: { mm:[50,50],   label:'S50',  sub:'STICKER' },
   st75: { mm:[75,75],   label:'S75',  sub:'STICKER' },
   st100:{ mm:[100,100], label:'S100', sub:'STICKER' },
+  /* BOTTLE LABELS (15.12.26) — the flat front face of the bar's square
+     swing-top bottles. These millimetres are GUESSES for a square 1 L /
+     500 ml / 250 ml swing-top, made before the bottles arrived: measure one
+     bottle of each and change them HERE. The Bottle labels templates and the
+     full set (bottle-labels.js) lay themselves out from these numbers, and
+     the A4 sheet packing (LABEL_GANG below) follows. */
+  lb1l: { mm:[75,110], label:'1 L',    sub:'BOTTLE LABEL' },
+  lb500:{ mm:[60,85],  label:'500 ml', sub:'BOTTLE LABEL' },
+  lb250:{ mm:[48,65],  label:'250 ml', sub:'BOTTLE LABEL' },
 };
-const SIZE_ORDER = ['a8','a7','a6','a5','a4','a3','a2','a1','st50','st75','st100'];
+const SIZE_ORDER = ['a8','a7','a6','a5','a4','a3','a2','a1','st50','st75','st100','lb1l','lb500','lb250'];
+const LABEL_SIZES = ['lb1l','lb500','lb250'];
 
 /* Physical + working dims for a size at an orientation. Working canvas unit
    IS the point, so wpt/hpt are both the on-screen artboard size and the PDF
@@ -84,6 +94,75 @@ const GANG = {
   a7:{ cols:2, rows:4, cell:'landscape', per:8  },
   a8:{ cols:4, rows:4, cell:'portrait',  per:16 },
 };
+
+/* LABEL SHEETS — bottle labels don't tile A4 the way the A-sizes do, so
+   they are stepped with a GUTTER instead: 6 mm of bare sheet between every
+   label, a short cut tick at each label corner (inside that gutter, never on
+   a neighbour), the whole block centred on the sheet. Each label keeps its
+   own white edge inside the trim, so a cut a hair off the line moves a white
+   border, never a colour band. Packing is first-fit shelves: a row is as tall
+   as its first label; later labels fill the row, and a strip too short for
+   the next label takes any smaller one turned 90° (two 250 ml labels ride
+   under four 1 L ones). Pure millimetres — the imposer (print-imposition.js
+   labelSheets) draws what this decides. */
+const LABEL_SHEET = { wmm:210, hmm:297, marginMm:8, gutterMm:6 };
+/* pieces: [{ wmm, hmm }] in order → sheets: [[{ i, x, y, w, h, rot }]] —
+   x/y the top-left of the label's slot on the sheet in mm (rot: turned 90°,
+   so w/h are the slot's, i.e. swapped), centred on the sheet. */
+function packLabels(pieces, spec){
+  spec = Object.assign({}, LABEL_SHEET, spec||{});
+  const G = spec.gutterMm, M = spec.marginMm;
+  const availW = spec.wmm - M*2, availH = spec.hmm - M*2, eps = 1e-6;
+  const left = pieces.map((p,i)=>({ i, w:p.wmm, h:p.hmm }));
+  const sheets = [];
+  while(left.length){
+    const placed = [];
+    let y = 0, first = true, progress = true;
+    while(left.length && progress){
+      progress = false;
+      const spaceH = availH - (first ? 0 : y + G);
+      /* open a row with the first label that fits the height left — upright if
+         it can, turned if only that fits */
+      let k = -1, rot = false;
+      for(let j=0;j<left.length;j++){
+        const p = left[j];
+        if(p.h <= spaceH+eps && p.w <= availW+eps){ k=j; rot=false; break; }
+        if(p.w <= spaceH+eps && p.h <= availW+eps){ k=j; rot=true; break; }
+      }
+      if(k<0) break;
+      const rowY = first ? 0 : y + G;
+      const opener = left.splice(k,1)[0];
+      const rowH = rot ? opener.w : opener.h;
+      let x = rot ? opener.h : opener.w;
+      placed.push({ i:opener.i, x:0, y:rowY, w:x, h:rowH, rot });
+      /* fill the row: any later label no taller than the row, upright first */
+      for(let j=0;j<left.length;){
+        const p = left[j], room = availW - x - G;
+        let r = null;
+        if(p.h <= rowH+eps && p.w <= room+eps) r = false;
+        else if(p.w <= rowH+eps && p.h <= room+eps) r = true;
+        if(r===null){ j++; continue; }
+        const w = r ? p.h : p.w, h = r ? p.w : p.h;
+        placed.push({ i:p.i, x:x+G, y:rowY, w, h, rot:r });
+        x += G + w; left.splice(j,1);
+      }
+      y = rowY + rowH; first = false; progress = true;
+    }
+    if(!placed.length) throw new Error('A '+left[0].w+'×'+left[0].h+' mm label does not fit an A4 sheet');
+    /* centre the block on the sheet */
+    const bw = Math.max.apply(null, placed.map(p=>p.x+p.w)), bh = Math.max.apply(null, placed.map(p=>p.y+p.h));
+    const ox = (spec.wmm-bw)/2, oy = (spec.hmm-bh)/2;
+    placed.forEach(p=>{ p.x += ox; p.y += oy; });
+    sheets.push(placed);
+  }
+  return sheets;
+}
+/* "Gang on A4" for a label size: as many of the one label as a sheet holds */
+LABEL_SIZES.forEach(k=>{
+  const [w,h] = SIZES[k].mm;
+  const per = packLabels(Array.from({length:200},()=>({ wmm:w, hmm:h })))[0].length;
+  GANG[k] = { per, labels:true };
+});
 
 /* ---- type scale (pt) — sizes snap to these ---- */
 /* the snapping itself is ../studio-shared/util.js makeTypeScale */
@@ -269,6 +348,7 @@ function gridSpec(doc, dims){
 
 export {
   PALETTE_CMYK, INK, WHITE, PT_PER_MM, SIZES, SIZE_ORDER, sizeDims, GANG,
+  LABEL_SIZES, LABEL_SHEET, packLabels,
   TYPE_SCALE, snapToScale, scaleStep, FACES, faceFor,
   resolveInk, keyHex, textKeys, surfaceStyle, LIFT, shadowSpec, shadowCss, gridSpec,
 };

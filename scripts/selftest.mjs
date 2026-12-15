@@ -1025,6 +1025,17 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     check(`faces: no face uses a clamp class ${clamped.join(' ')}`, clamped.length === 0);
     check('faces: no face has a second label in its head', !/meta=/.test(readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('')));
   }
+  // WHO COMES (16.12.26): the home page's search words name locals with
+  // expats and nomads, never "expat bar" alone; the hero's second line links
+  // its two series words in every language; JSON-LD says what the meta says.
+  {
+    const html = src('index.html');
+    const desc = 'Bar, café + event space in Da Nang where locals, expats, digital nomads and travellers meet: language exchange, quiz, open mic and meetups most nights.';
+    check('search: the shell\'s description, og and twitter tags and the BarOrPub JSON-LD all say the same sentence', html.split(desc).length - 1 === 4);
+    check('search: no "expat bar" on its own anywhere in the shell', !/expat bar/i.test(html));
+    const locs = ['en', 'vi', 'ru', 'uk', 'ko', 'ja'].map((l) => src(`src/data/locales/${l}.js`));
+    check('search: every language links language exchange and quiz in the hero\'s second line', locs.every((s) => /"heroMeet": "[^"]*\]\(lx\)[^"]*\]\(quiz\)/.test(s)));
+  }
   // CARD 01 NEVER LOOKS EMPTY (16.12.26): the bar is "on" while we're open,
   // and with no event to name a standing fact stands in. No "nothing on" line
   // on the face or the opened card, and no empty-list message under Up next.

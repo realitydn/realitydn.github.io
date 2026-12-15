@@ -11,6 +11,7 @@ export default {
   },
   "heroTitle": "coffee / cocktails / community",
   "heroSub": "We're a bar, cafe, and event space on a mission to become the easiest place in Đà Nẵng to make friends.",
+  "heroMeet": "Meetups, [language exchange](lx) and [quiz nights](quiz) most evenings, for locals, expats, nomads and travellers alike.",
   "heroPhotos": {
     "label": "Photos of Reality",
     "pause": "Pause the photos",
@@ -690,6 +691,7 @@ export default {
     //   always     what stands in for the next event when the feed has none
     //   openShort  the phone card, open with nothing on later today
     //   closedShort the phone card, closed
+    //   newHere    First time here?: one sentence for someone new to the city
     // (heroSub, the hero line, is Donald's own words, 16.12.26.)
     "added": {
       "heldLead": "{total} events since {date}, about {n} a week.",
@@ -700,7 +702,8 @@ export default {
       "nextDay": "Next: {title}, {day} at {time}",
       "always": "Pool on the patio, board games upstairs.",
       "openShort": "Open till {time}",
-      "closedShort": "Opens {time}"
+      "closedShort": "Opens {time}",
+      "newHere": "New to Đà Nẵng and don't know anyone yet? Come on your own and say hi; that's what this place is for."
     }
   },
   "notFound": {
@@ -709,8 +712,8 @@ export default {
     "langs": "Other languages"
   },
   "seo": {
-    "homeTitle": "Reality - Đà Nẵng | Café, Cocktail Bar & Community Space",
-    "homeDescription": "Café by day, cocktail bar by night and community space in Đà Nẵng. Live music, pub quiz, language exchange, open mic & board games. Open daily 11:00–2:00.",
+    "homeTitle": "Reality - Đà Nẵng | Bar, Café + Meetups for Locals, Expats + Nomads",
+    "homeDescription": "Bar, café + event space in Da Nang where locals, expats, digital nomads and travellers meet: language exchange, quiz, open mic and meetups most nights.",
     "notFoundTitle": "Page not found | Reality - Đà Nẵng",
     "guidelinesTitle": "Event & Branding Guidelines | Reality - Đà Nẵng",
     "guidelinesDescription": "Guidelines for hosting at Reality - Đà Nẵng: general rules, public and private events, and our branding guidelines.",

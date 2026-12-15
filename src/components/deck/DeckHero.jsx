@@ -4,6 +4,24 @@ import { fill, Pulse, isStill } from './parts';
 import useNow from '../../hooks/useNow';
 import { openNow } from '../../data/deck/open-hours';
 
+// The hero's second line links two of its words to their series in the
+// webapp. In the copy they are marked "[language exchange](lx)" and
+// "[quiz nights](quiz)"; any other key, or none, is plain text.
+const SERIES = {
+  lx: 'https://app.realitydn.com/series/ta-tay-vietnamese-foreigner-social',
+  quiz: 'https://app.realitydn.com/series/pub-quiz',
+};
+const utm = '?utm_source=website&utm_medium=hero_line';
+function meetLinks(str) {
+  return String(str || '').split(/(\[[^\]]+\]\(\w+\))/).map((part, i) => {
+    const m = /^\[([^\]]+)\]\((\w+)\)$/.exec(part);
+    if (!m) return part;
+    return SERIES[m[2]]
+      ? <a key={i} href={SERIES[m[2]] + utm} target="_blank" rel="noreferrer">{m[1]}</a>
+      : m[1];
+  });
+}
+
 // DeckHero — the first screen: the three words, whether we're open, one red
 // action, and THE TABLE: every card in the deck, face up, each a link to its
 // section. The wordmark in its box is the masthead directly above (Header).
@@ -65,6 +83,10 @@ export default function DeckHero({ t, lang }) {
 
       <div className="dk-hero-more">
         <p className="dk-hero-lede">{t.use('heroSub')}</p>
+        {/* Who comes, in plain words (16.12.26): locals always named with
+            expats and nomads. Two of its words go to their series in the
+            webapp: "[language exchange](lx)" in the copy. */}
+        <p className="dk-hero-meet">{meetLinks(t.use('heroMeet'))}</p>
         <div className="dk-hero-acts">
           {/* The one red action on this screen. */}
           <a className="btn-action dk-btn" href={`#${building.id}`}>{S('tonightCta')}</a>

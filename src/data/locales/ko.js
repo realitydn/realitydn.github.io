@@ -9,6 +9,7 @@ export default {
   },
   "heroTitle": "커피 / 칵테일 / 커뮤니티",
   "heroSub": "저희는 바이자 카페이자 이벤트 공간이에요. 다낭에서 친구 사귀기 가장 쉬운 곳이 되는 것, 그게 저희의 미션이에요.",
+  "heroMeet": "모임, [언어 교환](lx), [퀴즈 나이트](quiz)가 거의 매일 저녁. 현지인, 교민, 노마드, 여행자 모두 환영해요.",
   "heroPhotos": {
     "label": "Reality 사진",
     "pause": "사진 일시정지",
@@ -672,7 +673,8 @@ export default {
       "nextDay": "다음: {title}, {day} {time}",
       "always": "테라스엔 포켓볼, 위층엔 보드게임.",
       "openShort": "{time}까지 영업",
-      "closedShort": "{time}에 열어요"
+      "closedShort": "{time}에 열어요",
+      "newHere": "다낭에 막 와서 아는 사람이 없나요? 혼자 와서 인사만 건네도 돼요. 이곳은 그러라고 있는 곳이에요."
     }
   },
   "notFound": {
@@ -681,8 +683,8 @@ export default {
     "langs": "다른 언어"
   },
   "seo": {
-    "homeTitle": "Reality 다낭 — 카페, 칵테일 바 & 커뮤니티 공간",
-    "homeDescription": "다낭 86 Mai Thúc Lân의 낮에는 카페, 밤에는 칵테일 바인 커뮤니티 공간. 라이브 음악, 펍 퀴즈, 언어 교환, 오픈 마이크, 보드게임 이벤트. 매일 11:00–2:00 영업.",
+    "homeTitle": "Reality 다낭 — 현지인, 교민, 디지털 노마드가 만나는 바 + 카페",
+    "homeDescription": "현지인, 교민, 디지털 노마드, 여행자가 만나는 다낭의 바, 카페 겸 이벤트 공간. 언어 교환, 퀴즈, 오픈 마이크, 모임이 거의 매일 저녁 열려요.",
     "notFoundTitle": "페이지를 찾을 수 없어요 — Reality 다낭",
     "guidelinesTitle": "이벤트 & 브랜드 가이드라인 — Reality 다낭",
     "guidelinesDescription": "Reality 다낭에서 이벤트를 열기 위한 가이드라인 — 기본 규칙, 공개·대관 이벤트, 브랜드 가이드라인 안내.",

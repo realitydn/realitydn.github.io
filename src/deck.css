@@ -80,6 +80,9 @@
 .dk-hero-status { margin: 10px 0 0; font-size: 14px; color: var(--fg-dim); }
 .dk-hero-addr { white-space: nowrap; }
 .dk-hero-lede { margin: 6px 0 0; font: 600 18px/1.4 var(--mont); max-width: 30ch; }
+/* who comes: supporting text, quieter than the line above it */
+.dk-hero-meet { margin: 10px 0 0; font: 400 15px/1.55 var(--grotesk); color: var(--fg-dim); max-width: 42ch; }
+.dk-hero-meet a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .dk-hero-acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; }
 .dk-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -360,6 +363,7 @@
   .dk-hero-h1 > span:not(.sr-only) { display: block; }
   .dk-hero-status { font-size: 15px; margin-top: 18px; }
   .dk-hero-lede { font-size: 20px; margin-top: 0; }
+  .dk-hero-meet { font-size: 16px; }
   .dk-table {
     --dk-gap: 20px; --dk-row: clamp(168px, 23vw, 236px);
     gap: var(--dk-gap); grid-auto-rows: minmax(var(--dk-row), auto);

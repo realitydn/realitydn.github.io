@@ -28,6 +28,10 @@
      from 1024px   14 + 48 + 14 + 3 = 79 */
 :root { --mh-h: 115px; }
 @media (min-width: 1024px) { :root { --mh-h: 79px; } }
+/* THE HOME PAGE below 1024px (16.12.26): the live row is not in the bar but
+   under it, in the page (.mh-row-after), and scrolls away with the hero.
+   What stays at the top is 8 + 48 + 8 + 3 = 67px. */
+@media (max-width: 1023.98px) { :root:has(.mh-home) { --mh-h: 67px; } }
 
 .mh-in {
   max-width: 1368px; margin: 0 auto; padding: 8px 16px;
@@ -109,6 +113,9 @@
 }
 .mh-in > .mh-live { flex: 1 1 auto; margin: 0 4px 0 24px; padding: 0 14px; border-left: 2px solid var(--fg); }
 .mh-row { padding: 0 16px; gap: 10px; border-top: 2px solid var(--fg); }
+/* the home page's row, in the page under the bar: the bar's own 3px rule is
+   above it, so it has a rule below instead */
+.mh-row-after { box-sizing: border-box; background: var(--bg); border-top: 0; border-bottom: 2px solid var(--fg); }
 .mh-row > svg { flex: none; margin-left: auto; }
 @media (min-width: 761px) { .mh-row { padding: 0 32px; } }
 @media (max-width: 340px) { .mh-row { padding: 0 10px; } }

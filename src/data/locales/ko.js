@@ -575,16 +575,11 @@ export default {
       "joinWhatsApp": "저희 WhatsApp"
     },
     "menu": {
-      "now": "메뉴에서",
       "sections": "{n}개 섹션"
     },
     "held": {
       "intro": "저희는 여러 커뮤니티를 위한 플랫폼이고, 수백 명이 이곳에서 온갖 종류의 이벤트를 열었어요.",
       "asOf": "{date} 기준",
-      "perWeek90": "최근 3개월 주 {n}회",
-      "since": "{date}부터",
-      "events": "이벤트",
-      "rowWeek90": "최근 3개월 주 평균",
       "rowNew": "최근 30일 새 시리즈",
       "more": "수치 더 보기",
       "rowSpan": "집계 기간",
@@ -600,12 +595,10 @@ export default {
       "link": "이벤트 리포트 전체 보기"
     },
     "giving": {
-      "count": "모금 {n}회",
       "short": "모금",
       "raised": "이곳에서 모금한 금액 {total}",
       "lede": "Reality에서 열린 모금 행사와 기부금이 전달된 곳.",
       "fundraiser": "모금 행사",
-      "last": "최근: {title} · {date}",
       "givenTo": "전달처",
       "handedOver": "전달일: {date}",
       "all": "웹앱에서 모든 모금 행사 보기",
@@ -623,10 +616,7 @@ export default {
       "gapWalls": "현재 전시 중인 작품"
     },
     "host": {
-      "rooms": "공간 {n}개",
       "short": "공개 이벤트",
-      "free": "공개 커뮤니티 이벤트를 여는 비용이에요.",
-      "from": "프라이빗 대관은 시간당 {price}부터.",
       "live": "공개 커뮤니티 이벤트는 무료 · 대관은 시간당 {price}부터",
       "kinds": {
         "public": {
@@ -662,7 +652,6 @@ export default {
       }
     },
     "connect": {
-      "ways": "링크 {n}개",
       "app": "웹앱",
       "webappTitle": "Reality 웹앱",
       "webapp": "Reality 웹앱을 확인해 보세요 - 전체 캘린더 + 모든 이벤트 상세 정보가 있어요.",
@@ -673,6 +662,12 @@ export default {
     "visit": {
       "area": "미안(Mỹ An), 미케 해변 근처",
       "qrAlt": "realitydn.com QR 코드"
+    },
+    "added": {
+      "heldLead": "{date} 이후 이벤트 {total}개, 매주 약 {n}개.",
+      "aboutWeek": "매주 약 {n}개",
+      "onNow": "진행 중",
+      "story": "이야기"
     }
   },
   "notFound": {

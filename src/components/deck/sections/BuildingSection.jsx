@@ -94,13 +94,16 @@ export default function BuildingSection({ card, no, t, lang }) {
   const dayLabel = fmtDayDate(new Date(now).toISOString(), lang);
 
   // One of the next few events, large: when, the name, the room, the poster.
+  // An event that is running says "On now" and its hours, never its date: at
+  // 01:40 a night that started yesterday is not "TUE 15.12" (16.12.26).
   const pick = (ev) => {
     const on = state.nowEvents.some((x) => x.id === ev.id);
     const key = dateKey(ev.startsAt);
     const hour = parseInt(fmtTime(ev.startsAt).slice(0, 2), 10);
-    const day = key === todayKey ? (hour >= 17 ? C('tonight') : C('today'))
-      : key === tomorrowKey ? C('tomorrow')
-        : fmtDayDate(ev.startsAt, lang);
+    const day = on ? t.use('deck.added.onNow')
+      : key === todayKey ? (hour >= 17 ? C('tonight') : C('today'))
+        : key === tomorrowKey ? C('tomorrow')
+          : fmtDayDate(ev.startsAt, lang);
     const img = pickPoster(ev.posters);
     const title = name(ev);
     return (

@@ -70,7 +70,7 @@ export default {
       return ui.appendChild(ln);
     });
     document.body.appendChild(ui);
-    st.seam = { ui, floor, lines, live: [], rect: [], ride: [], foot: -2 };
+    st.seam = { ui, floor, lines, live: [], rect: [], ride: [], lock: [], foot: -2 };
     st.html.style.setProperty('--seam-rest', String(REST));
     st.colours = st.secs.map((s) => Array.from(s.classList).find((c) => c.startsWith('k-')) || '');
   },
@@ -117,6 +117,16 @@ export default {
         // where that top naturally is.
         if (up > 0.5 && up < st.vh) ride = up;
       }
+      // THE THIN BANNER (16.12.26): while the banner is pinned under the top
+      // bar (the card's own top has gone above the frame's, so the banner
+      // stands over its body), it shows only its thin line. seam.css. (From
+      // the real top, read above: an arriving card is held AT the frame's
+      // top, never above it, so its riding banner is never thin.)
+      const lock = live && !!s.live[i] && s.rect[i] < place - 1;
+      if (lock !== !!s.lock[i]) {
+        s.lock[i] = lock;
+        sec.classList.toggle('seam-lock', lock);
+      }
       if (ride !== (s.ride[i] || 0)) {
         s.ride[i] = ride;
         st.heads[i].style.transform = ride ? `translate3d(0, ${ride.toFixed(1)}px, 0)` : '';
@@ -143,7 +153,7 @@ export default {
     if (st.seam) st.seam.ui.remove();
     st.html.style.removeProperty('--seam-rest');
     st.secs.forEach((sec, i) => {
-      sec.classList.remove('seam-live');
+      sec.classList.remove('seam-live', 'seam-lock');
       sec.style.removeProperty('--seam-clip');
       st.heads[i].style.transform = '';
     });

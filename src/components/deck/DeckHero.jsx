@@ -45,11 +45,15 @@ export default function DeckHero({ t, lang }) {
             <>
               <Pulse off={!open} />
               {open ? S('status.open') : S('status.closed')}
-              {' · '}
-              {fill(open ? S('status.till') : S('status.opens'), { time: until })}
+              {' '}
+              <span className="dk-nowrap">
+                {'· '}
+                {fill(open ? S('status.till') : S('status.opens'), { time: until })}
+              </span>
             </>
           )}
-          <span className="dk-hero-addr"> · 86 Mai Thúc Lân, Đà Nẵng</span>
+          {' '}
+          <span className="dk-hero-addr">· 86 Mai Thúc Lân, Đà Nẵng</span>
         </p>
       </div>
 

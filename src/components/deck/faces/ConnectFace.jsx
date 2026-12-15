@@ -1,10 +1,11 @@
 import React from 'react';
 import DeckCard from '../DeckCard';
-import { fill } from '../parts';
 import { Icons } from '../../Icons';
 
-// 08 · Get connected — the ways in, by name: four chips on the wide card, a
-// list of four names on the phone card (four bare icons said nothing there).
+// 08 · Get connected — the ways in. On the wide card four icon tiles, two by
+// two, under the card's title (16.12.26: four named chips were cut to
+// "WEBA…", "FACEB…"); on the phone card, where the head has no title, a list
+// of the four names (four bare icons said nothing there).
 // The links themselves are in the opened card
 // (./sections/ConnectSection.jsx), which is where to add one.
 export const WAYS_IN = [
@@ -16,16 +17,15 @@ export const WAYS_IN = [
 
 export default function ConnectFace({ card, no, t }) {
   return (
-    <DeckCard card={card} no={no} t={t} meta={fill(t.use('deck.connect.ways'), { n: WAYS_IN.length })}>
+    <DeckCard card={card} no={no} t={t}>
       <span className="dk-chips">
         {WAYS_IN.map((w) => (
-          <span key={w.key}>
+          <span key={w.key} className={`dk-way-${w.key}`}>
             {Icons[w.icon]()}
             <span>{w.label || t.use('deck.connect.app')}</span>
           </span>
         ))}
       </span>
-      <span className="dk-fact dk-x dk-clamp2">{t.use('getApp.blurb')}</span>
     </DeckCard>
   );
 }

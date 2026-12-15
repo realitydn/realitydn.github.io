@@ -33,7 +33,11 @@ import { FRESH_MS, POLL_MS, fetchNowPlaying, nowPlayingView } from '../data/deck
 //
 // IT STAYS AT THE TOP at every scroll, on every page, the live line included
 // (Donald 1.12.26: "I want the C to be the topbar at any scroll of the
-// site"). It replaced the card strip that used to stick under the hero, so
+// site"). ONE EXCEPTION (16.12.26): on the home page below 1024px the live
+// line's row is not part of the bar but sits under it, at the top of the
+// page, and scrolls away with the hero. Pinned, the bar, that row and a
+// card's banner took about 210px of a 740px phone; card 01 says the same
+// thing as the row, and the bar alone is 67px. (masthead.css: .mh-home.) It replaced the card strip that used to stick under the hero, so
 // the nine cards are in its menu, at every width; on the home page the card
 // being read is marked there (aria-current, or the seam's data-seam-cur),
 // which is also what lib/track.js counts. Its height is --mh-h
@@ -98,8 +102,16 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
     { key: 'fb', href: URLS.FB, icon: Icons.facebook, label: t.use('a11y.facebook') },
   ];
 
+  const row = (
+    <a href={at('events')} className={`mh-live mh-row mh-sm${home ? ' mh-row-after' : ''}`}>
+      {live}
+      {Icons.arrow('currentColor', home ? 'down' : 'right')}
+    </a>
+  );
+
   return (
-    <header ref={rootRef} className="mh">
+    <>
+    <header ref={rootRef} className={`mh${home ? ' mh-home' : ''}`}>
       <div className="mh-in">
         <span className="mh-brand">
           <Link to={homeHref} onClick={onLogoClick} className="mh-wm" aria-label={t.use('a11y.home')}>
@@ -154,10 +166,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
         </div>
       </div>
 
-      <a href={at('events')} className="mh-live mh-row mh-sm">
-        {live}
-        {Icons.arrow('currentColor', home ? 'down' : 'right')}
-      </a>
+      {home ? null : row}
 
       {/* The menu, at every width: the nine cards three across. Below
           1024px it is a sheet under the bar with the webapp first and the
@@ -196,6 +205,9 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
         </nav>
       </div>
     </header>
+    {/* the home page: the live row under the bar, in the page (above) */}
+    {home ? row : null}
+    </>
   );
 }
 

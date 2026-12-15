@@ -22,6 +22,9 @@
 //            cream on the rest)
 //   Face     the small live card on the table        → ./faces/
 //   Section  the opened card, further down the page  → ./sections/
+//   lead     the large card on the wider table (from 761px it takes four
+//            cells, two by two, so the eye has somewhere to land). One card
+//            at most; its face is drawn for the room (BuildingFace).
 import BuildingFace from './faces/BuildingFace';
 import FirstFace from './faces/FirstFace';
 import MenuFace from './faces/MenuFace';
@@ -42,7 +45,7 @@ import ConnectSection from './sections/ConnectSection';
 import VisitCardSection from './sections/VisitCardSection';
 
 export const DECK = [
-  { key: 'building', id: 'events',  color: 'ink',    Face: BuildingFace, Section: BuildingSection },
+  { key: 'building', id: 'events',  color: 'ink',    Face: BuildingFace, Section: BuildingSection, lead: true },
   { key: 'first',    id: 'first',   color: 'green',  Face: FirstFace,    Section: FirstSection, aliases: ['info'] },
   { key: 'menu',     id: 'menus',   color: 'amber',  Face: MenuFace,     Section: MenuCardSection },
   { key: 'held',     id: 'held',    color: 'blue',   Face: HeldFace,     Section: HeldSection },

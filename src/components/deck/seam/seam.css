@@ -7,6 +7,7 @@
    ============================================================ */
 
 /* --seam-m: the strip of page left under the frame (its bottom rule + print). */
+/* --oh-thin (deck.css): a locked banner's height. */
 html[data-seam] { --seam-m: 12px; }
 @media (min-width: 761px) { html[data-seam] { --seam-m: 16px; } }
 
@@ -56,12 +57,20 @@ html[data-seam] .dk-sec.seam-live {
    on the element). It is the top of its own card, so it leaves with the
    card's end. Cost: on a phone the strip plus a banner take about 135px. */
 html[data-seam] .dk-oh { position: sticky; top: var(--seam-strip); z-index: 5; }
+/* …and while it is locked there (.seam-lock, seam.js) it is ONE THIN LINE:
+   its number and title (.dk-oh-thin, --oh-thin tall), no live line. Its
+   height in the page does not change (the rest of it is clipped away, so
+   the card's body shows under it), so nothing on the page moves when it
+   folds. The edge travels; nothing fades. */
+html[data-seam] .dk-oh { transition: clip-path var(--dur-quick, 200ms) var(--ease-snap); }
+html[data-seam] .dk-sec.seam-lock .dk-oh { clip-path: inset(0 0 calc(100% - var(--oh-thin)) 0); }
+html[data-seam] .dk-sec.seam-lock .dk-oh-thin { display: flex; }
 
 /* Landings: a card lands with its banner under the bar; anything inside a
    card lands clear of the bar and the banner. */
 html[data-seam] section.dk-sec,
 html[data-seam] .dk-sec > .dk-anchor { scroll-margin-top: var(--seam-strip); }
-html[data-seam] .dk-ob [id] { scroll-margin-top: calc(var(--seam-strip) + var(--seam-hh) + 16px) !important; }
+html[data-seam] .dk-ob [id] { scroll-margin-top: calc(var(--seam-strip) + var(--oh-thin) + 16px) !important; }
 
 /* The menu's own "you are here" marker (Header.jsx) reads rectangles, which
    are wrong while cards are held; the stage marks the card instead. */

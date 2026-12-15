@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import DeckCard from '../DeckCard';
 import { ambientStill } from '../ambient';
-import { fill, decimal } from '../parts';
-import { AUDIT, dmy } from '../../../data/deck/event-audit';
+import { fill, count } from '../parts';
+import { AUDIT } from '../../../data/deck/event-audit';
 
 // 04 · Events we've held — the count, a small chart of how it has grown, and
-// the date the count was taken. Not live: the figures are the weekly event
-// report's, read when the site is built (data/deck/event-audit.js), so the
-// card says "as of".
+// about how many a week (rounded: "about 35 a week", never "34.4"). Not
+// live: the figures are the weekly event report's, read when the site is
+// built (data/deck/event-audit.js); the opened card says "as of".
 //
 // THE MOTION ("Chart prints"): the bars print in left to right ONCE, as the
 // card arrives: on load when the card is on the first screen, otherwise the
@@ -49,8 +49,8 @@ export default function HeldFace({ card, no, t, lang }) {
   }, [phase]);
 
   return (
-    <DeckCard card={card} no={no} t={t} meta={fill(S('asOf'), { date: dmy(AUDIT.asOf) })}>
-      <span className="dk-num">{AUDIT.total}</span>
+    <DeckCard card={card} no={no} t={t}>
+      <span className="dk-num">{count(AUDIT.total, lang)}</span>
       <span ref={ref} className="dk-spark" aria-hidden="true">
         {AUDIT.trend30.map((v, i) => {
           const style = { height: `${Math.max(3, Math.round((v / max) * 100))}%` };
@@ -60,7 +60,7 @@ export default function HeldFace({ card, no, t, lang }) {
         })}
       </span>
       <span className="dk-fact dk-x">
-        {fill(S('perWeek90'), { n: decimal(AUDIT.perWeek90, lang) })}
+        {fill(t.use('deck.added.aboutWeek'), { n: count(Math.round(AUDIT.perWeek90), lang) })}
       </span>
     </DeckCard>
   );

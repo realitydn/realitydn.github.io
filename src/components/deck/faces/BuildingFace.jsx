@@ -2,21 +2,22 @@ import React from 'react';
 import DeckCard from '../DeckCard';
 import useBuilding from '../useBuilding';
 import { fill, Pulse } from '../parts';
-import { FLOORS, roomHas } from '../../../data/deck/building';
+import { FLOORS } from '../../../data/deck/building';
 import { fmtTime, pickTitle, dateKey } from '../../../data/feed-helpers';
 import { fmtDM } from '../../../data/cal-feed';
 
-// 01 · What's happening — a small cutaway of the building. A room with an
-// event in it right now is lit red; the line underneath says how many rooms
-// are on and what starts next. From the events feed, re-read every minute.
-// On the wide card a free room says what is in it (the pool table, the board
-// games: ROOM_HAS in data/deck/building.js), in a lighter weight than a lit
-// room's event.
+// 01 · What's happening — THE LEAD CARD (deck.js `lead`): from 761px it is
+// the large one on the table, two cells by two. A small cutaway of the
+// building: a room with an event in it right now is lit red and named; every
+// other room is just its code (16.12.26: the free rooms' "what is in it"
+// lines are in the opened card only, so the lit room leads). Under it, how
+// many rooms are on, and what starts next. From the events feed, re-read
+// every minute.
 // The phone card is the same building as blocks, with one short line under
 // it, because blocks alone are empty outlines when nothing is on (Donald,
 // 25.11.26): how many rooms are on, or when the next event starts.
 export default function BuildingFace({ card, no, t, lang }) {
-  const { state, loading, live, now, clock, hours } = useBuilding();
+  const { state, loading, live, now, hours } = useBuilding();
   const S = (k) => t.use(`deck.building.${k}`);
   const name = (ev) => pickTitle(ev, lang) || t.use('cal.fallbackTitle');
 
@@ -36,8 +37,8 @@ export default function BuildingFace({ card, no, t, lang }) {
         : '';
 
   return (
-    <DeckCard card={card} no={no} t={t} meta={live ? clock.hhmm : null}>
-      {/* A picture of the building: the sentence below says the same thing. */}
+    <DeckCard card={card} no={no} t={t}>
+      {/* A picture of the building: the lines below say the same thing. */}
       <span className="dk-mb" aria-hidden="true">
         {FLOORS.map((floor) => (
           <span
@@ -55,13 +56,10 @@ export default function BuildingFace({ card, no, t, lang }) {
                 );
               }
               const on = state.rooms[cell.room].now;
-              // nothing is said about a free room until the feed has answered
-              const has = !on && live && !loading ? roomHas(cell.room, lang) : '';
               return (
                 <i key={i} className={on ? 'on' : ''}>
                   {cell.room}
-                  {on ? <span className="dk-x"> · {name(on)}</span> : null}
-                  {has ? <span className="dk-x dk-mb-has"> · {has}</span> : null}
+                  {on ? <span className="dk-x dk-mb-ev">{name(on)}</span> : null}
                 </i>
               );
             })}
@@ -74,14 +72,17 @@ export default function BuildingFace({ card, no, t, lang }) {
           {short}
         </span>
       ) : null}
-      {/* The sentence, on the wide card only: the phone card has the short
-          line above instead. */}
-      <span className="dk-fact dk-clamp2 dk-x">
+      {/* The wide card: how many rooms are on, then what is next, each on its
+          own line and whole (they wrap; they are never cut short). The phone
+          card has the short line above instead. */}
+      <span className="dk-fact dk-x dk-mb-say">
         {live ? (
           <>
-            <Pulse off={n === 0} />
-            {status}
-            {next ? ` · ${next}` : null}
+            <span className="dk-block">
+              <Pulse off={n === 0} />
+              {status}
+            </span>
+            {next ? <span className="dk-block">{next}</span> : null}
           </>
         ) : (
           t.use('hours')

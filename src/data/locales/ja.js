@@ -575,16 +575,11 @@ export default {
       "joinWhatsApp": "WhatsApp"
     },
     "menu": {
-      "now": "メニューより",
       "sections": "{n}セクション"
     },
     "held": {
       "intro": "私たちは多くのコミュニティのためのプラットフォームです。これまでに何百人もの人が、あらゆる種類のイベントを開いてきました。",
       "asOf": "{date}時点",
-      "perWeek90": "直近3か月は週{n}件",
-      "since": "{date}から",
-      "events": "イベント",
-      "rowWeek90": "直近3か月の週あたり",
       "rowNew": "直近30日の新シリーズ",
       "more": "その他の数字",
       "rowSpan": "集計期間",
@@ -600,12 +595,10 @@ export default {
       "link": "イベントレポート全文"
     },
     "giving": {
-      "count": "募金イベント{n}回",
       "short": "募金",
       "raised": "ここで集まった金額 {total}",
       "lede": "Realityで開かれた募金イベントと、その寄付先。",
       "fundraiser": "募金イベント",
-      "last": "直近：{title} · {date}",
       "givenTo": "寄付先",
       "handedOver": "引き渡し：{date}",
       "all": "ウェブアプリですべての募金イベントを見る",
@@ -623,10 +616,7 @@ export default {
       "gapWalls": "現在の展示"
     },
     "host": {
-      "rooms": "{n}部屋",
       "short": "公開イベント",
-      "free": "で公開コミュニティイベントを開催できます。",
-      "from": "貸切は1時間{price}から。",
       "live": "公開コミュニティイベントは無料 · 貸切は1時間{price}から",
       "kinds": {
         "public": {
@@ -662,7 +652,6 @@ export default {
       }
     },
     "connect": {
-      "ways": "リンク{n}件",
       "app": "ウェブアプリ",
       "webappTitle": "Realityウェブアプリ",
       "webapp": "Realityウェブアプリをチェック - フルカレンダー + すべてのイベント詳細がそろっています。",
@@ -673,6 +662,12 @@ export default {
     "visit": {
       "area": "ミーアン地区、ミーケービーチ近く",
       "qrAlt": "realitydn.comのQRコード"
+    },
+    "added": {
+      "heldLead": "{date}から{total}件のイベント、週に約{n}件。",
+      "aboutWeek": "週に約{n}件",
+      "onNow": "開催中",
+      "story": "その後"
     }
   },
   "notFound": {

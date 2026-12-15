@@ -9,6 +9,7 @@ export default {
   },
   "heroTitle": "cà phê / cocktail / cộng đồng",
   "heroSub": "Chúng tôi là quán bar, quán cà phê và không gian sự kiện, với sứ mệnh trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
+  "heroMeet": "Giao lưu, [trao đổi ngôn ngữ](lx) và [pub quiz](quiz) gần như mỗi tối, dành cho người Việt, người nước ngoài và khách du lịch.",
   "heroPhotos": {
     "label": "Hình ảnh tại Reality",
     "pause": "Tạm dừng trình chiếu",
@@ -672,7 +673,8 @@ export default {
       "nextDay": "Tiếp theo: {title}, {day} lúc {time}",
       "always": "Bida trên sân thượng, board game trên lầu.",
       "openShort": "Mở đến {time}",
-      "closedShort": "Mở lúc {time}"
+      "closedShort": "Mở lúc {time}",
+      "newHere": "Mới đến Đà Nẵng và chưa quen ai? Cứ đến một mình và chào mọi người, nơi này có là để vậy."
     }
   },
   "notFound": {
@@ -681,8 +683,8 @@ export default {
     "langs": "Ngôn ngữ khác"
   },
   "seo": {
-    "homeTitle": "Reality - Đà Nẵng | Quán Cà Phê, Bar & Không Gian Cộng Đồng",
-    "homeDescription": "Quán cà phê ban ngày, quán bar cocktail về đêm tại 86 Mai Thúc Lân, Đà Nẵng. Nhạc sống, pub quiz, giao lưu ngôn ngữ, open mic, board game. Mở 11:00–2:00.",
+    "homeTitle": "Reality - Đà Nẵng | Quán bar, cà phê + giao lưu, kết bạn với người nước ngoài",
+    "homeDescription": "Quán bar, cà phê và không gian sự kiện ở Đà Nẵng, nơi người Việt và người nước ngoài gặp gỡ, kết bạn: trao đổi ngôn ngữ, pub quiz, open mic và giao lưu gần như mỗi tối.",
     "notFoundTitle": "Không tìm thấy trang | Reality - Đà Nẵng",
     "guidelinesTitle": "Hướng dẫn Sự kiện & Thương hiệu | Reality - Đà Nẵng",
     "guidelinesDescription": "Hướng dẫn tổ chức sự kiện tại Reality - Đà Nẵng: quy định chung, sự kiện công khai/riêng tư, và hướng dẫn thương hiệu của chúng tôi.",

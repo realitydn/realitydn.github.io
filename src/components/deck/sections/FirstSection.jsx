@@ -55,6 +55,8 @@ export default function FirstSection({ card, no, t, lang }) {
   const [warm, arrived] = useWarm(Number(no), photo ? 1 : 0);
   return (
     <DeckSection card={card} no={no} t={t} live={fill(S('count'), { n: list.length })}>
+      {/* for someone new to the city (16.12.26) */}
+      <p className="dk-lede">{t.use('deck.added.newHere')}</p>
       <ol className="dk-stepgrid">
         {list.map((s, i) => (
           <li key={i} className="tkt dk-step" style={{ '--print': PRINTS[i % PRINTS.length] }}>

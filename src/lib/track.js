@@ -75,7 +75,7 @@ export const TAPS = [
 // in step with the source). Any other medium that fits MEDIUM is still sent.
 export const MEDIUMS = [
   'header', 'header_mobile', 'header_menu', 'footer', 'find_us', 'get_app_strip', 'after_dark',
-  'schedule_see_all', 'deck_events', 'deck_first', 'deck_connect',
+  'schedule_see_all', 'deck_events', 'deck_first', 'deck_connect', 'hero_line',
   'event_overlay', 'event_overlay_next', 'event_overlay_also', 'rsvp_notice',
 ];
 const MEDIUM = /^[a-z0-9_]{1,32}$/;

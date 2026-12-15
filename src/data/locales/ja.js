@@ -9,6 +9,7 @@ export default {
   },
   "heroTitle": "コーヒー / カクテル / コミュニティ",
   "heroSub": "バー、カフェ、イベントスペースとして、ダナンでいちばん友だちを作りやすい場所を目指しています。",
+  "heroMeet": "交流会、[言語交換](lx)、[クイズナイト](quiz)をほぼ毎晩。地元の人も、在住者も、ノマドも、旅行者も歓迎です。",
   "heroPhotos": {
     "label": "Realityの写真",
     "pause": "写真を一時停止",
@@ -672,7 +673,8 @@ export default {
       "nextDay": "次は{day} {time}から「{title}」",
       "always": "テラスにビリヤード、上の階にボードゲーム。",
       "openShort": "{time}まで営業",
-      "closedShort": "{time}に開店"
+      "closedShort": "{time}に開店",
+      "newHere": "ダナンに来たばかりで、まだ知り合いがいない？ひとりで来て、声をかけてみてください。この場所はそのためにあります。"
     }
   },
   "notFound": {
@@ -681,8 +683,8 @@ export default {
     "langs": "ほかの言語"
   },
   "seo": {
-    "homeTitle": "Reality ダナン — カフェ・カクテルバー・コミュニティスペース",
-    "homeDescription": "ダナンの昼はカフェ、夜はカクテルバーになるコミュニティスペース。ライブ音楽、パブクイズ、言語交換、オープンマイク、ボードゲームなどのイベントを開催。毎日11:00–2:00営業。",
+    "homeTitle": "Reality ダナン — 地元の人・在住者・ノマドが集まるバー + カフェ",
+    "homeDescription": "地元の人、在住外国人、デジタルノマド、旅行者が出会うダナンのバー・カフェ・イベントスペース。言語交換、クイズ、オープンマイク、交流会をほぼ毎晩開催。",
     "notFoundTitle": "ページが見つかりません — Reality ダナン",
     "guidelinesTitle": "イベント&ブランドガイドライン — Reality ダナン",
     "guidelinesDescription": "Reality(ダナン)でイベントを開くためのガイドライン — 基本ルール、公開・貸切イベント、ブランドガイドラインについて。",

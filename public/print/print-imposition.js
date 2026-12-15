@@ -7,12 +7,12 @@
    short cut ticks. Also what the page will measure (pageMm, read
    by the topbar), the font warm-up and the glyph check the
    preflight asks. The element drawers are print-export.jsx.
-   Exports: PrintExport { single, gang, ready, pageMm, glyphChecker, report, RASTER_CAP }
+   Exports: PrintExport { single, gang, labelSheets, ready, pageMm, glyphChecker, report, RASTER_CAP }
    (Split out of print-export.jsx, Phase 3.)
    ============================================================ */
 import { L, loadFontBytes, embedFonts, RASTER_CAP, rasterizeImage, inkColor, whiteColor } from './print-pdf.js';
 import { renderElement } from './print-export.jsx';
-import { sizeDims, GANG, PT_PER_MM, faceFor } from './print-paper.js';
+import { sizeDims, GANG, PT_PER_MM, faceFor, packLabels, LABEL_SHEET } from './print-paper.js';
 import { nfcDeep } from './print-preflight.js';
 
 /* THE PAGE GEOMETRY, in mm. A printer's prepress reads three boxes: MediaBox
@@ -104,6 +104,8 @@ const GANG_TICK_MM = 3;
 async function gang(doc, opts){
   opts=opts||{}; const { PDFDocument, degrees }=L();
   const g=GANG[doc.size]; if(!g) throw new Error('Size '+doc.size+' cannot be ganged on A4');
+  /* a bottle label: as many as one sheet holds, gutters + corner ticks */
+  if(g.labels) return labelSheets(Array.from({ length:g.per }, ()=>doc), opts);
   lastReport = newReport();
   const piece=await buildPiece(doc,{ bleed:false, marks:false }, lastReport); const pieceBytes=await piece.pdf.save();
   const a4=await PDFDocument.create(); const A4=sizeDims('a4','portrait');
@@ -145,6 +147,72 @@ async function gang(doc, opts){
   return await a4.save();
 }
 
+/* LABEL SHEETS (15.12.26) — bottle labels, many different ones, on A4.
+   Each label is built trim-only (its own white edge sits inside the trim),
+   embedded once however many times it repeats, and placed where
+   print-paper.js packLabels puts it: 6 mm gutters, the block centred on the
+   sheet, a label turned 90° where only that fits. Every label gets its own
+   four corner marks — two short ticks per corner running OUT into the
+   gutter, 1 mm clear of the corner and 2.5 mm long, so they meet the
+   neighbour's ticks on the same cut line and never touch a label. A slug in
+   the widest margin says what the sheet is and what it must be printed on:
+   the bottles live in a fridge, so the stock has to be waterproof.
+   docs: Print docs ({ size, orient, accent, elements }); opts.title names
+   the run on the slug. */
+const LABEL_TICK_GAP_MM = 1, LABEL_TICK_LEN_MM = 2.5;
+const LABEL_STOCK = [
+  'Print on waterproof matte vinyl (PP decal) · In trên decal PP chống nước, mặt mờ',
+  'Bottles sweat in the fridge, and paper labels peel. Cut on the marks. · Chai trong tủ lạnh đọng nước, nhãn giấy sẽ bong. Cắt theo dấu.',
+];
+async function labelSheets(docs, opts){
+  opts=opts||{}; const { PDFDocument, degrees }=L();
+  lastReport = newReport();
+  const out=await PDFDocument.create();
+  const fontFor=await embedFonts(out);
+  const A4=sizeDims('a4','portrait'), P=PT_PER_MM;
+  /* build + embed each distinct label once */
+  const cache=new Map(), pieces=[];
+  for(const d of docs){
+    const key=JSON.stringify([d.size, d.orient, d.accent, d.elements]);
+    let p=cache.get(key);
+    if(!p){ const b=await buildPiece(d,{ bleed:false, marks:false }, lastReport);
+      const [emb]=await out.embedPdf(await b.pdf.save()); p={ emb, dims:b.dims }; cache.set(key,p); }
+    pieces.push(p);
+  }
+  const sheets=packLabels(pieces.map(p=>({ wmm:p.dims.wmm, hmm:p.dims.hmm })), LABEL_SHEET);
+  const col=inkColor(), th=0.4, tgap=LABEL_TICK_GAP_MM*P, tlen=LABEL_TICK_LEN_MM*P;
+  const slugFont=fontFor('grot',400), slugBold=fontFor('mont',700), slugFs=6;
+  sheets.forEach((placed, si)=>{
+    const page=out.addPage([A4.wpt,A4.hpt]);
+    page.drawRectangle({ x:0,y:0,width:A4.wpt,height:A4.hpt,color:whiteColor() });
+    placed.forEach(pl=>{
+      const p=pieces[pl.i];
+      const x=pl.x*P, yTop=pl.y*P, w=pl.w*P, h=pl.h*P, yb=A4.hpt-yTop-h;   // slot, PDF coords
+      if(pl.rot) page.drawPage(p.emb,{ x:x+w, y:yb, rotate:degrees(90) });
+      else page.drawPage(p.emb,{ x, y:yb });
+      [[x,yb],[x+w,yb],[x,yb+h],[x+w,yb+h]].forEach(([cx,cy])=>{
+        const sx = cx===x ? -1 : 1, sy = cy===yb ? -1 : 1;
+        page.drawLine({ start:{ x:cx+sx*tgap, y:cy }, end:{ x:cx+sx*(tgap+tlen), y:cy }, thickness:th, color:col });
+        page.drawLine({ start:{ x:cx, y:cy+sy*tgap }, end:{ x:cx, y:cy+sy*(tgap+tlen) }, thickness:th, color:col });
+      });
+    });
+    /* the slug: in the left margin (read bottom-up) when it is wide enough,
+       else along the bottom — never over a tick */
+    const minX=Math.min.apply(null, placed.map(p=>p.x)), maxY=Math.max.apply(null, placed.map(p=>p.y+p.h));
+    const lines=[(opts.title||'Reality · bottle labels')+' · sheet '+(si+1)+'/'+sheets.length+' — '+LABEL_STOCK[0], LABEL_STOCK[1]];
+    const lh=slugFs*1.35, out1=LABEL_TICK_GAP_MM+LABEL_TICK_LEN_MM+1;       // mm past the label edge the slug starts
+    const leftRoom=minX-out1, botRoom=297-maxY-out1;
+    if(leftRoom>=12){
+      const x0=(minX-out1)*P - slugFs*0.25;
+      lines.forEach((s,i)=> page.drawText(s,{ x:x0-i*lh, y:12*P, size:slugFs, font:i===0?slugBold:slugFont, color:col, rotate:degrees(90) }));
+    } else if(botRoom>=9){
+      const y0=A4.hpt-(maxY+out1)*P-slugFs;
+      lines.forEach((s,i)=> page.drawText(s,{ x:12*P, y:y0-i*lh, size:slugFs, font:i===0?slugBold:slugFont, color:col }));
+    }
+  });
+  return await out.save();
+}
+
 /* What the emitted page will actually measure, in mm — the topbar reads this
    rather than doing the sum again, so the label can't claim a size the
    exporter doesn't write. `offsetMm` is media edge → trim edge. */
@@ -169,6 +237,6 @@ async function glyphChecker(){
   }
   return (fam, weight, cp)=>{ const f=_faces[faceFor(fam, weight)]; return f ? f.hasGlyphForCodePoint(cp) : null; };
 }
-const PrintExport = { single, gang, ready, pageMm, glyphChecker, report:()=>lastReport, RASTER_CAP };
+const PrintExport = { single, gang, labelSheets, ready, pageMm, glyphChecker, report:()=>lastReport, RASTER_CAP };
 
 export { PrintExport };

@@ -35,6 +35,8 @@ npm run build    # vite build + Puppeteer prerender (all 6 locales)
 │   ├── studio/          # Poster Studio (standalone webapp; ES modules → one bundle — see Notes)
 │   ├── schedule/        # Schedule Studio (standalone webapp; auto-pulls the app feed)
 │   ├── print/           # Print Studio (vector CMYK PDF, QR standees; preview via serve-print.cjs :4503)
+│   │                    #   bottle labels: bottle-labels.js (sizes in print-paper.js SIZES lb*, measure the bottles!);
+│   │                    #   the whole set → node tools/print-bottle-labels.cjs → Claude outputs/bottle-labels/
 │   ├── studio-shared/   # shared by Poster + Print: riso press + engine (classic scripts), studio-ui.jsx (RUI), print-icons.js
 │   ├── images/          # gallery/, hero.jpg, reality-logo.png, whatsapp-qr.png
 │   ├── feed-snapshot.json  # build-time feed snapshot (prerender + runtime fallback)

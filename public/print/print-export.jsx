@@ -186,7 +186,8 @@ function renderElement(page, el, ctx){
     const isUpper=el.upper!==false && t!=='body';
     let size=el.fontSize;
     if(el.fit){ const lines=(el.text||'').split('\n').map(l=>isUpper?l.toUpperCase():l);
-      size=fitTextSize(lines, el.fam, el.weight, (el.w-pad*2)*0.98, Math.min(Math.max(el.h*1.3, el.fontSize),320), el.tracking||0); }
+      const lead=el.leading!=null?el.leading:(t==='body'?1.32:0.95), capH=lines.length>1?(el.h-pad*2)/(lines.length*lead):Infinity;  // multi-line: the box height too (print-element TextBlock)
+      size=fitTextSize(lines, el.fam, el.weight, (el.w-pad*2)*0.98, Math.min(Math.max(el.h*1.3, el.fontSize),320,capH,el.fitMax||Infinity), el.tracking||0); }
     if(el.orient==='v'){ drawVerticalText({ str:el.text, fam:el.fam, weight:el.weight, size, upper:isUpper, color:textColor, pad }); }
     /* a party effect (print-fx.js — vector, from the same spec as the canvas) */
     else if(fxOn(el) && drawTitleFx({ page, place, localPath, bm, fontFor, ROT, rot:r, accentName, textHex, fillHex:keyHex(tk.fill), size }, el)){}

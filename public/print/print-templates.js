@@ -10,6 +10,7 @@
    ============================================================ */
 import { ACCENTS } from '../studio-shared/brand.js';
 import { makeElement } from './print-data.jsx';
+import { BOTTLE_LABEL_TEMPLATES, bottleLabel, bottleLabelSetItems } from './bottle-labels.js';
 
 
 /* ============================================================
@@ -17,7 +18,7 @@ import { makeElement } from './print-data.jsx';
    authored at its natural size. Pick one to fill the artboard.
    els entries are terse {type,x,y,w,h,p}; coords in pt.
    ============================================================ */
-const TEMPLATE_GROUPS = ['Stickers', 'QR standee', 'Wayfinding', 'Menus'];
+const TEMPLATE_GROUPS = ['Stickers', 'QR standee', 'Wayfinding', 'Menus', 'Bottle labels'];
 /* Rebuilt 24.08.26 against current canon. The previous set was 79 layouts
    across seven groups, much of it speculative — tip jars, Zalo, VietQR,
    loyalty punch cards, room-capacity signs — none of which we print. This is
@@ -266,11 +267,13 @@ const TEMPLATES = [
     {"type":"body","x":30,"y":300,"w":238,"h":32,"p":{"text":"Full menu on the card by the till, or scan below.","align":"center","fontSize":10,"leading":1.3}},
     {"type":"footer","x":24,"y":344,"w":250,"h":52,"p":{"showQR":true,"qrData":"https://app.realitydn.com/menu"}}
   ]},
+  /* ---- BOTTLE LABELS · laid out from the bottle size (bottle-labels.js) ---- */
+  ...BOTTLE_LABEL_TEMPLATES,
 ];
 
 function buildTemplate(tpl){
   const elements = (tpl.els||[]).map(s=>{
-    const el = makeElement(s.type, s.x|0, s.y|0);
+    const el = makeElement(s.type, +s.x||0, +s.y||0);
     if(s.w!=null) el.w=s.w; if(s.h!=null) el.h=s.h;
     if(s.p) Object.assign(el, JSON.parse(JSON.stringify(s.p)));
     return el;
@@ -278,4 +281,8 @@ function buildTemplate(tpl){
   return { elements, size: tpl.size||'a5', orient: tpl.orient||'portrait', accent: (tpl.accent && ACCENTS.indexOf(tpl.accent)>=0)?tpl.accent:'pink' };
 }
 
-export { TEMPLATE_GROUPS, TEMPLATES, buildTemplate };
+/* the whole bottle-label set (bottle-labels.js BOTTLE_LABEL_SET), one Print
+   doc per label, in sheet order — for PrintExport.labelSheets */
+function bottleLabelSetDocs(set){ return bottleLabelSetItems(set).map(it=> buildTemplate(bottleLabel(it))); }
+
+export { TEMPLATE_GROUPS, TEMPLATES, buildTemplate, bottleLabelSetDocs };

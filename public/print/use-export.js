@@ -10,6 +10,7 @@ import { slugify as apSlug } from '../studio-shared/util.js';
 import { PrintImg } from './print-store.js';
 import { SIZES as AP_SZ, GANG as AP_GANG } from './print-paper.js';
 import { PrintExport } from './print-imposition.js';
+import { bottleLabelSetDocs } from './print-templates.js';
 
 function dl(bytes, name){
   const blob = new Blob([bytes], { type:'application/pdf' });
@@ -47,10 +48,15 @@ function useExport({ docRef, setSelectedIds }){
     setSelectedIds([]); setExporting(true); setExportErr(null); setExportNote(null);
     const base = apSlug(d.title) || 'reality-print';
     try{
-      if(mode==='gang'){
+      if(mode==='labelset'){
+        /* every bottle label the bar uses (bottle-labels.js), on A4 sheets */
+        setExportMsg('Laying out the bottle labels…');
+        const bytes = await PrintExport.labelSheets(bottleLabelSetDocs());
+        dl(bytes, 'reality-bottle-labels-a4-waterproof-vinyl.pdf');
+      } else if(mode==='gang'){
         setExportMsg('Ganging '+AP_SZ[d.size].label+'…');
         const bytes = await PrintExport.gang(d, { marks:true });
-        dl(bytes, base+'-'+d.size+'-x'+AP_GANG[d.size].per+'-a4.pdf');
+        dl(bytes, base+'-'+d.size+'-x'+AP_GANG[d.size].per+'-a4'+(AP_GANG[d.size].labels?'-waterproof-vinyl':'')+'.pdf');
       } else {
         setExportMsg('Rendering '+AP_SZ[d.size].label+'…');
         const withBleed = d.withBleed===true;

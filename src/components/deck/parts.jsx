@@ -10,9 +10,16 @@ export function fill(str, vars = {}) {
 // The language codes (data/languages.js) → an Intl locale, for numbers.
 const LOCALES = { EN: 'en-GB', VN: 'vi-VN', RU: 'ru-RU', UK: 'uk-UA', KO: 'ko-KR', JA: 'ja-JP' };
 
-// 22.6 → '22.6' (EN) · '22,6' (VI, RU, UK). Counts stay plain digits.
+// 22.6 → '22.6' (EN) · '22,6' (VI, RU, UK).
 export function decimal(n, lang = 'EN') {
   return new Intl.NumberFormat(LOCALES[lang] || 'en-GB', { maximumFractionDigits: 1, useGrouping: false }).format(n);
+}
+
+// A whole count, grouped the language's way: 1931 → '1,931' (EN, KO, JA) ·
+// '1.931' (VI) · '1 931' (RU, UK). (Money is not a count: it keeps the
+// house style, 45.000₫, in every language — fundraisers.js vnd.)
+export function count(n, lang = 'EN') {
+  return new Intl.NumberFormat(LOCALES[lang] || 'en-GB', { maximumFractionDigits: 0 }).format(n);
 }
 
 // Live Pulse — the one loop the motion library allows: a small square that

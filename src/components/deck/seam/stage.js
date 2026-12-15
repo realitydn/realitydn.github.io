@@ -38,7 +38,7 @@ export function createStage(seam) {
   const st = {
     html, secsEl, bar, secs, arts, heads, bodies, n: secs.length,
     vh: 0, strip: 0,
-    H: [], headH: [], off: [], top: [], gap: [],
+    H: [], headH: [], thinH: [], off: [], top: [], gap: [],
     touched: false, // has the visitor started scrolling on their own?
     landed: null,   // the last scripted landing, held for LAND_HOLD_MS (see "anchors + focus")
     reland: null,
@@ -52,6 +52,7 @@ export function createStage(seam) {
     html.style.setProperty('--seam-strip', `${st.strip}px`);
     secs.forEach((s, i) => {
       st.headH[i] = heads[i].offsetHeight;
+      st.thinH[i] = px(getComputedStyle(s).getPropertyValue('--oh-thin'));
       s.style.setProperty('--seam-hh', `${st.headH[i]}px`);
     });
     // The seam's own sizes change a card's height (the room it leaves under a
@@ -196,7 +197,8 @@ export function createStage(seam) {
       const h = this.getBoundingClientRect().height;
       // Clear of the bar, and of the card's banner for anything in its body.
       let margin = px(getComputedStyle(this).scrollMarginTop);
-      if (i >= 0 && this.closest('.dk-ob')) margin = Math.max(margin, st.strip + st.headH[i] + 8);
+      // (A banner locked under the bar is only its thin line: seam.js.)
+      if (i >= 0 && this.closest('.dk-ob')) margin = Math.max(margin, st.strip + (st.thinH[i] || st.headH[i]) + 8);
       const floor = st.vh - 24;
       // The card is "at rest" from the moment its top reaches the frame's top
       // until its end has reached the frame's bottom and the rest after it

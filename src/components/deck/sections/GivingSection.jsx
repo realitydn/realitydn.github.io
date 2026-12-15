@@ -1,18 +1,22 @@
 import React from 'react';
 import DeckSection from '../DeckSection';
+import Expand from '../Expand';
 import { fill, Gap } from '../parts';
 import useFundraisers from '../../../hooks/useFundraisers';
 import { vnd, rowText } from '../../../data/deck/fundraisers';
 import { dmy } from '../../../data/deck/event-audit';
 
 // 07 · Charitable giving, opened — one ticket per fundraiser, newest first:
-// when it was, what it raised (in full), who it went to, when it was handed
-// over and what it became.
+// what it was and when, what it raised (in full), and who it went to. The
+// story (when it was handed over, and what the money became) is behind a tap
+// on each ticket (16.12.26: on a phone the stories ran to three screens,
+// longer than the menu). The total raised is in the header.
 //
 // From the app's fundraisers feed (read when the site is built, and again in
 // the browser). With no rows from either: the stand-in list
 // (data/deck/fundraisers.js), which carries the owner's exact figures. A fact
-// a row doesn't have prints as a dashed GAP tag, never as a guess.
+// a row doesn't have prints as a dashed GAP tag, never as a guess. The story
+// is the feed's own words (its `summary`), as the webapp has them.
 export default function GivingSection({ card, no, t, lang }) {
   const { live, rows, totalVnd, page } = useFundraisers();
   const S = (k) => t.use(`deck.giving.${k}`);
@@ -39,10 +43,15 @@ export default function GivingSection({ card, no, t, lang }) {
                 <p className="dk-small">
                   {S('givenTo')}: {recipient || <Gap>{S('gapRecipient')}</Gap>}
                 </p>
-                {r.handedOverOn ? (
-                  <p className="dk-small dk-dim">{fill(S('handedOver'), { date: day(r.handedOverOn) })}</p>
+                {/* the story: in the page (and the static HTML) whole, shut */}
+                {r.handedOverOn || summary ? (
+                  <Expand id={`giving-${r.slug || i + 1}`} label={t.use('deck.added.story')} sub className="dk-fund-ex">
+                    {r.handedOverOn ? (
+                      <p className="dk-small dk-dim">{fill(S('handedOver'), { date: day(r.handedOverOn) })}</p>
+                    ) : null}
+                    {summary ? <p className="dk-small">{summary}</p> : null}
+                  </Expand>
                 ) : null}
-                {summary ? <p className="dk-small dk-dim">{summary}</p> : null}
               </div>
             </article>
           );

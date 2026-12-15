@@ -1,29 +1,24 @@
 import React from 'react';
 import DeckSection from '../DeckSection';
 import Expand from '../Expand';
-import { fill, decimal } from '../parts';
+import { fill, decimal, count } from '../parts';
 import { AUDIT, dmy } from '../../../data/deck/event-audit';
 
 // 04 · Events we've held, opened.
 //
 // WHO IT IS FOR: someone deciding whether to come for the first time, or
-// whether to host here. The card answers three questions, in this order:
-//   Is it a living place?   the count since the doors opened
-//   Is it busy NOW?         events a week over the last three months (a
-//                           running average: it says what a week is like
-//                           today, which the all-time average does not)
-//   Is there room for me?   how many series are running, how many different
-//                           ones there have been, and how many started in
-//                           the last 30 days
-// beside the chart of how the pace has grown (Donald, 25.11.26: "I like the
-// timeline--I'm missing the graphical element to this slide": the chart is in
-// the main view, not behind the fold).
+// whether to host here. The card says ONE THING to them (16.12.26): one
+// sentence, how many events since the doors opened and about how many a week
+// (the last three months, rounded: "about 35", never "34.4"), over a strip of
+// bars that is the pace growing (the face's chart, large: Donald, 25.11.26,
+// "I'm missing the graphical element to this slide").
 //
-// "More figures" holds the series that have run most (the regulars a newcomer
-// can count on), the series that ran only once, the span the count covers,
-// where the numbers come from, and the door to the full Event Audit page. It
-// is a fold on a phone and a tablet; on a desktop it is laid out in the card
-// (Expand flatFrom="l"). The count by day of the week is on the audit page.
+// "More figures" (a fold at every size) holds the rest, for whoever wants
+// it: the chart itself with its axes and peak, how many series are running,
+// how many different ones there have been and how many started in the last
+// 30 days, the series that have run most, the ones that ran once, the span
+// the count covers, where the numbers come from, and the door to the full
+// Event Audit page. The count by day of the week is on the audit page.
 //
 // THE FIGURES are the weekly event report's (public/event-report/stats.json),
 // read when the site is built: data/deck/event-audit.js. They are a week old
@@ -71,7 +66,8 @@ function TrendChart({ label, alt }) {
 
 export default function HeldSection({ card, no, t, lang }) {
   const S = (k) => t.use(`deck.held.${k}`);
-  const asOf = fill(S('asOf'), { date: dmy(AUDIT.asOf) });
+  const N = (n) => count(n, lang);
+  const max = Math.max(...AUDIT.trend30);
   const row = (label, value) => (
     <div className="dk-rl">
       <span>{label}</span>
@@ -80,55 +76,50 @@ export default function HeldSection({ card, no, t, lang }) {
     </div>
   );
   return (
-    <DeckSection card={card} no={no} t={t} live={`${AUDIT.total} · ${asOf}`}>
+    <DeckSection card={card} no={no} t={t} live={fill(S('asOf'), { date: dmy(AUDIT.asOf) })}>
       <p className="dk-lede">{S('intro')}</p>
-      <div className="dk-held">
-        <div className="dk-rc">
-          <div className="dk-nums">
-            <div>
-              <p className="dk-num">{AUDIT.total}</p>
-              <p className="dk-fact">
-                {S('events')} · {fill(S('since'), { date: dmy(AUDIT.from) })}
-              </p>
-            </div>
-            <div>
-              <p className="dk-num">{decimal(AUDIT.perWeek90, lang)}</p>
-              <p className="dk-fact">{S('rowWeek90')}</p>
-            </div>
-          </div>
-          <hr />
-          {row(S('rowRunning'), AUDIT.running)}
-          {row(S('rowSeries'), AUDIT.series)}
-          {row(S('rowNew'), AUDIT.debuted30)}
-          <p className="dk-small dk-dim dk-rc-asof">{asOf}</p>
-        </div>
+      {/* The one sentence, and the pace as a strip of bars (a picture: the
+          chart in the fold below says it with numbers). */}
+      <p className="dk-held-say">
+        {fill(t.use('deck.added.heldLead'), {
+          total: N(AUDIT.total),
+          date: dmy(AUDIT.from),
+          n: N(Math.round(AUDIT.perWeek90)),
+        })}
+      </p>
+      <span className="dk-held-spark" aria-hidden="true">
+        {AUDIT.trend30.map((v, i) => (
+          <i key={i} style={{ height: `${Math.max(3, Math.round((v / max) * 100))}%` }} />
+        ))}
+      </span>
 
-        <div className="dk-held-chart">
-          <TrendChart
-            label={S('trend')}
-            alt={fill(S('trendAlt'), {
-              first: AUDIT.trend30[0],
-              last: AUDIT.trend30[AUDIT.trend30.length - 1],
-              date: dmy(AUDIT.to),
-            })}
-          />
-          <p className="dk-fact dk-dim">
-            {fill(S('peak'), { n: AUDIT.trendPeak.value, date: dmy(AUDIT.trendPeak.on) })}
-          </p>
-        </div>
-      </div>
-
-      <Expand id="held-more" label={S('more')} flatFrom="l">
+      <Expand id="held-more" label={S('more')}>
         <div className="dk-held dk-held-more">
+          <div className="dk-held-chart">
+            <TrendChart
+              label={S('trend')}
+              alt={fill(S('trendAlt'), {
+                first: AUDIT.trend30[0],
+                last: AUDIT.trend30[AUDIT.trend30.length - 1],
+                date: dmy(AUDIT.to),
+              })}
+            />
+            <p className="dk-fact dk-dim">
+              {fill(S('peak'), { n: AUDIT.trendPeak.value, date: dmy(AUDIT.trendPeak.on) })}
+            </p>
+          </div>
           <div className="dk-rc">
+            {row(S('rowRunning'), N(AUDIT.running))}
+            {row(S('rowSeries'), N(AUDIT.series))}
+            {row(S('rowNew'), N(AUDIT.debuted30))}
+            {row(S('rowOnce'), N(AUDIT.oneOffs))}
+            <hr />
             <h3 className="dk-label">{S('mostRun')}</h3>
             {/* Series names are names: printed as the audit prints them. */}
             {AUDIT.mostRun.map((m) => (
-              <React.Fragment key={m.name}>{row(m.name, m.runs)}</React.Fragment>
+              <React.Fragment key={m.name}>{row(m.name, N(m.runs))}</React.Fragment>
             ))}
-          </div>
-          <div className="dk-rc">
-            {row(S('rowOnce'), AUDIT.oneOffs)}
+            <hr />
             {row(S('rowSpan'), `${dmy(AUDIT.from)} – ${dmy(AUDIT.to)}`)}
             {row(S('rowWeeks'), decimal(AUDIT.weeks, lang))}
             <p className="dk-small dk-dim dk-gap-top">{S('source')}</p>

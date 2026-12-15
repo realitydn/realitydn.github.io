@@ -8,12 +8,13 @@ import { nextDealToday } from '../../../data/cal-feed';
 import { isDealEvent } from '../../../data/event-category';
 import { fmtTime, pickTitle } from '../../../data/feed-helpers';
 
-// 03 · Our menu — one drink at a time: what kind of drink it is, its name,
-// and (wide card) the menu's line for it. The drinks come from the whole
+// 03 · Our menu — one drink at a time: what kind of drink it is, and its
+// name. (16.12.26: the menu's line for it went from the wide card, where it
+// was cut off after three lines; the opened card has the whole menu.) The drinks come from the whole
 // menu, coffee and juice as well as cocktails, and each says its kind:
 // a cocktail's name alone means nothing to someone who has not been in, and
-// plenty of guests don't drink (Donald, 25.11.26). On the phone card, where
-// there is no room for the line, the kind is what explains the name.
+// plenty of guests don't drink (Donald, 25.11.26). The kind is what
+// explains the name.
 // No price on the card; a photo of the drink may come later. Every word is
 // the menu's own (src/data/menu.js, generated from the app): nothing here is
 // written for the card. Which drinks, and what "kind" is: ../menu-picks.js.
@@ -28,7 +29,6 @@ function Drink({ drink, cls = '', leaving = false }) {
     <span className={`dk-roll-i ${cls}`} aria-hidden={leaving ? 'true' : undefined}>
       <span className="dk-kind">{drink.kind}</span>
       <span className="dk-t">{drink.name}</span>
-      {drink.line ? <span className="dk-fact dk-x dk-clamp3">{drink.line}</span> : null}
     </span>
   );
 }
@@ -53,18 +53,20 @@ export default function MenuFace({ card, no, t, lang }) {
   const before = beat > 0 ? drinks[(beat - 1) % len] : null;
 
   return (
-    <DeckCard card={card} no={no} t={t} meta={t.use('deck.menu.now')}>
+    <DeckCard card={card} no={no} t={t}>
       <span ref={ref} className="dk-roll">
         {/* key: a new drink is a new element, so the roll plays on each swap
             (and not on the first one, which is the page's still). */}
         {drink ? <Drink key={beat} drink={drink} cls={beat > 0 ? 'dk-roll-in' : ''} /> : null}
         {before ? <Drink key={`out${beat}`} drink={before} cls="dk-roll-out" leaving /> : null}
       </span>
+      {/* the deal by its name only ("Happy Hour", not the offer after the
+          colon) and its hours, so it is never cut short */}
       {deal ? (
-        <span className="dk-fact dk-x dk-clamp2">
+        <span className="dk-fact dk-x">
           <span className="dk-mark" aria-hidden="true" />
-          {fmtTime(deal.startsAt)}
-          {deal.endsAt ? `–${fmtTime(deal.endsAt)}` : ''} · {pickTitle(deal, lang)}
+          {String(pickTitle(deal, lang)).split(':')[0].trim()} · {fmtTime(deal.startsAt)}
+          {deal.endsAt ? `–${fmtTime(deal.endsAt)}` : ''}
         </span>
       ) : null}
     </DeckCard>

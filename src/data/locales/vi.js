@@ -8,7 +8,7 @@ export default {
     "visit": "Đến chơi"
   },
   "heroTitle": "cà phê / cocktail / cộng đồng",
-  "heroSub": "Chúng tôi muốn trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
+  "heroSub": "Chúng tôi là quán bar, quán cà phê và không gian sự kiện, với sứ mệnh trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
   "heroPhotos": {
     "label": "Hình ảnh tại Reality",
     "pause": "Tạm dừng trình chiếu",
@@ -575,16 +575,11 @@ export default {
       "joinWhatsApp": "nhóm WhatsApp của chúng tôi"
     },
     "menu": {
-      "now": "Trong thực đơn",
       "sections": "{n} mục"
     },
     "held": {
       "intro": "Chúng tôi là nền tảng cho nhiều cộng đồng, và hàng trăm người đã tổ chức đủ loại sự kiện ở đây.",
       "asOf": "Tính đến {date}",
-      "perWeek90": "{n} sự kiện mỗi tuần, 3 tháng gần đây",
-      "since": "từ {date}",
-      "events": "sự kiện",
-      "rowWeek90": "Mỗi tuần, trong 3 tháng gần đây",
       "rowNew": "Chuỗi mới trong 30 ngày qua",
       "more": "Thêm số liệu",
       "rowSpan": "Giai đoạn thống kê",
@@ -600,12 +595,10 @@ export default {
       "link": "Xem toàn bộ báo cáo sự kiện"
     },
     "giving": {
-      "count": "{n} lần gây quỹ",
       "short": "đã gây quỹ",
       "raised": "Đã gây quỹ {total} tại đây",
       "lede": "Những lần gây quỹ tại Reality, và số tiền đã đi đâu.",
       "fundraiser": "Gây quỹ",
-      "last": "Gần nhất: {title} · {date}",
       "givenTo": "Trao cho",
       "handedOver": "Trao ngày {date}",
       "all": "Tất cả các lần gây quỹ trên webapp",
@@ -623,10 +616,7 @@ export default {
       "gapWalls": "Đang trưng bày gì"
     },
     "host": {
-      "rooms": "{n} phòng",
       "short": "cho sự kiện công khai",
-      "free": "để tổ chức sự kiện cộng đồng công khai.",
-      "from": "Thuê phòng riêng từ {price} mỗi giờ.",
       "live": "Miễn phí cho sự kiện cộng đồng công khai · thuê phòng từ {price} mỗi giờ",
       "kinds": {
         "public": {
@@ -662,7 +652,6 @@ export default {
       }
     },
     "connect": {
-      "ways": "{n} liên kết",
       "app": "Webapp",
       "webappTitle": "Webapp Reality",
       "webapp": "Ghé xem webapp Reality - Có lịch đầy đủ + mọi thông tin sự kiện.",
@@ -673,6 +662,17 @@ export default {
     "visit": {
       "area": "Mỹ An, gần biển Mỹ Khê",
       "qrAlt": "Mã QR dẫn đến realitydn.com"
+    },
+    "added": {
+      "heldLead": "{total} sự kiện kể từ {date}, khoảng {n} sự kiện mỗi tuần.",
+      "aboutWeek": "khoảng {n} mỗi tuần",
+      "onNow": "Đang diễn ra",
+      "story": "Câu chuyện",
+      "barOpen": "Quầy bar + cà phê đang mở · đến {time}",
+      "nextDay": "Tiếp theo: {title}, {day} lúc {time}",
+      "always": "Bida trên sân thượng, board game trên lầu.",
+      "openShort": "Mở đến {time}",
+      "closedShort": "Mở lúc {time}"
     }
   },
   "notFound": {

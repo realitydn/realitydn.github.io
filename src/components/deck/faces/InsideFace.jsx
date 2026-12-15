@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import DeckCard from '../DeckCard';
 import { ambientStill, useBeat } from '../ambient';
-import { fill } from '../parts';
-import { GALLERY } from '../../../data/events';
 import { BEAT_MS, FACES, beatsOf } from '../../../lib/beat';
 
 // 05 · Inside — ONE LARGE PHOTO at a time, filling the card under its header
@@ -155,7 +153,7 @@ export default function InsideFace({ card, no, t }) {
   ];
 
   return (
-    <DeckCard card={card} no={no} t={t} flush meta={fill(t.use('deck.inside.photos'), { n: GALLERY.length })}>
+    <DeckCard card={card} no={no} t={t} flush>
       <span ref={ref} className="dk-pic" aria-hidden="true">
         <span
           className={`dk-shot${inking ? ' dk-inking' : ''}`}

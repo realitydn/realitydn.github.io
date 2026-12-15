@@ -910,7 +910,11 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   // Donald 1.12.26: the bar stays at the top at every scroll, and says how
   // tall it is for whatever lands under it.
   check('top bar: it sticks to the top', /\.mh \{[^}]*position: sticky; top: 0;/.test(css));
-  check('top bar: its height is a token (--mh-h) at both sizes', (css.match(/--mh-h: \d+px;/g) || []).length === 2);
+  check('top bar: its height is a token (--mh-h) at both sizes, and the home page\'s phone bar', (css.match(/--mh-h: \d+px;/g) || []).length === 3);
+  // 16.12.26: on the home page below 1024px the live row is under the bar, in
+  // the page, so what stays at the top is the 67px bar alone
+  check('top bar: the home page\'s phone bar is 67px, its live row outside it', /:root:has\(\.mh-home\) \{ --mh-h: 67px; \}/.test(css)
+    && /\{home \? row : null\}/.test(readFileSync(new URL('../src/components/Header.jsx', import.meta.url), 'utf8')));
   check('top bar: the card strip is gone', !existsSync(new URL('../src/components/deck/DeckHand.jsx', import.meta.url)) && !/dk-hand/.test(css));
   check('site bar: the script the report loads is in public/', existsSync(new URL('../public/site-bar/bar.js', import.meta.url)));
   // Donald 1.12.26: the song is a sign of life, but it does not crowd a
@@ -1005,9 +1009,35 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check('fix 9: the lightbox has one column no wider than its plate', /\.lbx \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(src('src/index.css')));
   // 10 · closing a dialog keeps the reader where they were
   check('fix 10: closing a dialog holds the page where it was through the browser\'s fragment scroll', /const y = window\.scrollY;[\s\S]{0,400}const hold = \(\) =>[\s\S]{0,400}addEventListener\('scroll', hold/.test(src('src/hooks/useDialog.js')));
-  // 11 · card 08's chips
-  check('fix 11: card 08\'s chips take the tighter set on cards under 300px', /@container \(max-width: 300px\) \{\s*\.dk-chips > span \{[^}]*font-size: 10px/.test(src('src/deck.css')));
-  check('fix 11: a chip name that still does not fit ends in an ellipsis, from 761px too', /@media \(min-width: 761px\) \{[\s\S]*?\.dk-chips > span > span \{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}[\s\S]*?\n\}/.test(src('src/deck.css')));
+  // 11 · card 08's chips (16.12.26: the names were cut to "WEBA…"; from
+  // 761px the card shows the four icons under its title instead)
+  check('fix 11: from 761px card 08 shows its four icons, the names hidden', /@media \(min-width: 761px\) \{[\s\S]*?\.dk-chips > span > span \{ display: none; \}[\s\S]*?\n\}/.test(src('src/deck.css')));
+  // ONE FACT A FACE (16.12.26): nothing on a face is cut short. No ellipsis
+  // and no line clamp in the faces' rules (deck.css up to "6. An opened
+  // card") and no clamp class on a face.
+  {
+    const css = src('src/deck.css');
+    const faces = css.slice(0, css.indexOf('/* ── 6. An opened card'));
+    check('faces: no ellipsis or line clamp in the faces\' rules', !/text-overflow:\s*ellipsis|line-clamp/.test(faces.replace(/^\.dk-clamp[23] \{[^}]*\}$/gm, '')));
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const dir = new URL('../src/components/deck/faces/', import.meta.url);
+    const clamped = readdirSync(dir).filter((f) => /dk-clamp/.test(readFileSync(new URL(f, dir), 'utf8')));
+    check(`faces: no face uses a clamp class ${clamped.join(' ')}`, clamped.length === 0);
+    check('faces: no face has a second label in its head', !/meta=/.test(readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('')));
+  }
+  // CARD 01 NEVER LOOKS EMPTY (16.12.26): the bar is "on" while we're open,
+  // and with no event to name a standing fact stands in. No "nothing on" line
+  // on the face or the opened card, and no empty-list message under Up next.
+  {
+    const say = src('src/components/deck/useBuilding.js');
+    check('01: open with nothing on says the bar is open', /hours\.open\s*\?\s*fill\(A\('barOpen'\)/.test(say));
+    check('01: the face and opened card fall back to a standing fact, never "nothing on"',
+      !/nothingOn/.test(src('src/components/deck/faces/BuildingFace.jsx') + src('src/components/deck/sections/BuildingSection.jsx'))
+      && /say\.next \|\| say\.always/.test(src('src/components/deck/faces/BuildingFace.jsx'))
+      && /say\.next \|\| say\.always/.test(src('src/components/deck/sections/BuildingSection.jsx')));
+    check('01: Up next with no events shows the bar, not an empty message', !/C\('empty'\)/.test(src('src/components/deck/sections/BuildingSection.jsx')) && /dk-pick-bar/.test(src('src/components/deck/sections/BuildingSection.jsx')));
+    check('01: the bar is lit while we are open', /\.dk-mb i\.open \{ background: var\(--blue\)/.test(src('src/deck.css')));
+  }
   // 10 · focus comes back after the browser's own reset to <body>
   check('fix 10: closing a dialog puts focus back again if the browser left it on <body>', /document\.activeElement === document\.body && document\.contains\(trigger\)\) trigger\.focus\(\{ preventScroll: true \}\)/.test(src('src/hooks/useDialog.js')));
   // 12 · a fold tapped while the next card rises stays under the finger

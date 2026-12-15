@@ -10,7 +10,7 @@ export default {
     "visit": "Visit"
   },
   "heroTitle": "coffee / cocktails / community",
-  "heroSub": "We're on a mission to become the easiest place in Đà Nẵng to make friends.",
+  "heroSub": "We're a bar, cafe, and event space on a mission to become the easiest place in Đà Nẵng to make friends.",
   "heroPhotos": {
     "label": "Photos of Reality",
     "pause": "Pause the photos",
@@ -590,16 +590,11 @@ export default {
       "joinWhatsApp": "our WhatsApp"
     },
     "menu": {
-      "now": "On the menu",
       "sections": "{n} sections"
     },
     "held": {
       "intro": "We are a platform for many communities, and hundreds of people have held events of all sorts.",
       "asOf": "As of {date}",
-      "perWeek90": "{n} a week, last 3 months",
-      "since": "since {date}",
-      "events": "events",
-      "rowWeek90": "A week, over the last 3 months",
       "rowNew": "New series in the last 30 days",
       "more": "More figures",
       "rowSpan": "Period counted",
@@ -615,12 +610,10 @@ export default {
       "link": "The full Event Audit"
     },
     "giving": {
-      "count": "{n} fundraisers",
       "short": "raised",
       "raised": "{total} raised here",
       "lede": "Fundraisers held at Reality, and where the money went.",
       "fundraiser": "Fundraiser",
-      "last": "Last: {title} · {date}",
       "givenTo": "Given to",
       "handedOver": "Handed over {date}",
       "all": "All fundraisers in the webapp",
@@ -638,10 +631,7 @@ export default {
       "gapWalls": "What's hanging now"
     },
     "host": {
-      "rooms": "{n} rooms",
       "short": "for public events",
-      "free": "to host a public community event.",
-      "from": "Private rooms from {price} an hour.",
       "live": "Free for public community events · rooms from {price} an hour",
       "kinds": {
         "public": {
@@ -677,7 +667,6 @@ export default {
       }
     },
     "connect": {
-      "ways": "{n} links",
       "app": "Webapp",
       "webappTitle": "The Reality webapp",
       "webapp": "Check out the Reality webapp - It has the full calendar + all the event details.",
@@ -688,6 +677,30 @@ export default {
     "visit": {
       "area": "Mỹ An, near Mỹ Khê beach",
       "qrAlt": "QR code for realitydn.com"
+    },
+    // ─── ADDED 16.12.26 (the calmer-deck pass). PLACEHOLDERS: every English
+    // string in this block is new and is Donald's to rewrite. {total} {date}
+    // {n} are filled in by the page.
+    //   heldLead   Events we've held: the one sentence the card leads with
+    //   aboutWeek  the same pace, on the small card
+    //   onNow      Up next: an event that is running ("On now · 19:00 – 02:00")
+    //   story      Charitable giving: the tap that opens a fundraiser's story
+    //   barOpen    What's happening, while we're open and no room has an event
+    //   nextDay    the next event when it is not today ({day} = "FRI 18.12")
+    //   always     what stands in for the next event when the feed has none
+    //   openShort  the phone card, open with nothing on later today
+    //   closedShort the phone card, closed
+    // (heroSub, the hero line, is Donald's own words, 16.12.26.)
+    "added": {
+      "heldLead": "{total} events since {date}, about {n} a week.",
+      "aboutWeek": "about {n} a week",
+      "onNow": "On now",
+      "story": "The story",
+      "barOpen": "Bar + café open · till {time}",
+      "nextDay": "Next: {title}, {day} at {time}",
+      "always": "Pool on the patio, board games upstairs.",
+      "openShort": "Open till {time}",
+      "closedShort": "Opens {time}"
     }
   },
   "notFound": {

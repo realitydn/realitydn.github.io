@@ -27,7 +27,7 @@ export default function VisitFace({ card, no, t }) {
   const nowAt = open && !still ? HOURS.indexOf(ictClock(now).h) : -1;
   const { beat, ref } = useBeat({ face: 'visit', on: nowAt >= 0, order: Number(no) });
   return (
-    <DeckCard card={card} no={no} t={t} meta="11:00 – 02:00">
+    <DeckCard card={card} no={no} t={t}>
       <span className="dk-t dk-x">86 Mai Thúc Lân, Đà Nẵng</span>
       <span ref={ref} className="dk-hours" aria-hidden="true">
         {HOURS.map((h, i) => {
@@ -44,12 +44,11 @@ export default function VisitFace({ card, no, t }) {
           <>
             <Pulse off={!open} />
             {open ? S('open') : S('closed')}
-            <span className="dk-x"> · {fill(open ? S('till') : S('opens'), { time: until })}</span>
+            <span className="dk-x"> <span className="dk-nowrap">· {fill(open ? S('till') : S('opens'), { time: until })}</span></span>
             {/* the phone card: the same, on its own line */}
             <span className="dk-only-compact">{fill(open ? S('till') : S('opens'), { time: until })}</span>
           </>
         )}
-        <span className="dk-x dk-block">{t.use('deck.visit.area')}</span>
       </span>
     </DeckCard>
   );

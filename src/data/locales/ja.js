@@ -8,7 +8,7 @@ export default {
     "visit": "アクセス"
   },
   "heroTitle": "コーヒー / カクテル / コミュニティ",
-  "heroSub": "ダナンでいちばん友だちを作りやすい場所を目指しています。",
+  "heroSub": "バー、カフェ、イベントスペースとして、ダナンでいちばん友だちを作りやすい場所を目指しています。",
   "heroPhotos": {
     "label": "Realityの写真",
     "pause": "写真を一時停止",
@@ -667,7 +667,12 @@ export default {
       "heldLead": "{date}から{total}件のイベント、週に約{n}件。",
       "aboutWeek": "週に約{n}件",
       "onNow": "開催中",
-      "story": "その後"
+      "story": "その後",
+      "barOpen": "バー + カフェ営業中 · {time}まで",
+      "nextDay": "次は{day} {time}から「{title}」",
+      "always": "テラスにビリヤード、上の階にボードゲーム。",
+      "openShort": "{time}まで営業",
+      "closedShort": "{time}に開店"
     }
   },
   "notFound": {

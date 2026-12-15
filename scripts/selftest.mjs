@@ -1025,6 +1025,19 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     check(`faces: no face uses a clamp class ${clamped.join(' ')}`, clamped.length === 0);
     check('faces: no face has a second label in its head', !/meta=/.test(readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('')));
   }
+  // CARD 01 NEVER LOOKS EMPTY (16.12.26): the bar is "on" while we're open,
+  // and with no event to name a standing fact stands in. No "nothing on" line
+  // on the face or the opened card, and no empty-list message under Up next.
+  {
+    const say = src('src/components/deck/useBuilding.js');
+    check('01: open with nothing on says the bar is open', /hours\.open\s*\?\s*fill\(A\('barOpen'\)/.test(say));
+    check('01: the face and opened card fall back to a standing fact, never "nothing on"',
+      !/nothingOn/.test(src('src/components/deck/faces/BuildingFace.jsx') + src('src/components/deck/sections/BuildingSection.jsx'))
+      && /say\.next \|\| say\.always/.test(src('src/components/deck/faces/BuildingFace.jsx'))
+      && /say\.next \|\| say\.always/.test(src('src/components/deck/sections/BuildingSection.jsx')));
+    check('01: Up next with no events shows the bar, not an empty message', !/C\('empty'\)/.test(src('src/components/deck/sections/BuildingSection.jsx')) && /dk-pick-bar/.test(src('src/components/deck/sections/BuildingSection.jsx')));
+    check('01: the bar is lit while we are open', /\.dk-mb i\.open \{ background: var\(--blue\)/.test(src('src/deck.css')));
+  }
   // 10 · focus comes back after the browser's own reset to <body>
   check('fix 10: closing a dialog puts focus back again if the browser left it on <body>', /document\.activeElement === document\.body && document\.contains\(trigger\)\) trigger\.focus\(\{ preventScroll: true \}\)/.test(src('src/hooks/useDialog.js')));
   // 12 · a fold tapped while the next card rises stays under the finger

@@ -8,7 +8,7 @@ export default {
     "visit": "Đến chơi"
   },
   "heroTitle": "cà phê / cocktail / cộng đồng",
-  "heroSub": "Chúng tôi muốn trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
+  "heroSub": "Chúng tôi là quán bar, quán cà phê và không gian sự kiện, với sứ mệnh trở thành nơi dễ kết bạn nhất ở Đà Nẵng.",
   "heroPhotos": {
     "label": "Hình ảnh tại Reality",
     "pause": "Tạm dừng trình chiếu",
@@ -667,7 +667,12 @@ export default {
       "heldLead": "{total} sự kiện kể từ {date}, khoảng {n} sự kiện mỗi tuần.",
       "aboutWeek": "khoảng {n} mỗi tuần",
       "onNow": "Đang diễn ra",
-      "story": "Câu chuyện"
+      "story": "Câu chuyện",
+      "barOpen": "Quầy bar + cà phê đang mở · đến {time}",
+      "nextDay": "Tiếp theo: {title}, {day} lúc {time}",
+      "always": "Bida trên sân thượng, board game trên lầu.",
+      "openShort": "Mở đến {time}",
+      "closedShort": "Mở lúc {time}"
     }
   },
   "notFound": {

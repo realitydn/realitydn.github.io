@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import DeckSection from '../DeckSection';
-import useBuilding from '../useBuilding';
+import useBuilding, { buildingSay } from '../useBuilding';
 import NowPlaying, { useNowPlaying } from '../NowPlaying';
 import { fill, Pulse, isPlainClick } from '../parts';
 import { Icons } from '../../Icons';
@@ -86,11 +86,9 @@ export default function BuildingSection({ card, no, t, lang }) {
   // the posters: fetched when this card's turn comes (lib/warm.js)
   const [warm, arrived] = useWarm(Number(no), picks.filter((ev) => pickPoster(ev.posters)).length);
 
-  const n = state.onCount;
-  const status = n === 0 ? S('nothingOn') : n === 1 ? S('roomOn') : fill(S('roomsOn'), { n });
-  const nextLine = state.next
-    ? fill(S('nextAt'), { title: name(state.next), time: fmtTime(state.next.startsAt) })
-    : '';
+  // the same words as the card's face (useBuilding.js buildingSay): never
+  // "nothing on" alone; the bar is on while we're open
+  const say = buildingSay({ state, hours, now, lang, t, name });
   const dayLabel = fmtDayDate(new Date(now).toISOString(), lang);
 
   // One of the next few events, large: when, the name, the room, the poster.
@@ -200,8 +198,8 @@ export default function BuildingSection({ card, no, t, lang }) {
       t={t}
       live={live ? (
         <>
-          <Pulse off={n === 0} />
-          {dayLabel} · {clock.hhmm} · {status}
+          <Pulse off={!say.lit} />
+          {dayLabel} · {clock.hhmm} · {say.status}
         </>
       ) : t.use('hours')}
     >
@@ -232,17 +230,28 @@ export default function BuildingSection({ card, no, t, lang }) {
           <NowPlaying track={song.track} t={t} />
           {live && !loading ? (
             <p className="dk-fact dk-now-line">
-              <Pulse off={n === 0} />
-              {status}
-              {nextLine ? ` · ${nextLine}` : ''}
+              <Pulse off={!say.lit} />
+              {say.status} · {say.next || say.always}
             </p>
           ) : null}
         </div>
 
         <div className="dk-picks">
           <h3 className="dk-label">{CF.upNext}</h3>
-          {picks.length ? picks.map(pick) : (
-            <p className="dk-small">{loading ? C('loading') : C('empty')}</p>
+          {picks.length ? picks.map(pick) : loading && live ? (
+            <p className="dk-small">{C('loading')}</p>
+          ) : (
+            // No event to show (none in the feed, or it failed): the bar is
+            // the thing that's on. Never an empty list.
+            <div className={`tkt dk-pick dk-pick-bar${live && hours.open ? ' open' : ''}`}>
+              <span className="dk-pick-b">
+                <span className="dk-pick-w">
+                  {live ? <><Pulse off={!hours.open} />{say.status}</> : t.use('hours')}
+                </span>
+                <span className="dk-pick-n">{S('bar')}</span>
+                <span className="dk-pick-r">{say.always}</span>
+              </span>
+            </div>
           )}
         </div>
 

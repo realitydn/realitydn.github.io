@@ -8,7 +8,7 @@ export default {
     "visit": "오시는 길"
   },
   "heroTitle": "커피 / 칵테일 / 커뮤니티",
-  "heroSub": "다낭에서 친구 사귀기 가장 쉬운 곳이 되는 것, 그게 저희의 미션이에요.",
+  "heroSub": "저희는 바이자 카페이자 이벤트 공간이에요. 다낭에서 친구 사귀기 가장 쉬운 곳이 되는 것, 그게 저희의 미션이에요.",
   "heroPhotos": {
     "label": "Reality 사진",
     "pause": "사진 일시정지",
@@ -667,7 +667,12 @@ export default {
       "heldLead": "{date} 이후 이벤트 {total}개, 매주 약 {n}개.",
       "aboutWeek": "매주 약 {n}개",
       "onNow": "진행 중",
-      "story": "이야기"
+      "story": "이야기",
+      "barOpen": "바 + 카페 영업 중 · {time}까지",
+      "nextDay": "다음: {title}, {day} {time}",
+      "always": "테라스엔 포켓볼, 위층엔 보드게임.",
+      "openShort": "{time}까지 영업",
+      "closedShort": "{time}에 열어요"
     }
   },
   "notFound": {

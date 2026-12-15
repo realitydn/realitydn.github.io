@@ -176,6 +176,11 @@
 .dk-mb-ev { display: block; margin-top: 2px; font: 600 13px/1.2 var(--mont); letter-spacing: 0; }
 .dk-mb i.on { background: var(--red); border-color: var(--red); color: #fffbf1; }
 .dk-mb i.deal { background: var(--yellow); border-color: var(--yellow); color: #0d0905; }
+/* the bar while we're open: it is "on" too, so the card is never an empty
+   outline (16.12.26). Blue, so a room with an event in it (red) still leads. */
+.dk-mb i.open { background: var(--blue); border-color: var(--blue); color: #fffbf1; }
+/* what is in a free room (the lead card, while no room has an event) */
+.dk-mb-has { display: block; margin-top: 2px; font: 500 13px/1.2 var(--grotesk); letter-spacing: 0; text-transform: none; opacity: .72; }
 
 /* 02 the steps */
 .dk-steps { display: grid; gap: 6px; }
@@ -384,6 +389,10 @@
   .dk-mb { flex: 1 1 auto; grid-auto-rows: minmax(0, 1fr); }
   .dk-mb i { min-height: 38px; padding: 5px 8px; font-size: 11px; letter-spacing: .06em; }
   .dk-lead .dk-mb-say { font-size: 15px; line-height: 1.4; }
+  /* the lines, and the next event's poster beside them (whole, never cropped) */
+  .dk-mb-foot { display: flex; align-items: flex-end; gap: 12px; }
+  .dk-mb-foot > .dk-mb-say { flex: 1 1 auto; min-width: 0; }
+  .dk-mb-poster { flex: none; display: block; width: auto; height: 76px; max-width: 40%; object-fit: contain; border: 2px solid currentColor; }
   .dk-mb-say .dk-block + .dk-block { margin-top: 2px; }
 
   .dk-roll-i { gap: 6px; }
@@ -626,6 +635,8 @@ a.dk-rm { transition: transform var(--dur-tap) var(--ease-stamp); }
 a.dk-rm:hover { transform: translateY(-3px); }
 a.dk-rm:focus-visible { background-color: var(--red); }
 .dk-rm-bar { border-width: 3px; }
+/* the bar while we're open: lit, as on the card's face (16.12.26) */
+.dk-rm-bar.open { background: var(--blue); border-color: var(--blue); --accent: var(--pink); }
 .dk-rm-deal {
   display: block; margin-top: 8px; padding: 6px 8px;
   background: var(--yellow); color: #0d0905; --accent: var(--red);
@@ -948,6 +959,9 @@ a.dk-rm:focus-visible { background-color: var(--red); }
   background: var(--cat, #0d0905); border-left: 2px solid #0d0905; overflow: hidden;
 }
 .dk-pick-p img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+/* no event to show: the bar is the thing that's on (16.12.26) */
+.dk-pick.dk-pick-bar { grid-template-columns: minmax(0, 1fr); }
+.dk-pick-bar.open { --print: var(--blue); }
 .dk-pick-np {
   position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-cat, #fffbf1);
   font: 700 22px/1 var(--grotesk); font-variant-numeric: tabular-nums;

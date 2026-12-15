@@ -10,7 +10,7 @@ export default {
     "visit": "Visit"
   },
   "heroTitle": "coffee / cocktails / community",
-  "heroSub": "We're on a mission to become the easiest place in Đà Nẵng to make friends.",
+  "heroSub": "We're a bar, cafe, and event space on a mission to become the easiest place in Đà Nẵng to make friends.",
   "heroPhotos": {
     "label": "Photos of Reality",
     "pause": "Pause the photos",
@@ -685,11 +685,22 @@ export default {
     //   aboutWeek  the same pace, on the small card
     //   onNow      Up next: an event that is running ("On now · 19:00 – 02:00")
     //   story      Charitable giving: the tap that opens a fundraiser's story
+    //   barOpen    What's happening, while we're open and no room has an event
+    //   nextDay    the next event when it is not today ({day} = "FRI 18.12")
+    //   always     what stands in for the next event when the feed has none
+    //   openShort  the phone card, open with nothing on later today
+    //   closedShort the phone card, closed
+    // (heroSub, the hero line, is Donald's own words, 16.12.26.)
     "added": {
       "heldLead": "{total} events since {date}, about {n} a week.",
       "aboutWeek": "about {n} a week",
       "onNow": "On now",
-      "story": "The story"
+      "story": "The story",
+      "barOpen": "Bar + café open · till {time}",
+      "nextDay": "Next: {title}, {day} at {time}",
+      "always": "Pool on the patio, board games upstairs.",
+      "openShort": "Open till {time}",
+      "closedShort": "Opens {time}"
     }
   },
   "notFound": {

@@ -66,6 +66,10 @@ CATEGORIES = [
     (r'(?i)^Talkshow|TALK CIRCLE|^Ghosted: A Halloween Talk Circle|^Open Talk|^BRIDGEWORK', L),
     (r'(?i)^Workshop:|^Journaling|^Procrastination|^BODY DOUBLING|^Men.s Health|^Nutrition|^Yoni|^The Egg Freezing|^Group Facilitation|^Halloween Tarot|^Intro to Breathwork', W),
     (r'(?i)^Wine & Cheese|^Seeds for Humanity|^Boys. Drinking Practice|^Clothes Swap|^Friendsgiving!', S),
+    # added 17.12.26
+    (r'(?i)^Emotions . Stop Managing|^From Non-Duality to Duality', W),
+    (r'(?i)^Eurovision: A Geopolitical History', L),
+    (r'(?i)^Song Circle', M),
     (r'(?i)Party|Birthday|Anniversary|Sendoff|Hasta La Vista', P),
 ]
 

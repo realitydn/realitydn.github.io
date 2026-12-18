@@ -52,7 +52,7 @@ import { FRESH_MS, POLL_MS, fetchNowPlaying, nowPlayingView } from '../data/deck
 // Counting (lib/track.js): webapp:header (lg up), webapp:header_mobile
 // (below lg), webapp:header_menu (the menu). The socials count as whatsapp /
 // instagram / facebook.
-export default function Header({ lang, mobileOpen, setMobileOpen, t, home = false, langHome = false }) {
+export default function Header({ lang, mobileOpen, setMobileOpen, t, home = false, langHome = false, twins = null }) {
   const location = useLocation();
   const path = location.pathname;
   const homeHref = pathFor(lang, '/');
@@ -150,7 +150,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
           >
             {Icons.app()}
           </a>
-          <span className="mh-lang"><LangMenu lang={lang} homeOnly={langHome} /></span>
+          <span className="mh-lang"><LangMenu lang={lang} homeOnly={langHome} twins={twins} /></span>
           <span className="mh-lg"><ThemeToggle lang={lang} /></span>
           <button
             ref={toggleRef}

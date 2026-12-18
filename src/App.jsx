@@ -11,6 +11,8 @@ import MenuSchema from "./components/MenuSchema";
 import HostGuide from "./pages/HostGuide";
 import EventGuidelines from "./pages/EventGuidelines";
 import NotFound from "./pages/NotFound";
+import LanguageExchange from "./pages/LanguageExchange";
+import { LX_PATHS } from "./data/guides/language-exchange";
 import { STR, useLocale } from "./data/translations";
 import { LANGS, langByCode, langFromPath, pathFor, routeFor } from "./data/languages";
 import { loadMenu } from "./data/menu-i18n";
@@ -140,6 +142,13 @@ export default function App() {
             <Route path={routeFor(code, '/event-guidelines')} element={<Localized lang={code}><EventGuidelinesRoute lang={code} /></Localized>} />
             <Route path={routeFor(code, '/host-guide')} element={<Localized lang={code}><HostGuideRoute lang={code} /></Localized>} />
           </React.Fragment>
+        ))}
+
+        {/* The audience guides (plan B2): pages of their own in the languages
+            their readers search in, not a route per language. The language
+            exchange guide: EN + a Vietnamese page written for VI search. */}
+        {Object.entries(LX_PATHS).map(([code, path]) => (
+          <Route key={'lx-' + code} path={path.replace(/\/$/, '')} element={<Localized lang={code}><LanguageExchange lang={code} t={makeT(code)} /></Localized>} />
         ))}
 
         {DeckLab ? <Route path="/deck-lab" element={<Localized lang="EN" menu><DeckLab /></Localized>} /> : null}

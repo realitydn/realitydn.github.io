@@ -1567,3 +1567,13 @@ html:not([data-theme="dark"]) .b-wayfind .visit-map { --sh-heavy: 7px 7px 0 var(
   background: var(--action); color: var(--action-fg); border-color: var(--fg);
 }
 [data-theme="dark"] .act-night:focus-visible { background-color: var(--action); }
+
+/* ── The language exchange guide (pages/LanguageExchange.jsx). Its date
+   chips are the event overlay's .ev-date; a special night's own title rides
+   in the chip in its own case (names are never uppercased). ── */
+.lx .ev-date { gap: 0; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+/* Names, questions and leads keep their own case (canon: never uppercase a name). */
+.lx .lx-name { text-transform: none; letter-spacing: .01em; }
+.lx .ev-date .lx-special {
+  font-family: var(--grotesk); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 13px;
+}

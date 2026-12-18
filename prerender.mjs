@@ -18,6 +18,7 @@ import { fileURLToPath } from 'url';
 // The site's top bar on the event report (a page React doesn't render): taken
 // from the rendered guidelines pages below, see scripts/site-bar.mjs.
 import { EXTRACT, SOURCES, addSiteBar } from './scripts/site-bar.mjs';
+import { LX_PATHS } from './src/data/guides/language-exchange.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, 'dist');
@@ -37,6 +38,9 @@ const PAGES = ['/', '/event-guidelines/', '/host-guide/'];
 const ROUTES = LANG_PREFIXES.flatMap((prefix) =>
   PAGES.map((page) => prefix + page)
 );
+// The audience guides have their own paths in some languages only (the
+// language exchange guide: EN + a Vietnamese page of its own).
+ROUTES.push(...Object.values(LX_PATHS));
 const HOME_ROUTES = new Set(LANG_PREFIXES.map((prefix) => prefix + '/'));
 
 // The 404 page: any path no route matches renders <NotFound>; the capture is

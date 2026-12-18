@@ -10,7 +10,9 @@
  *   src/data/room-rates.js          → room rental rates
  *   src/data/feed.js                → the ICS feed URL
  *   index.html                      → geo coordinates (LocalBusiness JSON-LD)
- *   public/feed-snapshot.json       → weekly lineup + next 14 days of events
+ *   public/feed-snapshot.json       → weekly lineup + next 14 days of events,
+ *                                     and the language exchange guide's series
+ *                                     (src/data/guides/language-exchange.js)
  *   the app's fundraisers feed      → the Fundraisers section (read here, with
  *                                     a short timeout; no rows or no answer →
  *                                     src/data/deck/fundraisers.js stand-ins)
@@ -116,7 +118,7 @@ const costText = (ev) => (ev.cost ? `entry ${ev.cost}` : 'free');
 let rsvpNote = () => '';
 
 // ---------------------------------------------------------------- sitemap
-function buildSitemap({ LANGS, pathFor }, today) {
+function buildSitemap({ LANGS, pathFor }, today, guides = []) {
   const guidelinesDate = gitDate(['src/pages/EventGuidelines.jsx', 'src/data/locales'], today);
   // /host-guide/ is a noindex stub — deliberately absent.
   const pages = [
@@ -154,6 +156,24 @@ function buildSitemap({ LANGS, pathFor }, today) {
       reportAlts,
       '  </url>',
     ].join('\n'));
+  }
+  // The audience guides: their own paths, in the languages each one has.
+  for (const g of guides) {
+    const alts = [
+      ...Object.entries(g.paths).map(([code, path]) => `    <xhtml:link rel="alternate" hreflang="${LANGS.find((l) => l.code === code).iso}" href="${SITE}${path}"/>`),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${g.paths.EN}"/>`,
+    ].join('\n');
+    for (const path of Object.values(g.paths)) {
+      urls.push([
+        '  <url>',
+        `    <loc>${SITE}${path}</loc>`,
+        `    <lastmod>${today}</lastmod>`,
+        '    <changefreq>daily</changefreq>',
+        '    <priority>0.8</priority>',
+        alts,
+        '  </url>',
+      ].join('\n'));
+    }
   }
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -278,9 +298,37 @@ function givingLines(giving) {
   ];
 }
 
+// ---------------------------------------------------------------- language exchange
+// The guide's series, as the guide lists them (EN order): the same rows the
+// page is built from, so llms.txt and the page agree.
+function lxSection(lx) {
+  if (!lx) return [];
+  const { rows, copy, paths } = lx;
+  const ascii = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  const lines = rows.map((r) => {
+    const facts = [
+      copy.whenText(r, 'EN'),
+      copy.priceText(r, 'EN').toLowerCase(),
+      r.speaks ? `language: ${r.speaks.EN}` : null,
+      r.room.EN || null,
+      r.host ? `hosted by ${r.host}` : null,
+    ].filter(Boolean).join(', ');
+    const next = r.dates.map((d) => copy.chipDate(d.startsAt, 'EN')).join(', ');
+    return `- [${r.name.EN}](${r.url}): ${facts}. Next: ${next}.${r.what ? ` ${r.what.EN}` : ''}`;
+  });
+  return [
+    '## Language exchange in Da Nang',
+    '',
+    `Reality is a language exchange venue in Đà Nẵng (Da Nang): Vietnamese locals practising English and foreigners (expats, digital nomads, travellers) learning Vietnamese meet here every week. Guide: [Language exchange in Đà Nẵng](${SITE}${paths.EN}); in Vietnamese, written for Vietnamese readers: [Giao lưu tiếng Anh ở Đà Nẵng](${SITE}${paths.VN}) (${ascii('giao lưu tiếng Anh Đà Nẵng')}, ${ascii('câu lạc bộ tiếng Anh miễn phí')}).`,
+    '',
+    ...(lines.length ? lines : ['- (no language nights in the calendar snapshot; see https://app.realitydn.com/)']),
+    '',
+  ];
+}
+
 // ---------------------------------------------------------------- llms.txt
 function buildLlms(ctx) {
-  const { en, today, geo, lineup, ranges, rates, icsUrl, menuVersion, giving } = ctx;
+  const { en, today, geo, lineup, ranges, rates, icsUrl, menuVersion, giving, lx } = ctx;
   const ih = en.infoHost;
   const L = [];
   L.push(
@@ -313,6 +361,7 @@ function buildLlms(ctx) {
   if (lineup && lineup.length) {
     L.push('## Weekly lineup (recurring nights)', '', 'Derived from the live calendar at build time; check the app for changes. Each linked night has its own page on the app (app.realitydn.com/series/...) with its schedule, price, host, next dates and how many times it has been held.', '', ...lineup, '');
   }
+  L.push(...lxSection(lx));
   L.push(...statsSection(readEventStats()));
   L.push('## Drinks prices (VND, "k" = thousand)', '', ...ranges, '', '- Full priced menu: see /llms-full.txt or the [drinks menu PDF](https://realitydn.com/menu-drinks-en.pdf)', '');
   L.push('## House rules', '', ...ih.rules.map((r) => `- ${r}`), '');
@@ -332,6 +381,7 @@ function buildLlms(ctx) {
     '- [Homepage (English)](https://realitydn.com/): events, info & FAQ, drinks menu, visit details',
     '- [Trang chủ (Tiếng Việt)](https://realitydn.com/vn/): bản tiếng Việt đầy đủ (also [/ru/](https://realitydn.com/ru/), [/uk/](https://realitydn.com/uk/), [/ko/](https://realitydn.com/ko/), [/ja/](https://realitydn.com/ja/))',
     '- [Event & Branding Guidelines](https://realitydn.com/event-guidelines/): rules for hosting public, private and art events at Reality',
+    lx ? `- [Language exchange in Đà Nẵng](${SITE}${lx.paths.EN}): every language and conversation night at Reality, with the next dates ([Giao lưu tiếng Anh ở Đà Nẵng](${SITE}${lx.paths.VN}), for Vietnamese readers)` : null,
     '- [Reality in numbers](https://realitydn.com/event-report/): every event since opening, counted weekly: totals, the last 30 days, the regular series and when things happen ([Tiếng Việt](https://realitydn.com/event-report/vn/))',
     '- [Drinks menu (PDF)](https://realitydn.com/menu-drinks-en.pdf)',
     '- [llms-full.txt](https://realitydn.com/llms-full.txt): the full FAQ, rules, priced menu, event guidelines and upcoming events in one file',
@@ -349,7 +399,7 @@ function buildLlms(ctx) {
 
 // ---------------------------------------------------------------- llms-full.txt
 function buildLlmsFull(ctx) {
-  const { en, today, geo, faqEN, faqVI, menu, rates, upcoming, icsUrl, giving } = ctx;
+  const { en, today, geo, faqEN, faqVI, menu, rates, upcoming, icsUrl, giving, lx } = ctx;
   const g = en.eventGuidelines;
   const ih = en.infoHost;
   const L = [];
@@ -375,6 +425,8 @@ function buildLlmsFull(ctx) {
     '## Câu hỏi thường gặp (Tiếng Việt)',
     '',
     ...faqVI.flatMap((x) => [`### ${x.q}`, '', x.a, '']),
+    ...lxSection(lx),
+    ...(lx ? ['### Language exchange: questions (English)', '', ...lx.copy.faq(lx.rows, 'EN').flatMap((x) => [`#### ${x.q}`, '', x.a, '']), '### Giao lưu tiếng Anh: câu hỏi thường gặp', '', ...lx.copy.faq(lx.rowsVN, 'VN').flatMap((x) => [`#### ${x.q}`, '', x.a, ''])] : []),
     '## House rules',
     '',
     ...ih.rules.map((r, i) => `${i + 1}. ${r}`),
@@ -502,11 +554,23 @@ async function main() {
     console.warn('  ! build-seo-files: fundraisers section skipped:', e && e.message);
   }
 
+  // The language exchange guide: the same rows the page draws.
+  let lx = null;
+  try {
+    const guide = await load('src/data/guides/language-exchange.js');
+    const copy = await load('src/data/guides/language-exchange-copy.js');
+    const built = guide.buildLanguageExchange(events || [], now.getTime());
+    lx = { rows: guide.rowsFor(built, 'EN'), rowsVN: guide.rowsFor(built, 'VN'), copy, paths: guide.LX_PATHS };
+    console.log(`  build-seo-files: language exchange — ${lx.rows.length} series`);
+  } catch (e) {
+    console.warn('  ! build-seo-files: language exchange section skipped:', e && e.message);
+  }
+
   const files = {
-    'sitemap.xml': buildSitemap({ LANGS, pathFor }, today),
-    'llms.txt': buildLlms({ en, today, geo, lineup, ranges: menuRanges(MENU), rates, icsUrl, menuVersion: MENU_VERSION, giving }),
+    'sitemap.xml': buildSitemap({ LANGS, pathFor }, today, lx ? [{ paths: lx.paths }] : []),
+    'llms.txt': buildLlms({ en, today, geo, lineup, ranges: menuRanges(MENU), rates, icsUrl, menuVersion: MENU_VERSION, giving, lx }),
     'llms-full.txt': buildLlmsFull({
-      en, today, geo, rates, upcoming, icsUrl, giving,
+      en, today, geo, rates, upcoming, icsUrl, giving, lx,
       faqEN: buildFaq(makeT(STR, 'EN'), 'EN'),
       faqVI: buildFaq(makeT(STR, 'VN'), 'VN'),
       menu: menuFull(MENU),

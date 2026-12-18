@@ -18,6 +18,10 @@
 /en            /             301
 /en/*          /:splat       301
 
+# The language exchange guide: the Vietnamese page has its own slug.
+/vn/language-exchange   /vn/giao-luu-tieng-anh/   301
+/vn/language-exchange/  /vn/giao-luu-tieng-anh/   301
+
 # Guessable shortcuts → the live app, where events and the menu actually live.
 /events        https://app.realitydn.com/        301
 /events/       https://app.realitydn.com/        301

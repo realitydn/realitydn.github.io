@@ -288,6 +288,31 @@ down the page.
     Hand-me-down, Spines) and the old dealt-in card are in git history on
     the branch `claude/deck-handoffs`.
 
+## Audience guides (plan B2)
+
+Pages that answer the questions people type into search and AI assistants,
+in the languages those readers search in. Reached from the footer, the
+home page's line of who comes, the sitemap and both llms files; the nav
+stays as it is.
+
+- **Language exchange in Đà Nẵng** (18.12.26): `/language-exchange/` and a
+  Vietnamese page of its own, written for Vietnamese search rather than
+  translated, at `/vn/giao-luu-tieng-anh/`. The two are each other's
+  hreflang twin; the language menu sends the other languages to their home.
+- **Never stale.** The series, days, times, prices, rooms, hosts and next
+  dates come from the feed snapshot when the site is built
+  (`virtual:language-exchange` in `vite.config.js`), so the nightly
+  rebuild moves them on and a series with no date ahead drops out.
+  `src/data/guides/language-exchange.js` says which series are listed (by
+  their webapp slug, plus any series whose title names a language club);
+  the build log names any talk series it doesn't list.
+- **The words** are in `src/data/guides/language-exchange-copy.js`: the
+  first two lines, the FAQ (also the FAQPage JSON-LD, word for word) and the
+  other ways to practise. Sentences that name a series are built from the
+  rows, so they go when the series goes.
+- A new guide: a module + a copy file like these, its paths in `App.jsx`
+  (via the module's paths), `prerender.mjs` and `build-seo-files.mjs`.
+
 ## Forms
 
 Proposal forms POST to the REALITY app hub (`app.realitydn.com/api/proposals`) — the Control Room inbox is the review surface. The same-origin Worker (`/api/event-proposal`, `/api/art-exhibition`) remains a fire-and-forget backup writing Notion/Sheets/Resend. See the app repo's `docs/WEBSITE_APP_INTEGRATION.md` for the sunset plan.

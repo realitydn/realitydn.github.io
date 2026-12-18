@@ -22,7 +22,9 @@ import { tap } from '../lib/track';
  */
 // `homeOnly`: each language links to its home page, not this path's twin (the
 // 404 page, whose path exists in no language).
-export default function LangMenu({ lang, compact = false, homeOnly = false }) {
+// `twins` ({ EN: path, VN: path }): a page with its own path in some languages
+// only (the audience guides); the others link to their home page.
+export default function LangMenu({ lang, compact = false, homeOnly = false, twins = null }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const location = useLocation();
@@ -84,7 +86,7 @@ export default function LangMenu({ lang, compact = false, homeOnly = false }) {
           return (
             <Link
               key={l.code}
-              to={homeOnly ? pathFor(l.code, '/') : { pathname: pathFor(l.code, base), hash: location.hash }}
+              to={twins ? (twins[l.code] || pathFor(l.code, '/')) : homeOnly ? pathFor(l.code, '/') : { pathname: pathFor(l.code, base), hash: location.hash }}
               hrefLang={l.iso}
               lang={l.iso}
               aria-current={active ? 'page' : undefined}

@@ -11,14 +11,17 @@ import Footer from './Footer';
 // The page's own content goes in as children, in a <main id="main-content">
 // (the skip link's target). `langHome`: the language menu points at each
 // language's home page (the 404 page, whose path has no twin).
-export default function PageFrame({ lang, t, langHome = false, children }) {
+// `twins`: a page that exists in only some languages under its own paths (the
+// audience guides): the language menu goes to those, and to the home page in
+// the other languages.
+export default function PageFrame({ lang, t, langHome = false, twins = null, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
     <div className="min-h-screen bg-cream">
       <a href="#main-content" className="skip-link">
         {t.use('skipLink')}
       </a>
-      <Header lang={lang} t={t} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} langHome={langHome} />
+      <Header lang={lang} t={t} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} langHome={langHome} twins={twins} />
       {children}
       <Footer lang={lang} />
     </div>

@@ -61,14 +61,22 @@ function upsertRobots(content) {
   el.setAttribute('content', content);
 }
 
-export default function SEO({ lang, title, description, noindex = false, notFound = false }) {
+// `alternates` ({ EN: '/language-exchange/', VN: '/vn/giao-luu-tieng-anh/' }):
+// a page whose twins have their own paths and exist in only some languages
+// (the audience guides). hreflang and og:locale:alternate then list just
+// those, x-default is the EN one, and the canonical is this language's path.
+export default function SEO({ lang, title, description, noindex = false, notFound = false, alternates = null }) {
   const { pathname } = useLocation();
 
   useEffect(() => {
     // The language-free base path for this route ('/', '/event-guidelines', …).
     const base = stripLangPrefix(pathname);
     const current = langByCode(lang);
-    const currentPath = pathFor(lang, base);
+    const currentPath = (alternates && alternates[lang]) || pathFor(lang, base);
+    const twins = alternates
+      ? LANGS.filter((l) => alternates[l.code]).map((l) => [l, alternates[l.code]])
+      : LANGS.map((l) => [l, pathFor(l.code, base)]);
+    const xDefault = alternates ? alternates.EN || currentPath : pathFor('EN', base);
 
     // <html lang="..."> — ISO 639-1 code, not the user-facing label
     // (Google validates hreflang against ISO 639-1 and rejects "vn").
@@ -79,10 +87,10 @@ export default function SEO({ lang, title, description, noindex = false, notFoun
     // from the shell or a previous route are cleared).
     removeAll('link[rel="alternate"][hreflang]');
     if (!noindex && !notFound) {
-      for (const l of LANGS) {
-        upsertLink({ rel: 'alternate', hreflang: l.iso }, SITE + pathFor(l.code, base));
+      for (const [l, path] of twins) {
+        upsertLink({ rel: 'alternate', hreflang: l.iso }, SITE + path);
       }
-      upsertLink({ rel: 'alternate', hreflang: 'x-default' }, SITE + pathFor('EN', base));
+      upsertLink({ rel: 'alternate', hreflang: 'x-default' }, SITE + xDefault);
     }
 
     // Canonical points at this route's own URL (none at all on the 404).
@@ -98,7 +106,7 @@ export default function SEO({ lang, title, description, noindex = false, notFoun
     upsertMeta('og:locale', current.ogLocale, 'property');
     removeAll('meta[property="og:locale:alternate"]');
     if (!notFound) {
-      for (const l of LANGS) {
+      for (const [l] of twins) {
         if (l.code === current.code) continue;
         const el = document.createElement('meta');
         el.setAttribute('property', 'og:locale:alternate');
@@ -120,7 +128,7 @@ export default function SEO({ lang, title, description, noindex = false, notFoun
     }
 
     upsertRobots(noindex || notFound ? 'noindex, follow' : 'index, follow');
-  }, [pathname, lang, title, description, noindex, notFound]);
+  }, [pathname, lang, title, description, noindex, notFound, alternates]);
 
   return null;
 }

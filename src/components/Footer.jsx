@@ -25,13 +25,14 @@ export default function Footer({ lang }) {
           </p>
           {/* The audience guides (plan B2): the nav stays frozen, so they are
               reached from here, the sitemap and llms.txt. A language with no
-              guide of its own links the English one. */}
+              guide of its own links the English one, saying so in its own
+              words (footer.lxGuide). */}
           <p className="text-gray-700 font-body mt-3">
             {(() => {
               const code = LX_PATHS[lang] ? lang : 'EN';
               return (
                 <Link to={LX_PATHS[code]} hrefLang={code === 'VN' ? 'vi' : 'en'} className="underline underline-offset-4">
-                  {LX_COPY[code].footer}
+                  {code === lang ? LX_COPY[code].footer : F.lxGuide || LX_COPY.EN.footer}
                 </Link>
               );
             })()}
@@ -93,7 +94,7 @@ export default function Footer({ lang }) {
             <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
               <Logo className="h-8 md:h-10 w-auto" color="var(--fg)" />
               <div className="font-body text-sm md:text-base" style={{ color: 'var(--fg-dim)' }}>
-                coffee / cocktails / community
+                {S.heroTitle}
               </div>
             </div>
 

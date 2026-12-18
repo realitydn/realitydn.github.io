@@ -14,6 +14,7 @@
 // the long edge, JPEG, under ~300 KB. `alt` says what's in the picture.
 export const HERO_PHOTOS = [
   {
+    key: 'hero', // its alt in each language: locales photoAlt.hero
     src: '/images/hero.jpg',
     alt: 'The front of Reality at 86 Mai Thúc Lân, Đà Nẵng — the Reality sign over a pink shopfront under the trees',
     width: 800,

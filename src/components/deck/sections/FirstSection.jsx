@@ -88,7 +88,7 @@ export default function FirstSection({ card, no, t, lang }) {
             {/* a light cut, fetched once the first screen is done (lib/warm.js) */}
             <img
               {...warmProps(warm, { ...(cutsOf(photo.src) || { src: photo.src }), sizes: PHOTO_SIZES })}
-              alt={photo.alt}
+              alt={t.use(`photoAlt.${photo.key}`) || photo.alt}
               width={photo.width}
               height={photo.height}
               decoding="async"

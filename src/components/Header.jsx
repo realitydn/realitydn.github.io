@@ -218,7 +218,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
 function Live({ t, lang, track }) {
   const { state, live, loading, hours } = useBuilding();
   const S = (k) => t.use(`deck.${k}`);
-  if (!live) return <span className="mh-lines"><span className="mh-seg">{t.use('hours')}</span></span>;
+  if (!live) return <span className="mh-lines" data-nosnippet=""><span className="mh-seg">{t.use('hours')}</span></span>;
 
   const name = (ev) => pickTitle(ev, lang) || t.use('cal.fallbackTitle');
   const n = state.onCount;
@@ -252,7 +252,7 @@ function Live({ t, lang, track }) {
   }
 
   return (
-    <span className="mh-lines">
+    <span className="mh-lines" data-nosnippet="">
       {now}
       {track ? (
         // key: a new song is a new element, so it prints in

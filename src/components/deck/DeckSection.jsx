@@ -26,10 +26,10 @@ export default function DeckSection({ card, no, t, live, children }) {
       ))}
       <article className="dk-open">
         <header className="dk-oh">
-          <span className="dk-oh-no" aria-hidden="true">{no}</span>
+          <span className="dk-oh-no" aria-hidden="true" data-nosnippet="">{no}</span>
           <h2 id={headingId}>{title}</h2>
-          {live ? <p className="dk-oh-live">{live}</p> : null}
-          <span className="dk-oh-thin" aria-hidden="true">
+          {live ? <p className="dk-oh-live"><span data-nosnippet="">{live}</span></p> : null}
+          <span className="dk-oh-thin" aria-hidden="true" data-nosnippet="">
             <b>{no}</b>
             <span>{title}</span>
           </span>

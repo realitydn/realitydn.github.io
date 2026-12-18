@@ -207,7 +207,7 @@ export default function BuildingSection({ card, no, t, lang }) {
         <div className="dk-now-b">
           {/* The building is a picture of the night: an ink block, lit rooms
               in red. The sentence under it says the same thing in words. */}
-          <div className="dk-bldg" role="group" aria-label={S('label')}>
+          <div className="dk-bldg" role="group" aria-label={S('label')} data-nosnippet="">
             {FLOORS.map((floor) => (
               <div key={floor.n} className="dk-fl">
                 <span className="dk-fn" aria-label={fill(S('floor'), { n: floor.n })}>{floor.n}</span>
@@ -230,13 +230,15 @@ export default function BuildingSection({ card, no, t, lang }) {
           <NowPlaying track={song.track} t={t} />
           {live && !loading ? (
             <p className="dk-fact dk-now-line">
-              <Pulse off={!say.lit} />
-              {say.status} · {say.next || say.always}
+              <span data-nosnippet="">
+                <Pulse off={!say.lit} />
+                {say.status} · {say.next || say.always}
+              </span>
             </p>
           ) : null}
         </div>
 
-        <div className="dk-picks">
+        <div className="dk-picks" data-nosnippet="">
           <h3 className="dk-label">{CF.upNext}</h3>
           {picks.length ? picks.map(pick) : loading && live ? (
             <p className="dk-small">{C('loading')}</p>

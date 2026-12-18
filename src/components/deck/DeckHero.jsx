@@ -61,7 +61,11 @@ export default function DeckHero({ t, lang }) {
         </h1>
         {/* "Open now" is only true at the moment it's read: the static
             HTML (isStill) states the hours instead. */}
+        {/* data-nosnippet: the status changes by the hour, so it must not
+            become Google's snippet (it did on /vn/, 18.12.26). The address
+            stays quotable. */}
         <p className="dk-hero-status dk-fact">
+          <span data-nosnippet="">
           {isStill() ? (
             t.use('hours')
           ) : (
@@ -75,12 +79,14 @@ export default function DeckHero({ t, lang }) {
               </span>
             </>
           )}
+          </span>
           {' '}
           <span className="dk-hero-addr">· 86 Mai Thúc Lân, Đà Nẵng</span>
         </p>
       </div>
 
-      <div className="dk-table">
+      {/* The table is numbers, room codes and live lines: never a snippet. */}
+      <div className="dk-table" data-nosnippet="">
         {DECK.map((card, i) => (
           <card.Face key={card.key} card={card} no={cardNo(i)} t={t} lang={lang} />
         ))}

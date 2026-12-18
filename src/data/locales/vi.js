@@ -446,6 +446,7 @@ export default {
     "joinCommunity": "Tham gia cộng đồng",
     "scanWA": "Quét mã để vào WhatsApp",
     "qrAlt": "Mã QR: tham gia cộng đồng WhatsApp của Reality",
+    "lxGuide": "Giao lưu tiếng Anh ở Đà Nẵng",
     "counting": "Trang web này chỉ đếm lượt truy cập và lượt bấm, không dùng cookie."
   },
   "visit": {
@@ -682,9 +683,25 @@ export default {
     "body": "Trang này không tồn tại, hoặc đã được chuyển đi.",
     "langs": "Ngôn ngữ khác"
   },
+  "photoAlt": {
+    "hero": "Mặt tiền Reality ở 86 Mai Thúc Lân, Đà Nẵng: biển Reality trên cửa hàng màu hồng dưới tán cây",
+    "a": "Lối vào Reality, xe máy đỗ phía trước",
+    "b": "Quầy bar với trần và kệ phát sáng",
+    "c": "Những người bạn vẽ cờ Việt Nam lên má",
+    "d": "Buổi vẽ tranh cộng đồng quanh các bàn",
+    "e": "Một nhóm nhỏ ngồi ngoài sân",
+    "f": "Cocktail trang trí lát cam chanh",
+    "g": "Mọi người tụ tập bên quầy bar và cầu thang",
+    "h": "Quầy bar Reality đông khách buổi tối",
+    "i": "Đêm đố vui với câu hỏi chiếu trên màn hình",
+    "j": "Cocktail có lớp bọt và lát cam chanh",
+    "k": "Khán giả theo dõi một bài thuyết trình",
+    "l": "Chỗ ngồi ngoài trời với những bóng đổ nhiều màu",
+    "m": "Mái kính nhiều màu trên lối vào Reality"
+  },
   "seo": {
-    "homeTitle": "Reality - Đà Nẵng | Quán bar, cà phê + giao lưu, kết bạn với người nước ngoài",
-    "homeDescription": "Quán bar, cà phê và không gian sự kiện ở Đà Nẵng, nơi người Việt và người nước ngoài gặp gỡ, kết bạn: trao đổi ngôn ngữ, pub quiz, open mic và giao lưu gần như mỗi tối.",
+    "homeTitle": "Reality - Đà Nẵng | Bar, Café + Meetups · Quán bar, giao lưu kết bạn",
+    "homeDescription": "Bar, café + event space in Đà Nẵng where locals, expats and nomads meet most nights. Quán bar, cà phê nơi người Việt và người nước ngoài giao lưu, kết bạn: trao đổi ngôn ngữ, pub quiz, open mic gần như mỗi tối.",
     "notFoundTitle": "Không tìm thấy trang | Reality - Đà Nẵng",
     "guidelinesTitle": "Hướng dẫn Sự kiện & Thương hiệu | Reality - Đà Nẵng",
     "guidelinesDescription": "Hướng dẫn tổ chức sự kiện tại Reality - Đà Nẵng: quy định chung, sự kiện công khai/riêng tư, và hướng dẫn thương hiệu của chúng tôi.",

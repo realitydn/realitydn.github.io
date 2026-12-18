@@ -150,6 +150,10 @@ eq('fmtDM midnight-boundary ICT', fmtDM('2026-06-30T17:30:00Z'), '1.7');
 eq('fmtDM garbage → empty', fmtDM('not-a-date'), '');
 eq('fmtDayDate EN', fmtDayDate('2026-07-07T20:00:00+07:00', 'EN'), 'TUE 7.7');
 eq('fmtDayDate VN numeric weekday', fmtDayDate('2026-07-07T20:00:00+07:00', 'VN'), 'Thứ 3 7.7');
+eq('fmtDayDate RU own weekday (no English leak)', fmtDayDate('2026-12-19T20:00:00+07:00', 'RU'), 'СБ 19.12');
+eq('fmtDayDate UK own weekday', fmtDayDate('2026-12-20T20:00:00+07:00', 'UK'), 'НД 20.12');
+eq('fmtDayDate KO own weekday', fmtDayDate('2026-12-19T20:00:00+07:00', 'KO'), '토 19.12');
+eq('fmtDayDate JA own weekday', fmtDayDate('2026-12-19T20:00:00+07:00', 'JA'), '土 19.12');
 eq('fmtDayHeading EN house d.m', fmtDayHeading('2026-06-28T19:00:00+07:00', 'EN'), 'Sun 28.6');
 eq('fmtDayHeading unpadded', fmtDayHeading('2026-07-02T19:00:00+07:00', 'EN'), 'Thu 2.7');
 // splitFeedSite: with "now" = Wed 2026-07-01 noon ICT, Wed+Thu are soon, Friday

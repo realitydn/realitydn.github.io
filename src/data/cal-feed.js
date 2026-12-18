@@ -53,14 +53,18 @@ export function fmtDM(iso) {
   return `${+day}.${+month}`;
 }
 
-// fmtDayDate(iso, lang) → 'MON 7.7' / 'Thứ 2 7.7' — the feed card date box,
-// exactly the hub's dayDateLabel. Non-EN/VN languages read the EN weekday (the
-// three-letter short travels well and keeps the boxes compact).
+// fmtDayDate(iso, lang) → 'MON 7.7' / 'Thứ 2 7.7' / 'ВТ 7.7' / '火 7.7' — the
+// feed card date box (EN and VN exactly the hub's dayDateLabel). Every
+// language reads its own weekday (18.12.26: an English "SAT" on /ru/ read as
+// a leak); RU/UK capitalised like EN's, KO/JA one character, so the boxes
+// stay compact.
 export function fmtDayDate(iso, lang = 'EN') {
   const d = instant(iso);
   if (!d) return '';
   const en = FMT_WD.format(d);
-  const wd = lang === 'VN' ? WD_VI[en] || en : en.toUpperCase();
+  const wd = lang === 'EN' ? en.toUpperCase()
+    : lang === 'VN' ? WD_VI[en] || en
+    : weekdayName(iso, lang).toLocaleUpperCase();
   return `${wd} ${fmtDM(iso)}`;
 }
 

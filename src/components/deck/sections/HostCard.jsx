@@ -55,14 +55,30 @@ import {
 const KINDS = ['public', 'private', 'art'];
 const groupOf = (kind) => (kind === 'art' ? 'art' : 'event'); // which form, which saved draft
 
+// A TAP BEFORE THE SCRIPT (18.12.26: a guest on /ru/ picked "private" and
+// nothing followed it). The static page's radios are real ones, so on a slow
+// phone a tap checks one long before React runs (the RU page waits for its
+// strings first). Two things keep the card true to that radio:
+//   - the CSS (deck.css, "the radio says which kind") shows the tile, the
+//     action's words and the rules of whichever radio is checked, script or
+//     no script;
+//   - the first render starts from that radio, not from 'public'. createRoot
+//     renders BEFORE it replaces the static page, so the radio the guest
+//     checked is still in the document to be read here.
+function kindOnPage() {
+  if (typeof document === 'undefined') return null;
+  const el = document.querySelector('#proposal input[name="host-kind"]:checked');
+  return el && KINDS.includes(el.value) ? el.value : null;
+}
+
 export default function HostCard({ t, lang }) {
   const ih = (k) => t.use(`infoHost.${k}`);
   const S = (k) => t.use(`deck.host.${k}`);
 
-  const [kind, setKind] = useState('public');
+  const [kind, setKind] = useState(() => kindOnPage() || 'public');
   // The event form is one instance for public and private; while an art show
   // is picked it keeps the kind it last had.
-  const [eventKind, setEventKind] = useState('public');
+  const [eventKind, setEventKind] = useState(() => (kind === 'art' ? 'public' : kind));
   const [open, setOpen] = useState(false); // has the form been asked for?
   const [mounted, setMounted] = useState({}); // { event, art }: forms opened so far (they stay)
   const [sent, setSent] = useState(null); // the kind just sent → the thank-you
@@ -197,7 +213,11 @@ export default function HostCard({ t, lang }) {
           {!open ? (
             <div className="dk-host-top">
               <button type="button" className="btn-action dk-btn dk-propose" onClick={propose}>
-                {S(`propose.${kind}`)}
+                {/* all three in the page, so the words follow the radio even
+                    before the script runs (deck.css) */}
+                {KINDS.map((k) => (
+                  <span key={k} data-kind={k} hidden={k !== kind}>{S(`propose.${k}`)}</span>
+                ))}
               </button>
             </div>
           ) : null}
@@ -205,7 +225,7 @@ export default function HostCard({ t, lang }) {
           {/* 3 · the rules of the kind picked. All three are in the page (and
               in the static HTML); the other two are hidden. */}
           {KINDS.map((k) => (
-            <div key={k} className="dk-host-rules" hidden={k !== kind}>
+            <div key={k} className="dk-host-rules" data-kind={k} hidden={k !== kind}>
               <Expand id={`host-rules-${k}`} label={S(`rules.${k}`)} flatFrom="l" heading>
                 <div className="dk-host-rules-in font-body text-sm md:text-base text-gray-700 leading-relaxed">
                   {k === kind ? <p className="dk-host-lede">{ih('hostIntro')}</p> : null}

@@ -563,6 +563,10 @@ class Page:
     # page -------------------------------------------------------------
     def jsonld(self, title, desc):
         p, url = self.p, self.urls[self.loc]
+        # Typed in full: #business is defined on the home page, not in this graph, and Google
+        # reads a bare {'@id'} creator as an object with no type.
+        org = {'@type': 'Organization', '@id': SITE + '/#business',
+               'name': 'Reality - Đà Nẵng', 'url': SITE + '/'}
         data = {'@context': 'https://schema.org', '@graph': [
             {'@type': 'WebPage', '@id': url + '#page', 'url': url, 'name': title,
              'description': desc, 'inLanguage': self.S['html_lang'], 'dateModified': p['cutoff'],
@@ -571,7 +575,9 @@ class Page:
             {'@type': 'Dataset', '@id': self.urls['stats'] + '#dataset',
              'name': self._('dataset_name'), 'description': self._('dataset_description'),
              'url': url, 'inLanguage': self.S['html_lang'], 'isAccessibleForFree': True,
-             'creator': {'@id': SITE + '/#business'}, 'dateModified': p['cutoff'],
+             'creator': org, 'publisher': org,
+             'license': 'https://creativecommons.org/licenses/by/4.0/',  # CC BY 4.0: reuse with credit
+             'dateModified': p['cutoff'],
              'temporalCoverage': f"{p['opened']}/{p['cutoff']}",
              'spatialCoverage': {'@type': 'Place', 'name': 'Reality, 86 Mai Thúc Lân, Đà Nẵng'},
              'variableMeasured': ['events held', 'events in the last 30 days', 'series running',

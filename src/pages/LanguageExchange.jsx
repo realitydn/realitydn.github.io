@@ -190,7 +190,7 @@ function GuideSchema({ lang, title, description, crumb, rows, questions, asOf, i
             : 'language exchange Da Nang, Da Nang language exchange, learn Vietnamese Da Nang, meet locals Da Nang, An Thuong, My An',
           breadcrumb: { '@id': url + '#breadcrumb' },
           mainEntity: { '@id': url + '#faq' },
-          hasPart: { '@id': url + '#series' },
+          mentions: { '@id': url + '#series' },
         },
         {
           '@type': 'BreadcrumbList',

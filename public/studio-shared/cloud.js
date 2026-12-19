@@ -53,6 +53,19 @@ function createCloud() {
     var n = Math.max(0, Number(bytes) || 0);
     return Math.min(UPLOAD_MAX_MS, Math.round(UPLOAD_BASE_MS + (n / UPLOAD_FLOOR_BPS) * 1000));
   }
+  // A download's budget, the same way at 8 KB/s. getDoc used to have the flat
+  // 20s, so a 1–3 MB template (photos inline) on the venue's line timed out and
+  // cloudPull skipped it without a word — the other machine never got it. The
+  // hub's metadata list says how big each doc is (`bytes`); a caller that
+  // doesn't know passes nothing and gets DOWNLOAD_UNKNOWN_BYTES' worth.
+  // 1 MB → ~170s, 2 MB → ~295s, anything bigger → 5 min.
+  var DOWNLOAD_FLOOR_BPS = 8000;
+  var DOWNLOAD_UNKNOWN_BYTES = 2000000;
+  function downloadBudgetMs(bytes) {
+    var n = Number(bytes);
+    if (!(n >= 0)) n = DOWNLOAD_UNKNOWN_BYTES;
+    return Math.min(UPLOAD_MAX_MS, Math.round(UPLOAD_BASE_MS + (n / DOWNLOAD_FLOOR_BPS) * 1000));
+  }
   // studio_documents' per-doc cap: MAX_JSON_BYTES in REALITYApp
   // src/lib/studio-documents.ts, measured on the doc's json string. Keep in step.
   var HUB_DOC_CAP = 5000000;
@@ -308,13 +321,31 @@ function createCloud() {
   // getDoc(studio, docId) → { studio, doc_id, title, json, updated_at } | null.
   // The hub wraps its responses: GET one → { doc }, GET list → { docs } — read
   // those first (the old .document/.documents keys never existed server-side).
-  function getDoc(studio, docId) {
-    if (!isSignedIn()) { return Promise.resolve(null); }
+  // opts (all optional):
+  //   bytes     — the doc's size from the metadata list; sets the time budget
+  //               (downloadBudgetMs). Without it the call gets the flat 20s —
+  //               fine for Schedule's small docs — unless opts.big is set.
+  //   big       — size unknown but maybe large: downloadBudgetMs's default.
+  //   timeoutMs — an explicit budget, overriding both.
+  //   detail    — a failure resolves { ok:false, status, timedOut?, missing? }
+  //               instead of null, so the caller can say why (a 404 or an
+  //               empty answer is { ok:false, status, missing:true }).
+  function getDoc(studio, docId, opts) {
+    opts = opts || {};
+    var detail = !!opts.detail;
+    if (!isSignedIn()) { return Promise.resolve(detail ? { ok: false, status: 401, signedOut: true } : null); }
     var qs = '?studio=' + encodeURIComponent(studio) + '&doc_id=' + encodeURIComponent(docId);
-    return call('GET', '/api/studio/documents' + qs).then(function (r) {
-      if (!r || !r.ok || !r.json) return null;
+    var limitMs = opts.timeoutMs
+      || (opts.bytes != null ? downloadBudgetMs(opts.bytes) : (opts.big ? downloadBudgetMs() : 0))
+      || undefined;
+    return call('GET', '/api/studio/documents' + qs, { timeoutMs: limitMs, detail: detail }).then(function (r) {
+      if (!r || !r.ok || !r.json) {
+        if (!detail) return null;
+        if (!r) return { ok: false, status: 0 };
+        return { ok: false, status: r.status, timedOut: !!r.timedOut, signedOut: r.status === 401, missing: r.ok || r.status === 404 };
+      }
       var doc = ('doc' in r.json) ? r.json.doc : (r.json.document || r.json);
-      if (!doc) return null;
+      if (!doc) return detail ? { ok: false, status: r.status, missing: true } : null;
       // normalise the store's updated_at → the updatedAt callers compare on
       if (doc.updatedAt == null && doc.updated_at != null) doc.updatedAt = doc.updated_at;
       return doc;
@@ -582,6 +613,8 @@ function createCloud() {
     putDigestCover: putDigestCover,
     optimizeImage: optimizeImage,
     fetchFeed: fetchFeed,
+    uploadBudgetMs: uploadBudgetMs,
+    downloadBudgetMs: downloadBudgetMs,
   };
 }
 

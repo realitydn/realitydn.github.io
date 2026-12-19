@@ -115,6 +115,29 @@ export function buildCases(treatments, moves = []) {
   add('lines-outline-cream-cutout', 'cutout', { ink: 'pink', paper: 'night', ...TP.cutout, invert: true, lines: 'outline', lineInk: 'cream', lineWeight: 3 });
   add('lines-follow-compose', 'duotone', { ink: 'pink', paper: 'day', ...TP.duotone, compose: 'mirror', lines: 'outline' });
   add('lines-misfed', 'separation', sep('day', 'pink', { drift: 8, skew: 9, stretch: 12, pull: 40, lines: 'contour', lineBands: 4 }));
+
+  // The riso voice, 19.12.26: each treatment's other paths, each ramp, Photo
+  // colour on custom plates and a named stock, then every print-stage move in
+  // every Move colour (and over an older treatment, where Bands prints a
+  // negative), a shuffled Bands, and a window moved off centre.
+  const vo = (t, p) => ({ ink: 'pink', paper: 'day', ...TP[t], ...p });
+  add('voice-news-round', 'news', vo('news', { nwDots: 'round' }));
+  add('voice-news-split', 'news', vo('news', { nwSplit: 0.6, ramp: 'dusk' }));
+  add('voice-news-under-photo', 'news', vo('news', { nwUnderSrc: 'photo', nwUnder: 0.6, ramp: 'photo' }));
+  add('voice-news-key-dots-none', 'news', vo('news', { nwKey: 'dots', nwUnderSrc: 'paper' }));
+  add('voice-news-photo-plates', 'news', vo('news', { ramp: 'photo', inks: ['ink', 'pink', 'yellow'] }));
+  add('voice-dotline-benday', 'dotline', vo('dotline', { dlDots: 'benday', ramp: 'neon' }));
+  add('voice-dotline-photo', 'dotline', vo('dotline', { ramp: 'photo' }));
+  add('voice-cut-lines', 'cut', vo('cut', { ctBetween: 'line', ramp: 'pastel' }));
+  add('voice-cut-flat-photo', 'cut', vo('cut', { ctBetween: 'flat', ramp: 'photo', ctSteps: 3 }));
+  add('voice-cut-kraft', 'cut', vo('cut', { stock: 'kraft' }));
+  add('voice-news-night-stock', 'news', vo('news', { paper: 'night', stock: 'night', ramp: 'photo' }));
+  for (const m of ['bands', 'stripes', 'inset']) {
+    for (const mc of ['light', 'hot', 'deep', 'paper']) add(`move-${m}-${mc}`, 'news', vo('news', { compose: m, composeSeed: 1, moveColour: mc }));
+    add(`move-${m}-under-duotone`, 'duotone', { ink: 'blue', paper: 'day', ...TP.duotone, compose: m, composeSeed: 1 });
+  }
+  add('move-bands-shuffled-snapped', 'cut', vo('cut', { compose: 'bands', composeSeed: 4, composeGrid: { step: 30.6, ox: 12, oy: 20 } }));
+  add('move-inset-moved', 'dotline', vo('dotline', { compose: 'inset', insetX: -0.2, insetY: 0.2, insetSize: 0.45, insetZoom: 2 }));
   return cases;
 }
 

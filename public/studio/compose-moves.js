@@ -8,6 +8,7 @@
      snap — can line its cuts up with the poster grid
      pt   — [xKey, yKey]: a point you place on the photo (fractions of the
             frame from its centre, -0.5..0.5); ptWhen narrows it to a variant
+     print — runs on the print after the treatment, takes a Move colour
      line — a line across the photo (the scanner drag's start); see
             composeHandles for every handle a move draws
    ============================================================ */
@@ -22,6 +23,12 @@ const COMPOSE_MOVES = [
   { v:'echo',   l:'Echo',   tag:'a trail, or the photo inside itself', cut:1, pt:['echoX','echoY'], ptName:'tunnel centre', ptWhen:el=>el.echoMode==='tunnel' },
   { v:'mirror', l:'Mirror', tag:'one half reflected onto the other', snap:1, pt:['mirrorX','mirrorY'], ptName:'mirror line' },
   { v:'panels', l:'Panels', tag:'one photo, several crops', cut:1, snap:1, pt:['panelX','panelY'], ptName:'focus point' },
+  /* the riso voice's moves, 19.12.26 — these run on the PRINT, after the
+     treatment (riso-engine.js PRINT_MOVES), so Where / Mix / Gaps do not
+     apply; each takes a Move colour instead (print:1) */
+  { v:'bands',   l:'Bands',   tag:'the print, and the print turned over', print:1, rnd:1, snap:1 },
+  { v:'stripes', l:'Stripes', tag:'bars falling to the light', print:1 },
+  { v:'inset',   l:'Inset',   tag:'a soft print, a sharp grey window', print:1, pt:['insetX','insetY'], ptName:'window' },
 ];
 const COMPOSE_BY = {}; COMPOSE_MOVES.forEach(m=>{ COMPOSE_BY[m.v]=m; });
 

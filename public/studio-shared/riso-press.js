@@ -78,8 +78,10 @@
      hosts (Poster Studio's doc.engineRev) so a future reprint can tell which
      press made a poster. 1 = the tinting engine that shipped before the
      separation. 3 = the FM grain read between its cells (rounded dots).
-     4 = flat inks re-separated onto their own plates (`snap`). */
-  const REV = 4;
+     4 = flat inks re-separated onto their own plates (`snap`).
+     5 = the riso voice: Newsprint, Dot + line, Cut, the tone ramps and the
+     print-stage moves (19.12.26). Everything rev 4 printed prints the same. */
+  const REV = 5;
 
   /* ---- the locked palette (mirror of public/tokens/day-colours.json) ----
      Seven accents + the two neutrals. Both neutrals are pickable PLATES:
@@ -1000,11 +1002,615 @@
     return pressPlates({ plates: plates, inkHexes: inkHexes, inkKeys: null, paperHex: paperHex, opaque: opaque, o: o }, w, h, out);
   }
 
+  /* ============================================================
+     THE RISO VOICE (rev 5, 19.12.26)
+     ============================================================
+     Three treatments whose texture comes FROM the picture, after
+     Donald's Photoshop move: duplicate, blur, Color Halftone, blend
+     over the sharp original. Two scales sit together — big dots
+     shaped by the blurred masses, sharp detail on top — and colour
+     comes from TONE mapped onto brand inks (a ramp), or from the
+     press's own separation of the photo. No grain, no wear, no press
+     drift: none of the press simulation above applies to them.
+
+       news     Newsprint — the blurred photo through a round AM screen,
+                over a contone under-print, the key ink sharp and fine
+       dotline  Dot + line — big colour dots, an XDoG ink drawing,
+                the deepest shadows filled solid
+       cut      Cut — the photo flattened (Kuwahara), a few steps per
+                ink, the in-between steps as dots, lines or a tint
+
+     Ported from the WebGL lab (RealityHQ projects/riso-voice/lab/
+     lab.js), maths unchanged. Every length is DESIGN px at a 1000 px
+     wide photo (VOICE_W), scaled by K = w / 1000, so a 2–4× export
+     prints the structure the preview showed.
+
+     Ink sits as in the lab: a transmittance multiply on the stock in
+     LINEAR light (pow 2.2), the ink's own transmittance taken relative
+     to the stock — the space the ramps were fitted in. A dark stock
+     prints on cream (option D), like the press. */
+  const VOICE_W = 1000;
+  /* Ramps fitted to Donald's own pieces (19.12.26): each piece's colour was
+     measured at eight tone ranks, then solved for brand-ink coverage on
+     cream. Stops: [tone 0 dark → 1 light, {ink: coverage}], linearly
+     interpolated. COPIED EXACTLY from the lab's RAMPS — do not retune. */
+  const RAMPS = {
+    dusk: { l: 'Dusk', inks: ['ink', 'purple', 'red', 'yellow'], stops: [
+      [0, { ink: .8, purple: 1, red: 1 }], [.3, { ink: .62, purple: 1, red: .95 }], [.44, { ink: .58, purple: .72, red: .92 }], [.56, { ink: .45, purple: .22, red: .8, yellow: .62 }],
+      [.68, { red: .9, yellow: .5 }], [.82, { red: .84, yellow: .55 }], [.94, { red: .66, yellow: .56 }], [1, { red: .4, yellow: .55 }]] },
+    infra: { l: 'Infrared', inks: ['ink', 'blue', 'pink', 'yellow'], stops: [
+      [0, { ink: .85, blue: 1 }], [.1, { ink: .55, blue: 1, pink: .25 }], [.17, { pink: 1, yellow: .55 }], [.31, { pink: .97, yellow: .52 }], [.44, { pink: .88, yellow: .45 }],
+      [.56, { pink: .68, yellow: .5 }], [.69, { pink: .52, yellow: .34, ink: .05 }], [.81, { pink: .3, yellow: .28, blue: .08 }], [.94, { yellow: .45, blue: .05 }], [1, { yellow: .3 }]] },
+    neon: { l: 'Neon', pair: ['pink', 'red'], inks: ['ink', 'blue', 'pink', 'red'], stops: [
+      [0, { ink: .83, blue: 1, pink: .9 }], [.19, { ink: .7, blue: .82, pink: .72, red: .15 }], [.27, { pink: 1, blue: .25, red: .3 }], [.44, { pink: 1, red: .47 }], [.56, { pink: .88, red: .8 }],
+      [.69, { pink: .88, red: .65 }], [.81, { pink: .6, red: .57, ink: .12 }], [.94, { red: .6, pink: .08 }], [1, { red: .42 }]] },
+    pastel: { l: 'Pastel', inks: ['purple', 'pink', 'blue', 'yellow'], stops: [
+      [0, { purple: .7, pink: 1, blue: .5 }], [.19, { purple: .37, pink: .92, blue: .24, yellow: .13 }], [.31, { pink: .24, blue: .51 }], [.44, { blue: .42, yellow: .11 }],
+      [.62, { blue: .37, yellow: .07 }], [.81, { blue: .28, yellow: .12 }], [1, { blue: .15, yellow: .22 }]] }
+  };
+  function rampAt(r, t) {
+    const st = r.stops; let i = 0; while (i < st.length - 2 && t > st[i + 1][0]) i++;
+    const a = st[i][1], b = st[i + 1][1], t0 = st[i][0], t1 = st[i + 1][0];
+    const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0))), o = {};
+    for (const k of r.inks) o[k] = (a[k] || 0) * (1 - f) + (b[k] || 0) * f;
+    return o;
+  }
+  /* the dial defaults, by treatment — what a host offers and what an absent
+     key means */
+  const VOICE_DEFAULTS = {
+    ramp: null,
+    nwCell: 8, nwSoft: 7, nwUnder: 0.4, nwSplit: 0, nwDots: 'follow', nwKey: 'sharp', nwUnderSrc: 'ink',
+    dlCell: 14, dlSoft: 9, dlLine: 1.3, dlDetail: 14, dlClean: 5, dlShadow: 0.2, dlDots: 'tone',
+    ctFlat: 7, ctSteps: 2, ctEdges: 0.45, ctCell: 6, ctBetween: 'dot'
+  };
+  const VOICE_TREATMENTS = ['news', 'dotline', 'cut'];
+
+  /* linear light, as the lab's lin()/srgb(): a plain 2.2 power, tabled */
+  const LT_N = 16383, LIN_T = new Float32Array(LT_N + 2), SRGB_T = new Float32Array(LT_N + 2);
+  for (let i = 0; i <= LT_N + 1; i++) { const v = Math.min(1, i / LT_N); LIN_T[i] = Math.pow(v, 2.2); SRGB_T[i] = Math.pow(v, 1 / 2.2); }
+  function tab(T, v) { if (!(v > 0)) return 0; if (v >= 1) return 1; const f = v * LT_N, i = f | 0; return T[i] + (T[i + 1] - T[i]) * (f - i); }
+  function linF(v) { return tab(LIN_T, v); }
+  function srgbF(v) { return tab(SRGB_T, v); }
+  function rgb01(hex) { const c = hex2rgb(hex); return [c[0] / 255, c[1] / 255, c[2] / 255]; }
+  function luma01(hex) { return luma(hex) / 255; }
+  function chroma01(hex) { const c = rgb01(hex); return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]); }
+  function byLuma(keys, pal) { return keys.slice().sort((a, b) => luma01(inkHex(a, pal)) - luma01(inkHex(b, pal))); }
+  function darkestIdx(hexes) { let d = 0; for (let i = 1; i < hexes.length; i++) if (luma01(hexes[i]) < luma01(hexes[d])) d = i; return d; }
+
+  /* ---- image planes: [R, G, B] Float32Arrays, sRGB 0..1 ---- */
+  function planesFrom(src, w, h, paperHex, contrast, bright) {
+    const N = w * h, R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
+    const P = rgb01(paperHex), k = contrast != null ? contrast : 1, br = bright || 0, grade = k !== 1 || br !== 0;
+    for (let p = 0, i = 0; p < N; p++, i += 4) {
+      let r = src[i] / 255, g = src[i + 1] / 255, b = src[i + 2] / 255;
+      const A = src[i + 3];
+      if (A < 255) { const t = A / 255; r = r * t + P[0] * (1 - t); g = g * t + P[1] * (1 - t); b = b * t + P[2] * (1 - t); }
+      if (grade) {
+        r = (r - 0.5) * k + 0.5 + br; g = (g - 0.5) * k + 0.5 + br; b = (b - 0.5) * k + 0.5 + br;
+        r = r < 0 ? 0 : r > 1 ? 1 : r; g = g < 0 ? 0 : g > 1 ? 1 : g; b = b < 0 ? 0 : b > 1 ? 1 : b;
+      }
+      R[p] = r; G[p] = g; B[p] = b;
+    }
+    return [R, G, B];
+  }
+  function lumaPlane(pl) {
+    const R = pl[0], G = pl[1], B = pl[2], N = R.length, L = new Float32Array(N);
+    for (let p = 0; p < N; p++) L[p] = 0.299 * R[p] + 0.587 * G[p] + 0.114 * B[p];
+    return L;
+  }
+  /* auto levels — the 1st and 99.5th percentile of luma — and the luma CDF
+     the ramps equalise through */
+  function voiceLevels(L) {
+    const N = L.length, hst = new Float64Array(256);
+    for (let p = 0; p < N; p++) { let v = Math.round(L[p] * 255); hst[v < 0 ? 0 : v > 255 ? 255 : v]++; }
+    let a = 0, lo = 0, hi = 1;
+    for (let i = 0; i < 256; i++) { a += hst[i]; if (a < N * 0.01) lo = i / 255; if (a < N * 0.995) hi = (i + 1) / 255; }
+    hi = Math.max(hi, lo + 0.3);
+    const cdf = new Float32Array(256); a = 0;
+    for (let i = 0; i < 256; i++) { a += hst[i]; cdf[i] = a / N; }
+    return { lo: lo, hi: hi, cdf: cdf };
+  }
+  /* a 256-entry table read like a linearly filtered texture */
+  function tex256(T, v, stride, k) {
+    const f = (v < 0 ? 0 : v > 1 ? 1 : v) * 255, i = Math.min(254, f | 0), t = f - i;
+    return T[i * stride + k] + (T[(i + 1) * stride + k] - T[i * stride + k]) * t;
+  }
+
+  /* ---- Gaussian blur, separable. Small σ: the kernel itself, to 2.5σ as
+     the lab's; large σ: three box passes (Kovesi), the same curve at O(1) a
+     pixel. Edges clamp, as a texture does. Returns a new plane (or the
+     input untouched below σ 0.35). ---- */
+  function blurPlane(src, w, h, sigma) {
+    if (!(sigma >= 0.35)) return src;
+    const a = new Float32Array(w * h), b = new Float32Array(w * h);
+    if (sigma <= 2) {
+      const R = Math.ceil(sigma * 2.5), k = new Float32Array(2 * R + 1); let s = 0;
+      for (let i = -R; i <= R; i++) { const v = Math.exp(-i * i / (2 * sigma * sigma)); k[i + R] = v; s += v; }
+      for (let i = 0; i < k.length; i++) k[i] /= s;
+      /* across: clamped only near the ends; down: whole rows at a time, so
+         both passes read memory in order */
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          let acc = 0;
+          if (x >= R && x < w - R) { const o = row + x - R; for (let i = 0; i <= 2 * R; i++) acc += src[o + i] * k[i]; }
+          else for (let i = -R; i <= R; i++) { let xx = x + i; xx = xx < 0 ? 0 : xx >= w ? w - 1 : xx; acc += src[row + xx] * k[i + R]; }
+          a[row + x] = acc;
+        }
+      }
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let i = -R; i <= R; i++) {
+          let yy = y + i; yy = yy < 0 ? 0 : yy >= h ? h - 1 : yy;
+          const o = yy * w, g = k[i + R];
+          if (i === -R) for (let x = 0; x < w; x++) b[row + x] = a[o + x] * g;
+          else for (let x = 0; x < w; x++) b[row + x] += a[o + x] * g;
+        }
+      }
+      return b;
+    }
+    const n = 3, wI = Math.sqrt(12 * sigma * sigma / n + 1);
+    let wl = Math.floor(wI); if (wl % 2 === 0) wl--;
+    const m = Math.round((12 * sigma * sigma - n * wl * wl - 4 * n * wl - 3 * n) / (-4 * wl - 4));
+    let cur = src;
+    for (let pass = 0; pass < n; pass++) {
+      const r = ((pass < m ? wl : wl + 2) - 1) >> 1, dst = pass === 0 ? b : cur;   // cur is ours after the first pass
+      boxH(cur, a, w, h, r); boxV(a, dst, w, h, r);
+      cur = dst;
+    }
+    return cur;
+  }
+  function boxH(src, dst, w, h, r) {
+    const inv = 1 / (2 * r + 1);
+    for (let y = 0; y < h; y++) {
+      const row = y * w; let acc = r * src[row];
+      for (let i = 0; i < r; i++) acc += src[row + Math.min(i, w - 1)];
+      for (let x = 0; x < w; x++) {
+        acc += src[row + Math.min(x + r, w - 1)];
+        dst[row + x] = acc * inv;
+        acc -= src[row + Math.max(x - r, 0)];
+      }
+    }
+  }
+  function boxV(src, dst, w, h, r) {
+    const inv = 1 / (2 * r + 1);
+    for (let x = 0; x < w; x++) {
+      let acc = r * src[x];
+      for (let i = 0; i < r; i++) acc += src[Math.min(i, h - 1) * w + x];
+      for (let y = 0; y < h; y++) {
+        acc += src[Math.min(y + r, h - 1) * w + x];
+        dst[y * w + x] = acc * inv;
+        acc -= src[Math.max(y - r, 0) * w + x];
+      }
+    }
+  }
+  function blurPlanes(pl, w, h, sigma) { return [blurPlane(pl[0], w, h, sigma), blurPlane(pl[1], w, h, sigma), blurPlane(pl[2], w, h, sigma)]; }
+
+  /* ---- resampling, for the Kuwahara's working size ---- */
+  function downPlane(src, w, h, ws, hs) {
+    const out = new Float32Array(ws * hs);
+    for (let Y = 0; Y < hs; Y++) {
+      const y0 = Math.floor(Y * h / hs), y1 = Math.max(y0 + 1, Math.floor((Y + 1) * h / hs));
+      for (let X = 0; X < ws; X++) {
+        const x0 = Math.floor(X * w / ws), x1 = Math.max(x0 + 1, Math.floor((X + 1) * w / ws));
+        let s = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) s += src[y * w + x];
+        out[Y * ws + X] = s / ((y1 - y0) * (x1 - x0));
+      }
+    }
+    return out;
+  }
+  function bilinear(pl, w, h, fx, fy) {
+    fx = fx < 0 ? 0 : fx > w - 1 ? w - 1 : fx; fy = fy < 0 ? 0 : fy > h - 1 ? h - 1 : fy;
+    const x0 = fx | 0, y0 = fy | 0, x1 = x0 < w - 1 ? x0 + 1 : x0, y1 = y0 < h - 1 ? y0 + 1 : y0, tx = fx - x0, ty = fy - y0;
+    const a = pl[y0 * w + x0], b = pl[y0 * w + x1], c = pl[y1 * w + x0], d = pl[y1 * w + x1];
+    return a + (b - a) * tx + (c - a + (d - b - c + a) * tx) * ty;
+  }
+  function upPlane(src, ws, hs, w, h) {
+    const out = new Float32Array(w * h), sx = ws / w, sy = hs / h;
+    for (let y = 0, p = 0; y < h; y++) { const fy = (y + 0.5) * sy - 0.5; for (let x = 0; x < w; x++, p++) out[p] = bilinear(src, ws, hs, (x + 0.5) * sx - 0.5, fy); }
+    return out;
+  }
+
+  /* ---- generalised Kuwahara: eight overlapping sectors of a disc with
+     Gaussian radial weights; each sample counts fully for its own sector and
+     fades into its two neighbours; each sector is weighted 1/(1+(800·var)^4),
+     var summed over RGB. `radii` run in sequence (Cut: r then 0.6r).
+     Run at a reduced size so the working radius stays ≤ KUW_R px — the
+     same size in design terms at every render scale — then upsampled. ---- */
+  const KUW_R = 2.5;
+  /* lumaOnly: return the result's luma alone — taken at the working size
+     before the upsample (both are linear, so it is the same plane) */
+  function kuwahara(pl, w, h, radii, lumaOnly) {
+    const s = Math.min(1, KUW_R / Math.max(1e-3, radii[0]));
+    let ws = w, hs = h, cur = pl;
+    if (s < 1) { ws = Math.max(2, Math.round(w * s)); hs = Math.max(2, Math.round(h * s)); cur = cur.map(c => downPlane(c, w, h, ws, hs)); }
+    const k = ws / w;
+    for (const r of radii) cur = kuwPass(cur, ws, hs, r * k);
+    if (lumaOnly) { const l = lumaPlane(cur); return s < 1 ? upPlane(l, ws, hs, w, h) : l; }
+    if (s < 1) cur = cur.map(c => upPlane(c, ws, hs, w, h));
+    return cur;
+  }
+  function kuwPass(pl, w, h, rad) {
+    if (!(rad >= 0.5)) return pl;
+    const st = Math.max(1, rad / 7), N = Math.min(7, Math.ceil(rad / st));
+    /* the offsets and their sector weights, once per pass. A sample feeds
+       its own sector fully and ONE neighbour (smoothstep(.5,1,f) and
+       1 − smoothstep(0,.5,f) are never both above zero), so each offset is
+       one or two (sector, weight) entries; the centre sample feeds all eight
+       and is folded into the start values. */
+    const OFFS = [], EK = [], EG = [], ES = [0]; let gC = 0;
+    const pad = N, pw = w + 2 * pad, ph = h + 2 * pad;
+    for (let j = -N; j <= N; j++) for (let i = -N; i <= N; i++) {
+      const ox = i * st, oy = j * st, r = Math.hypot(ox, oy); if (r > rad) continue;
+      const g = Math.exp(-2 * r * r / (rad * rad));
+      if (r < 0.5) { gC = g; continue; }
+      let sf = (Math.atan2(oy, ox) / 6.2831853 + 1); sf = (sf - Math.floor(sf)) * 8;
+      const f = sf - Math.floor(sf), k0 = Math.floor(sf) % 8, gn = g * smooth(0.5, 1, f), gp = g * (1 - smooth(0, 0.5, f));
+      OFFS.push(Math.round(oy) * pw + Math.round(ox));
+      EK.push(k0); EG.push(g);
+      if (gn > 0) { EK.push((k0 + 1) % 8); EG.push(gn); }
+      if (gp > 0) { EK.push((k0 + 7) % 8); EG.push(gp); }
+      ES.push(EK.length);
+    }
+    const M = OFFS.length, OFF = Int32Array.from(OFFS), EKa = Int32Array.from(EK), EGa = Float64Array.from(EG), ESa = Int32Array.from(ES);
+    const P = pl.map(c => {
+      const o = new Float32Array(pw * ph);
+      for (let y = 0; y < ph; y++) { const sy = Math.min(h - 1, Math.max(0, y - pad)); for (let x = 0; x < pw; x++) o[y * pw + x] = c[sy * w + Math.min(w - 1, Math.max(0, x - pad))]; }
+      return o;
+    });
+    const R0 = P[0], R1 = P[1], R2 = P[2];
+    const out = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)];
+    const m0 = new Float64Array(8), m1 = new Float64Array(8), m2 = new Float64Array(8);
+    const q0 = new Float64Array(8), q1 = new Float64Array(8), q2 = new Float64Array(8), wt = new Float64Array(8);
+    for (let y = 0, p = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, p++) {
+        const base = (y + pad) * pw + x + pad;
+        const c0 = R0[base], c1 = R1[base], c2 = R2[base];
+        for (let k = 0; k < 8; k++) { m0[k] = c0 * gC; m1[k] = c1 * gC; m2[k] = c2 * gC; q0[k] = c0 * c0 * gC; q1[k] = c1 * c1 * gC; q2[k] = c2 * c2 * gC; wt[k] = gC; }
+        for (let q = 0; q < M; q++) {
+          const ix = base + OFF[q], d0 = R0[ix], d1 = R1[ix], d2 = R2[ix], e0 = d0 * d0, e1 = d1 * d1, e2 = d2 * d2;
+          for (let e = ESa[q], ee = ESa[q + 1]; e < ee; e++) {
+            const k = EKa[e], g = EGa[e];
+            m0[k] += d0 * g; m1[k] += d1 * g; m2[k] += d2 * g; q0[k] += e0 * g; q1[k] += e1 * g; q2[k] += e2 * g; wt[k] += g;
+          }
+        }
+        let a0 = 0, a1 = 0, a2 = 0, aw = 0;
+        for (let k = 0; k < 8; k++) {
+          const W = wt[k]; if (!(W > 0)) continue;
+          const u0 = m0[k] / W, u1 = m1[k] / W, u2 = m2[k] / W;
+          let v = (q0[k] / W - u0 * u0) + (q1[k] / W - u1 * u1) + (q2[k] / W - u2 * u2); if (v < 0) v = 0;
+          const vv = v * 800, a = 1 / (1 + vv * vv * vv * vv);
+          a0 += u0 * a; a1 += u1 * a; a2 += u2 * a; aw += a;
+        }
+        out[0][p] = a0 / aw; out[1][p] = a1 / aw; out[2][p] = a2 / aw;
+      }
+    }
+    return out;
+  }
+
+  /* ---- the AM screen: a round dot with a RANK spot function — a cell
+     pixel's rank is the fraction of the cell nearer its centre, so a dot of
+     coverage a inks exactly area a; dots touch at 78 % and then merge, as
+     Photoshop's Color Halftone does, never inverting into a checkerboard.
+     Angles by ink luminance (RISO_ANGLES). Antialiased by the rank's
+     screen-space derivative. Pixel centres are read y-up, as the lab's
+     gl_FragCoord, so every angle turns the way it did there. ---- */
+  let RANK = null;
+  function rankLUT() {
+    if (RANK) return RANK;
+    const N = 400, v = new Float32Array(N * N); let i = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) v[i++] = 1 - Math.hypot((x + 0.5) / N - 0.5, (y + 0.5) / N - 0.5) * Math.SQRT2;
+    v.sort();
+    const out = new Float32Array(1025);
+    for (let k = 0; k < 1024; k++) {
+      const t = k / 1023; let lo = 0, hi = v.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (v[mid] <= t) lo = mid + 1; else hi = mid; }
+      out[k] = (v.length - lo) / v.length;
+    }
+    out[1024] = out[1023];
+    return (RANK = out);
+  }
+  function amScreen(plates, angles, w, h, cell, opt) {
+    opt = opt || {};
+    const L = rankLUT(), wt = opt.wt != null ? opt.wt : 1, use = opt.use, line = !!opt.line, percell = !!opt.percell && !line;
+    /* coverage^wt, tabled (a pow a pixel an ink doubled the screen's cost) */
+    let WT = null; if (wt !== 1) { WT = new Float32Array(1026); for (let i = 0; i <= 1025; i++) WT[i] = Math.pow(Math.min(1, i / 1024), wt); }
+    /* a screen finer than ~2 px can't be drawn — it aliases into a coarse
+       moiré (a small preview, a strip thumbnail). Below 2.5 px it fades to
+       its own coverage, the same ink area; at 1.5 px it is all tone. */
+    const fade = Math.max(0, Math.min(1, cell - 1.5));
+    const masks = [];
+    for (let i = 0; i < plates.length; i++) {
+      const pl = plates[i];
+      if (!pl || (use && !use[i])) { masks.push(null); continue; }
+      const an = (angles[i] || 0) * Math.PI / 180, c = Math.cos(an), s = Math.sin(an);
+      const m = new Float32Array(w * h), lineFw = 2 * (Math.abs(s) + Math.abs(c)) / cell;
+      const ic = c / cell, is = s / cell, Lw = 1023 * Math.SQRT2;
+      for (let y = 0, p = 0; y < h; y++) {
+        const py = h - y - 0.5;
+        let u = (c * 0.5 - s * py) / cell - ic, v = (s * 0.5 + c * py) / cell - is;
+        for (let x = 0; x < w; x++, p++) {
+          u += ic; v += is;
+          let a;
+          if (percell) {
+            const fu = (Math.floor(u) + 0.5) * cell, fv = (Math.floor(v) + 0.5) * cell;
+            a = bilinear(pl, w, h, c * fu + s * fv - 0.5, h - (-s * fu + c * fv) - 0.5);
+          } else a = pl[p];
+          a = a < 0 ? 0 : a > 1 ? 1 : a;
+          if (WT) { const f = a * 1024, k = f | 0; a = WT[k] + (WT[k + 1] - WT[k]) * (f - k); }
+          if (a <= 0.004) continue;
+          let R, fw;
+          if (line) { R = Math.abs(v - Math.floor(v) - 0.5) * 2; fw = lineFw; }
+          else {
+            const du = u - Math.floor(u) - 0.5, dv = v - Math.floor(v) - 0.5, d = Math.sqrt(du * du + dv * dv);
+            const vv = 1 - d * Math.SQRT2, f = (vv < 0 ? 0 : vv) * 1023, k = Math.min(1023, f | 0);
+            R = L[k] + (L[k + 1] - L[k]) * (f - k);
+            if (d > 1e-6) {
+              const gx = (du * ic + dv * is) / d, gy = (dv * ic - du * is) / d;
+              fw = Math.abs(L[k + 1] - L[k]) * Lw * ((gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy));
+            } else fw = 0;
+            if (fw < 1e-4) fw = 1e-4;
+          }
+          const o = (a - R) / fw + 0.5, sc = o < 0 ? 0 : o > 1 ? 1 : o;
+          m[p] = fade < 1 ? a + (sc - a) * fade : sc;
+        }
+      }
+      masks.push(m);
+    }
+    return masks;
+  }
+  /* |∂/∂x| + |∂/∂y| of a plane — the lab's fwidth(), by forward differences */
+  function fwAt(a, w, h, x, y, p) {
+    const dx = x < w - 1 ? a[p + 1] - a[p] : a[p] - a[p - 1];
+    const dy = y < h - 1 ? a[p + w] - a[p] : a[p] - a[p - w];
+    return Math.abs(dx) + Math.abs(dy);
+  }
+  /* coverage quantised to L levels, the step antialiased */
+  function quantise(plates, w, h, L) {
+    return plates.map(pl => {
+      if (!pl) return null;
+      const A = new Float32Array(w * h), out = new Float32Array(w * h);
+      for (let p = 0; p < A.length; p++) A[p] = pl[p] * L;
+      for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) {
+        const a = A[p], b = Math.floor(a), f = a - b;
+        const dx = x < w - 1 ? A[p + 1] - a : a - A[p - 1], dy = y < h - 1 ? A[p + w] - a : a - A[p - w];
+        let fw = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy); if (fw < 0.02) fw = 0.02;    // fwAt, inline
+        let t = (f - 0.5 + fw) / (2 * fw); t = t < 0 ? 0 : t > 1 ? 1 : t;
+        out[p] = (b + t * t * (3 - 2 * t)) / L;
+      }
+      return out;
+    });
+  }
+  /* XDoG on two blurred lumas: ink where the difference of Gaussians is
+     strong, plus a solid shadow fill below `sh` (levelled by lo/hi) */
+  function xdog(l1, l2, k, sh, lo, hi) {
+    const N = l1.length, out = new Float32Array(N), r = Math.max(1e-6, hi - lo);
+    for (let p = 0; p < N; p++) {
+      const d = (l2[p] - l1[p]) * k;
+      let l = (l1[p] - lo) / r; l = l < 0 ? 0 : l > 1 ? 1 : l;
+      const fill = sh > 0 ? 1 - smooth(sh - 0.02, sh + 0.02, l) : 0;
+      out[p] = Math.max(smooth(0.06, 0.16, d), fill);
+    }
+    return out;
+  }
+
+  /* ---- the sheet: masks (or tints) of up to five inks plus one line plate,
+     over an under-layer, on the stock. Transmittance multiply in linear
+     light; the under-layer fades toward the stock by `uamt` in sRGB, as the
+     lab's mix(paper, U, uamt). ---- */
+  function inkLoss(hex, PL) { const c = rgb01(hex); return [0, 1, 2].map(j => 1 - Math.min(1, Math.max(0.015, linF(c[j]) / PL[j]))); }
+  function voiceSheet(masks, hexes, paperHex, w, h, opt, out) {
+    opt = opt || {};
+    const P = rgb01(paperHex), PL = P.map(linF);
+    const ks = hexes.map(hx => inkLoss(hx, PL)), n = masks.length;
+    const ln = opt.ln || null, lk = ln ? inkLoss(opt.lnHex || PAL.ink, PL) : null;
+    const U = opt.under || null, ua = opt.uamt != null ? opt.uamt : 1;
+    const d = out || new Uint8ClampedArray(w * h * 4);
+    for (let p = 0, i = 0; p < w * h; p++, i += 4) {
+      let T0 = 1, T1 = 1, T2 = 1;
+      for (let k = 0; k < n; k++) {
+        const M = masks[k]; if (!M) continue; const a = M[p]; if (!(a > 0)) continue;
+        const q = ks[k]; T0 *= 1 - a * q[0]; T1 *= 1 - a * q[1]; T2 *= 1 - a * q[2];
+      }
+      if (ln) { const a = ln[p]; if (a > 0) { T0 *= 1 - a * lk[0]; T1 *= 1 - a * lk[1]; T2 *= 1 - a * lk[2]; } }
+      let u0 = PL[0], u1 = PL[1], u2 = PL[2];
+      if (U) { u0 = linF(P[0] + (U[0][p] - P[0]) * ua); u1 = linF(P[1] + (U[1][p] - P[1]) * ua); u2 = linF(P[2] + (U[2][p] - P[2]) * ua); }
+      d[i] = srgbF(u0 * T0) * 255; d[i + 1] = srgbF(u1 * T1) * 255; d[i + 2] = srgbF(u2 * T2) * 255; d[i + 3] = 255;
+    }
+    return d;
+  }
+  /* the coverages printed as a continuous tone (no screen), as planes */
+  function voiceContone(cov, hexes, paperHex, w, h) {
+    const P = rgb01(paperHex), PL = P.map(linF), ks = hexes.map(hx => inkLoss(hx, PL));
+    const N = w * h, R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
+    for (let p = 0; p < N; p++) {
+      let T0 = 1, T1 = 1, T2 = 1;
+      for (let k = 0; k < cov.length; k++) { const C = cov[k]; if (!C) continue; const a = C[p]; if (!(a > 0)) continue; const q = ks[k]; T0 *= 1 - a * q[0]; T1 *= 1 - a * q[1]; T2 *= 1 - a * q[2]; }
+      R[p] = srgbF(PL[0] * T0); G[p] = srgbF(PL[1] * T1); B[p] = srgbF(PL[2] * T2);
+    }
+    return [R, G, B];
+  }
+
+  /* The inks a voice print runs, darkest first for a ramp (the screen angles
+     go by luminance), in the host's drum order for photo colour. */
+  function voiceRamp(o) {
+    let r = o && o.ramp && RAMPS[o.ramp] ? RAMPS[o.ramp] : null;
+    if (!r && o && o.inv) r = RAMPS.infra;              // a tone turned over needs a ramp — Photo turns over as Infrared
+    return r;
+  }
+  function voiceInks(o) {
+    const r = voiceRamp(o);
+    if (r) return byLuma(r.inks);
+    const k = (o && Array.isArray(o.inks) && o.inks.length) ? o.inks.slice(0, 5) : ['ink', 'pink'];
+    return k;
+  }
+
+  /* ---- the three treatments ----
+     src: RGBA bytes of the framed photo (soft focus in), w×h.
+     o: { treatment, ramp, inv, inks (photo colour, drum order), paperHex,
+          sep (separate() options for photo colour), contrast, brightness,
+          levelsSrc (RGBA bytes to take the levels from, else src),
+          …VOICE_DEFAULTS dials }. Writes RGBA into out. */
+  function voiceRender(src, w, h, opts, out) {
+    const o = Object.assign({}, VOICE_DEFAULTS, opts || {});
+    for (const k in VOICE_DEFAULTS) if (o[k] == null && VOICE_DEFAULTS[k] != null) o[k] = VOICE_DEFAULTS[k];
+    const K = w / VOICE_W;
+    const paperHex = o.paperHex && !isDark(o.paperHex) ? o.paperHex : PAPER.day;   // option D
+    const img = planesFrom(src, w, h, paperHex, o.contrast, o.brightness);
+    /* levels as the lab takes them: from the picture at 200 px wide, so the
+       1st / 99.5th percentiles are of the photo's masses, not its specks —
+       and the same at every render size */
+    let L0 = lumaPlane(o.levelsSrc ? planesFrom(o.levelsSrc, w, h, paperHex, o.contrast, o.brightness) : img);
+    if (w > 200) L0 = downPlane(L0, w, h, 200, Math.max(1, Math.round(200 * h / w)));
+    const lv = voiceLevels(L0), LO = lv.lo, HI = lv.hi, cdf = lv.cdf;
+    const ramp = voiceRamp(o), inv = !!o.inv;
+    const all = voiceInks(o), pal = PAL;
+    const hexOf = k => inkHex(k, pal);
+    const lumaSrc = lumaPlane(img);
+
+    /* coverage for `keys` from an image (planes) or, for a ramp, its luma */
+    const rampTabs = new Map();
+    function rampTab(keys) {
+      const id = keys.join(); if (rampTabs.has(id)) return rampTabs.get(id);
+      const n = keys.length, T = new Float32Array(256 * n);
+      for (let i = 0; i < 256; i++) { const c = rampAt(ramp, i / 255); for (let j = 0; j < n; j++) T[i * n + j] = c[keys[j]] || 0; }
+      rampTabs.set(id, T); return T;
+    }
+    /* luma → each plate's coverage, through the levels, the equalisation
+       and the ramp, tabled finely (4097 steps) — one lookup a pixel a plate */
+    const lumaTabs = new Map();
+    function lumaTab(keys) {
+      const id = keys.join(); if (lumaTabs.has(id)) return lumaTabs.get(id);
+      const T = rampTab(keys), n = keys.length, Y = new Float32Array(4097 * n), r = Math.max(1e-6, HI - LO);
+      for (let i = 0; i <= 4096; i++) {
+        const y = i / 4096; let l = (y - LO) / r; l = l < 0 ? 0 : l > 1 ? 1 : l;
+        l = l + (tex256(cdf, y, 1, 0) - l) * 0.75;
+        if (inv) l = 1 - l;
+        for (let j = 0; j < n; j++) Y[i * n + j] = tex256(T, l, n, j);
+      }
+      lumaTabs.set(id, Y); return Y;
+    }
+    function cover(planes, lumaP, keys) {
+      const N = w * h;
+      if (ramp) {
+        const L = lumaP || lumaPlane(planes), Y = lumaTab(keys), n = keys.length, plates = [];
+        for (let j = 0; j < n; j++) plates.push(new Float32Array(N));
+        for (let p = 0; p < N; p++) {
+          let f = L[p] * 4096; f = f < 0 ? 0 : f > 4096 ? 4096 : f;
+          const i = Math.min(4095, f | 0), t = f - i, a = i * n, b = a + n;
+          for (let j = 0; j < n; j++) plates[j][p] = Y[a + j] + (Y[b + j] - Y[a + j]) * t;
+        }
+        return plates;
+      }
+      /* photo colour: the press's own separation of the levelled picture */
+      const bytes = new Uint8ClampedArray(N * 4), r = Math.max(1e-6, HI - LO);
+      for (let p = 0, i = 0; p < N; p++, i += 4) {
+        bytes[i] = (planes[0][p] - LO) / r * 255; bytes[i + 1] = (planes[1][p] - LO) / r * 255; bytes[i + 2] = (planes[2][p] - LO) / r * 255; bytes[i + 3] = 255;
+      }
+      const so = Object.assign({}, o.sep || {}, { inks: keys, ink: keys[0], stock: paperHex, opaque: false,
+        contrast: 1, brightness: 0, saturation: 1, invertSource: false, snap: 0 });
+      return separate(bytes, w, h, so).plates;
+    }
+    /* the photo blurred by σ (design px): planes for photo colour, luma alone for a ramp */
+    const blurred = (sig) => ramp ? { planes: null, luma: blurPlane(lumaSrc, w, h, sig * K) } : { planes: blurPlanes(img, w, h, sig * K), luma: null };
+    const anglesOf = keys => angleSet(keys.map(hexOf));
+    let masks, keys, ln = null, lnHex = null, under = null, uamt = 1;
+
+    if (o.treatment === 'dotline') {
+      const lk = all.indexOf('ink') >= 0 ? 'ink' : all[darkestIdx(all.map(hexOf))];
+      keys = (all.length > 1 && all.indexOf('ink') >= 0) ? all.filter(k => k !== 'ink') : all;
+      const ang = anglesOf(keys), cell = o.dlCell * K;
+      if (o.dlDots === 'benday') {
+        const kimg = kuwahara(img, w, h, [Math.min(16, Math.max(3, o.dlSoft * 0.7)) * K]);
+        masks = amScreen(quantise(cover(kimg, null, keys), w, h, 3), ang, w, h, cell, { wt: 1 });
+      } else {
+        const b = blurred(o.dlSoft);
+        masks = amScreen(cover(b.planes, b.luma, keys), ang, w, h, cell, { wt: 1.1 });
+      }
+      const ls = o.dlClean > 0 ? kuwahara(img, w, h, [o.dlClean * K], true) : lumaSrc;
+      ln = xdog(blurPlane(ls, w, h, o.dlLine * K), blurPlane(ls, w, h, o.dlLine * 1.6 * K), o.dlDetail, o.dlShadow, LO, HI);
+      lnHex = hexOf(lk);
+    } else if (o.treatment === 'cut') {
+      keys = all;
+      const kimg = kuwahara(img, w, h, [o.ctFlat * K, o.ctFlat * 0.6 * K]);
+      const q = quantise(cover(kimg, null, keys), w, h, Math.max(1, Math.round(o.ctSteps)));
+      masks = o.ctBetween === 'flat' ? q : amScreen(q, anglesOf(keys), w, h, o.ctCell * K, { wt: 1, line: o.ctBetween === 'line' });
+      if (o.ctEdges > 0) {
+        const lk = lumaPlane(kimg);
+        ln = xdog(blurPlane(lk, w, h, 1 * K), blurPlane(lk, w, h, 1.6 * K), o.ctEdges * 30, 0, 0, 1);
+        lnHex = hexOf(keys[darkestIdx(keys.map(hexOf))]);
+      }
+    } else {                                                          // news — Newsprint
+      keys = all;
+      const hexes = keys.map(hexOf), ang = anglesOf(keys), dk = darkestIdx(hexes);
+      const sharp = o.nwKey !== 'dots' && keys.length > 1;
+      const use = keys.map((_, i) => (sharp && i === dk) ? 0 : 1);
+      const cell = o.nwCell * K, b = blurred(o.nwSoft);
+      masks = amScreen(cover(b.planes, b.luma, keys), ang, w, h, cell, { wt: 1, percell: o.nwDots === 'round', use: use });
+      const src2 = o.nwUnderSrc || 'ink';
+      const cs = (sharp || src2 === 'ink' || o.nwSplit > 0) ? cover(img, lumaSrc, keys) : null;
+      if (o.nwSplit > 0) {
+        /* the lights keep the big soft dots, the darks print sharp in a fine screen */
+        const f = amScreen(cs, ang, w, h, Math.max(2.5, o.nwCell * 0.4) * K, { wt: 1, use: use });
+        const tone = blurPlane(lumaSrc, w, h, 4 * K), thr = 1 - o.nwSplit, r = Math.max(1e-6, HI - LO);
+        const D = new Float32Array(w * h);
+        for (let p = 0; p < D.length; p++) { let l = (tone[p] - LO) / r; l = l < 0 ? 0 : l > 1 ? 1 : l; D[p] = l - thr; }
+        for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) {
+          let wg = D[p] / Math.max(fwAt(D, w, h, x, y, p), 1e-3) + 0.5; wg = wg < 0 ? 0 : wg > 1 ? 1 : wg;
+          for (let k = 0; k < masks.length; k++) { const A = f[k], B = masks[k]; if (!A && !B) continue;
+            const av = A ? A[p] : 0, bv = B ? B[p] : 0; if (!masks[k]) masks[k] = new Float32Array(w * h); masks[k][p] = av + (bv - av) * wg; }
+        }
+      }
+      /* the key plate: the darkest ink, from the sharp picture, in a fine 45° screen */
+      if (sharp) {
+        const one = keys.map((_, i) => i === dk ? cs[i] : null);
+        ln = amScreen(one, ang, w, h, Math.max(2.5, o.nwCell * 0.35) * K, { wt: 1 })[dk];
+        lnHex = hexes[dk];
+      }
+      if (src2 === 'photo') under = img;
+      else if (src2 === 'ink') under = voiceContone(cs, hexes, paperHex, w, h);
+      uamt = o.nwUnder;
+    }
+    return voiceSheet(masks, keys.map(hexOf), paperHex, w, h, { ln: ln, lnHex: lnHex, under: under, uamt: uamt }, out);
+  }
+
+  /* ---- Move colour: a pair from the print's own scheme (the ramp, or the
+     ink set) on its paper, by the same linear-light multiply. The lab's
+     scheme(). Auto picks per move, as in Donald's pieces. ---- */
+  const MOVE_AUTO = { stripes: 'light', bands: 'hot', inset: 'deep' };
+  function moveColours(rampKey, inkKeys, paperHex) {
+    const P0 = rgb01(paperHex).map(v => Math.pow(v, 2.2));
+    const hex = T => '#' + T.map(t => ('0' + Math.round(255 * Math.max(0, Math.min(1, t))).toString(16)).slice(-2)).join('');
+    const col = c => { const T = [1, 1, 1];
+      for (const k in c) { const ik = rgb01(inkHex(k)).map(v => Math.pow(v, 2.2)); for (let j = 0; j < 3; j++) T[j] *= 1 - c[k] * (1 - Math.min(1, Math.max(0.015, ik[j] / P0[j]))); }
+      return hex(T.map((t, j) => Math.pow(P0[j] * t, 1 / 2.2))); };
+    const pp = hex(rgb01(paperHex)), r = rampKey && RAMPS[rampKey];
+    if (r) {
+      const at = t => col(rampAt(r, t)), tones = []; for (let i = 0; i <= 20; i++) tones.push(at(i / 20));
+      const hot = tones.filter(x => luma01(x) > 0.25).sort((a, b) => chroma01(b) - chroma01(a))[0] || tones[10];
+      return { light: [at(0.97), at(0.8)], hot: [hot, at(0.62)], deep: [at(0), at(0.22)], paper: [pp, pp] };
+    }
+    const inks = (inkKeys && inkKeys.length ? inkKeys : ['ink']).filter(k => k !== 'cream');
+    const dk = byLuma(inks)[0];
+    const hues = inks.filter(k => k !== 'ink'), hk = (hues.length ? hues : inks).slice().sort((a, b) => chroma01(inkHex(b)) - chroma01(inkHex(a)));
+    const h1 = hk[0], h2 = hk[1] || hk[0];
+    const mix = {}; mix[h1] = 0.6; if (h2 !== h1) mix[h2] = 0.25;       // (the lab's literal dropped h1 when there was no second hue)
+    const l1 = {}; l1[h2] = 0.2; const l2 = {}; l2[h1] = 0.22;
+    const s1 = {}; s1[h1] = 1; const d1 = {}; d1[dk] = 1; const d2 = {}; d2[dk] = 0.75;
+    return { light: [col(l1), col(l2)], hot: [col(s1), col(mix)], deep: [col(d1), col(d2)], paper: [pp, pp] };
+  }
+
   /* Measured darkest reachable through each path (L*), for the hint copy:
      cream+black 10.8 · +pink 6.5 · +pink+blue 4.7 · kraft+black+pink 7.7 ·
      black stock opaque 2.0. The Night surface #0a0703 is L* 2.0. */
   return {
     REV: REV,
+    /* the riso voice (rev 5) */
+    VOICE_W: VOICE_W, RAMPS: RAMPS, VOICE_DEFAULTS: VOICE_DEFAULTS, VOICE_TREATMENTS: VOICE_TREATMENTS, MOVE_AUTO: MOVE_AUTO,
+    rampAt: rampAt, voiceRender: voiceRender, voiceInks: voiceInks, voiceLevels: voiceLevels, moveColours: moveColours,
+    planesFrom: planesFrom, lumaPlane: lumaPlane, blurPlane: blurPlane, blurPlanes: blurPlanes, downPlane: downPlane,
+    kuwahara: kuwahara, amScreen: amScreen, quantise: quantise, xdog: xdog, voiceSheet: voiceSheet,
     PAL: PAL, PAPER: PAPER, INK: INK, STOCKS: STOCKS, PARTNER: PARTNER, NEVER_PAIR: NEVER_PAIR,
     RISO_ANGLES: RISO_ANGLES, SCREENS: SCREENS, DEFAULTS: DEFAULTS, TVI: TVI, LUT_N: LUT_N,
     hex2rgb: hex2rgb, inkHex: inkHex, stockHex: stockHex, isDark: isDark, inkOnStock: inkOnStock, luma: luma,

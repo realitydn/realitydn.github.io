@@ -75,6 +75,7 @@
      RECOMPOSED when a move is set (see RECOMPOSE below). Every treatment reads
      the photo through here, so a move reaches all of them. */
   function drawCover(ctx,w,h,fit){
+    if(COVER_FX && SRC){ ctx.drawImage(fxCover(w,h,fit),0,0); return; }
     if(COMPOSE && SRC){ ctx.drawImage(composedCover(w,h,fit),0,0); return; }
     drawCoverRaw(ctx,w,h,fit);
   }
@@ -1314,6 +1315,193 @@
     cx.putImageData(out,0,0);
   }
 
+  /* ---- THE RISO VOICE (19.12.26) ------------------------------------------
+     Newsprint, Dot + line and Cut: texture taken FROM the picture (a blurred
+     copy through a round AM screen over the sharp original, an ink drawing,
+     a flattened cut) and colour from TONE mapped onto a brand ramp — or the
+     press's own separation when Colour is Photo. All the pixel work is the
+     core's (riso-press.js voiceRender); this photographs the source and hands
+     it over. They do NOT go through pressThrough: none of the press's extras
+     (registration, drum, starvation, wet-on-wet, the pull) and none of the
+     Finish wear looks apply to them — the voice is the stylisation, not a
+     simulation of a machine. A dark stock prints on cream (option D). */
+  const VOICE = { news:1, dotline:1, cut:1 };
+  function voicePaper(o){ return o._dark ? PAPER.day : o._stock; }
+  function voiceRampKey(o){ return o.ramp && o.ramp!=='photo' && RP.RAMPS[o.ramp] ? o.ramp : null; }
+  /* the inks a voice print runs: the ramp's, or the press's plate set for photo colour */
+  function voiceInkSet(o){ return RP.voiceInks({ ramp:voiceRampKey(o), inks:RP.resolveInks(sepOpts(o)) }); }
+  function voicePrint(cv,o){
+    const w=cv.width,h=cv.height,cx=cv.getContext('2d');
+    const src=rgbBuffer(w,h);
+    /* levels come from the photo itself, not from a move's softened copy */
+    let lv=null;
+    if(COVER_FX){ const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const x=c.getContext('2d',{willReadFrequently:true}); drawCoverRaw(x,w,h); applyBlur(c, PREBLUR); lv=x.getImageData(0,0,w,h).data; }
+    const vo={ treatment:o._name, ramp:voiceRampKey(o), inv:!!o._inv, inks:RP.resolveInks(sepOpts(o)), paperHex:voicePaper(o),
+      sep:{ paper:o.paper, sepGCR:o.sepGCR, sepBoost:o.sepBoost, tac:o.tac, solidity:o.solidity },
+      contrast:o.contrast, brightness:o.brightness, levelsSrc:lv };
+    for(const k in RP.VOICE_DEFAULTS) if(k!=='ramp' && o[k]!=null) vo[k]=o[k];
+    const out=cx.createImageData(w,h);
+    RP.voiceRender(src.data, w, h, vo, out.data);
+    if(o.transparent){ const s=src.data, d=out.data; for(let i=3;i<d.length;i+=4) d[i]=s[i]; }
+    cx.putImageData(out,0,0);
+    o._pressed=true;
+  }
+
+  /* ---- PRINT-STAGE MOVES (19.12.26) ----------------------------------------
+     The other moves recompose the SOURCE before the treatment (drawCover).
+     These three, from Donald's own pieces, act on the PRINT, so they hook in
+     after the print stage (render → PRINT_MOVES) instead:
+       bands    vertical slices printed a second time with the tone turned
+                over (a ramp reversed; Photo turns over as Infrared; the
+                older treatments print the photo's negative), and a margin
+                where the photo shows blurred and saturated, a strip of the
+                Move colour at its left edge                     (refs/4)
+       stripes  bars hang from the top and stop where the picture turns
+                dark — the image decides where they end          (refs/5)
+       inset    the print made from the photo blurred σ16, so it reads as
+                colour fields, and a square window of the photo as shot,
+                in grey, framed in ink with three rings of dots  (refs/4)
+     Inset's soft print is the one change before the treatment: COVER_FX
+     softens what drawCover hands every treatment, cached per size like the
+     recomposed cover. Bands' second print reuses the same seam to hand the
+     older treatments a negative.
+     Colours come from the print's own scheme (RP.moveColours): the ramp, or
+     the ink set, on the paper — never a fixed hex. Lengths are design px at
+     a 1000 px wide photo, like the voice. */
+  let COVER_FX = null;
+  const FX_CACHE = new Map();
+  function fxCover(w,h,fit){
+    const key=w+'x'+h+'|'+(fit||'')+'|'+JSON.stringify(COVER_FX);
+    const hit=FX_CACHE.get(key); if(hit) return hit;
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const x=c.getContext('2d',{willReadFrequently:true}); drawCoverRaw(x,w,h,fit);
+    const im=x.getImageData(0,0,w,h), d=im.data;
+    if(COVER_FX.blur>0){
+      const pl=RP.planesFrom(d,w,h,'#000000'), sig=COVER_FX.blur*w/RP.VOICE_W, b=RP.blurPlanes(pl,w,h,sig);
+      for(let p=0,i=0;p<w*h;p++,i+=4){ d[i]=b[0][p]*255; d[i+1]=b[1][p]*255; d[i+2]=b[2][p]*255; }
+    }
+    if(COVER_FX.neg) for(let i=0;i<d.length;i+=4){ d[i]=255-d[i]; d[i+1]=255-d[i+1]; d[i+2]=255-d[i+2]; }
+    x.putImageData(im,0,0);
+    FX_CACHE.set(key,c);
+    return c;
+  }
+  /* the framed photo as shot — no move, no soft focus — as RGBA */
+  function rawCover(w,h){
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const x=c.getContext('2d',{willReadFrequently:true}); drawCoverRaw(x,w,h);
+    return x.getImageData(0,0,w,h).data;
+  }
+  function moveScheme(name,o){
+    if(VOICE[name]) return RP.moveColours(voiceRampKey(o), voiceInkSet(o), voicePaper(o));
+    return RP.moveColours(null, platesFor(name,o), o._stock||PAPER.day);
+  }
+  function movePair(name,o,mv){
+    const sc=moveScheme(name,o), k=(o.moveColour||'auto')==='auto' ? RP.MOVE_AUTO[mv] : o.moveColour;
+    return sc[k] || sc[RP.MOVE_AUTO[mv]];
+  }
+  const BAND_CUTS=[0.04,0.13,0.22,0.6,0.77,0.96];
+  /* Donald's cuts at the first seed; a Shuffle deals new ones (the margins
+     stay); the poster grid snaps them to its lines */
+  function bandCuts(o,w){
+    let c=BAND_CUTS.slice();
+    if((o.composeSeed|0)>1){
+      const rnd=cmpRnd(o,97), seg=[]; let tot=0;
+      for(let i=0;i<5;i++){ const v=0.35+rnd(); seg.push(v); tot+=v; }
+      let at=0.04; c=[0.04]; for(let i=0;i<4;i++){ at+=seg[i]/tot*0.92; c.push(at); } c.push(0.96);
+    }
+    let px=c.map(v=>Math.round(v*w));
+    const G=cmpGrid(o,w/520);
+    if(G) for(let i=1;i<5;i++){ px[i]=Math.round(G.ox+Math.round((px[i]-G.ox)/G.step)*G.step); px[i]=Math.max(px[i-1]+1,Math.min(px[5]-1,px[i])); }
+    return px;
+  }
+  function mvBands(cv,name,o){
+    const w=cv.width,h=cv.height,cx=cv.getContext('2d',{willReadFrequently:true}), K=w/RP.VOICE_W;
+    /* the second print, its tone turned over */
+    const cv2=document.createElement('canvas'); cv2.width=w; cv2.height=h;
+    const o2=Object.assign({}, o, { _inv:true, _pressed:false });
+    if(!VOICE[name]) COVER_FX={ neg:true };
+    try { printStage(cv2,name,o2); } finally { COVER_FX=null; }
+    const A=cx.getImageData(0,0,w,h), d=A.data, B=cv2.getContext('2d').getImageData(0,0,w,h).data;
+    const c=bandCuts(o,w), m=Math.round(w*0.04), mt=Math.round(h*0.04);
+    for(let s=1;s<c.length-1;s+=2){ const x0=Math.max(0,c[s]), x1=Math.min(w,c[s+1]);
+      for(let y=mt;y<h-mt;y++) for(let x=x0;x<x1;x++){ const i=(y*w+x)*4; d[i]=B[i]; d[i+1]=B[i+1]; d[i+2]=B[i+2]; d[i+3]=B[i+3]; } }
+    /* the margin: the photo as if it ran off the sheet — blurred 18, saturated 1.5 */
+    const pl=RP.planesFrom(rawCover(w,h),w,h,'#000000'), b=RP.blurPlanes(pl,w,h,18*K), S=1.5;
+    for(let y=0,p=0;y<h;y++) for(let x=0;x<w;x++,p++){
+      if(x>=m && x<w-m && y>=mt && y<h-mt) continue;
+      const r=b[0][p], g=b[1][p], bl=b[2][p], i=p*4;
+      const R=(0.2126+0.7874*S)*r+(0.7152-0.7152*S)*g+(0.0722-0.0722*S)*bl;
+      const G=(0.2126-0.2126*S)*r+(0.7152+0.2848*S)*g+(0.0722-0.0722*S)*bl;
+      const Bb=(0.2126-0.2126*S)*r+(0.7152-0.7152*S)*g+(0.0722+0.9278*S)*bl;
+      d[i]=R*255; d[i+1]=G*255; d[i+2]=Bb*255; d[i+3]=255;
+    }
+    /* the strip down the left edge and the tab along the top */
+    const col=hex2rgb(movePair(name,o,'bands')[0]);
+    const fill=(x0,y0,x1,y1)=>{ for(let y=Math.max(0,y0);y<Math.min(h,y1);y++) for(let x=Math.max(0,x0);x<Math.min(w,x1);x++){ const i=(y*w+x)*4; d[i]=col[0]; d[i+1]=col[1]; d[i+2]=col[2]; d[i+3]=255; } };
+    fill(0,0,c[1],mt); fill(0,0,m,h);
+    cx.putImageData(A,0,0);
+  }
+  function mvStripes(cv,name,o){
+    const w=cv.width,h=cv.height,cx=cv.getContext('2d',{willReadFrequently:true});
+    const L=RP.lumaPlane(RP.planesFrom(rawCover(w,h),w,h,'#000000')), lv=RP.voiceLevels(L);
+    /* the picture read at 100 px across, softened, levelled */
+    const sw=100, sh=Math.max(1,Math.round(100*h/w)), Ls=RP.blurPlane(RP.downPlane(L,w,h,sw,sh),sw,sh,3);
+    const r=Math.max(1e-6,lv.hi-lv.lo), lvl=o.stripeLevel!=null?o.stripeLevel:0.4;
+    const n=Math.max(2,(o.stripeCount|0)||26), pitch=w/n, bw=pitch*0.5;
+    const pair=movePair(name,o,'stripes'), c0=hex2rgb(pair[0]), c1=hex2rgb(pair[1]);
+    const A=cx.getImageData(0,0,w,h), d=A.data;
+    for(let b=0;b<n;b++){
+      const cxp=(b+0.5)*pitch, col=Math.min(sw-1,Math.floor(cxp/w*sw)); let y=0;
+      while(y<sh && (Ls[y*sw+col]-lv.lo)/r>lvl) y++;
+      const end=(y/sh)*h - h*0.02; if(end<h*0.1) continue;
+      const x0=Math.max(0,Math.round(cxp-bw/2)), x1=Math.min(w,x0+Math.round(bw)), y1=Math.min(h,Math.round(end));
+      for(let yy=0;yy<y1;yy++){ const t=Math.min(1,(yy+0.5)/end);
+        const R=c0[0]+(c1[0]-c0[0])*t, G=c0[1]+(c1[1]-c0[1])*t, B=c0[2]+(c1[2]-c0[2])*t;
+        for(let x=x0;x<x1;x++){ const i=(yy*w+x)*4; d[i]=R; d[i+1]=G; d[i+2]=B; d[i+3]=255; } }
+    }
+    cx.putImageData(A,0,0);
+  }
+  function mvInset(cv,name,o){
+    const w=cv.width,h=cv.height,cx=cv.getContext('2d',{willReadFrequently:true}), K=w/RP.VOICE_W;
+    const s=Math.max(2,Math.round(w*(o.insetSize!=null?o.insetSize:0.34)));
+    const rx=Math.round(w*(0.5+(o.insetX!=null?o.insetX:0.03))-s/2), ry=Math.round(h*(0.5+(o.insetY!=null?o.insetY:-0.08))-s/2);
+    const bd=Math.round(w*0.012), col=hex2rgb(movePair(name,o,'inset')[0]);
+    const A=cx.getImageData(0,0,w,h), d=A.data;
+    const put=(x,y,a)=>{ if(x<0||y<0||x>=w||y>=h||a<=0) return; const i=(y*w+x)*4;
+      d[i]+= (col[0]-d[i])*a; d[i+1]+= (col[1]-d[i+1])*a; d[i+2]+= (col[2]-d[i+2])*a; d[i+3]=255; };
+    /* three rings of shrinking halftone dots round the frame */
+    for(let k=1;k<=3;k++){
+      const off=bd+k*7*K, rr=Math.max(0.6,3.1-k*0.8)*K, per=s+2*off;
+      for(let t=0;t<per*4;t+=8*K){
+        const side=Math.floor(t/per), u=t%per; let px,py;
+        if(side===0){ px=rx-off+u; py=ry-off; } else if(side===1){ px=rx+s+off; py=ry-off+u; }
+        else if(side===2){ px=rx+s+off-u; py=ry+s+off; } else { px=rx-off; py=ry+s+off-u; }
+        for(let y=Math.floor(py-rr-1);y<=Math.ceil(py+rr+1);y++) for(let x=Math.floor(px-rr-1);x<=Math.ceil(px+rr+1);x++){
+          const a=rr-Math.hypot(x+0.5-px,y+0.5-py)+0.5; put(x,y,a<0?0:a>1?1:a); }
+      }
+    }
+    for(let y=ry-bd;y<ry+s+bd;y++) for(let x=rx-bd;x<rx+s+bd;x++) put(x,y,1);
+    /* the window: the photo as shot, zoomed, in grey (contrast 1.15, brightness 1.04) */
+    const raw=rawCover(w,h), z=o.insetZoom!=null?o.insetZoom:1.35, cxw=rx+s/2, cyw=ry+s/2;
+    const pl=RP.planesFrom(raw,w,h,'#000000');
+    const cl=v=>v<0?0:v>1?1:v;
+    for(let y=Math.max(0,ry);y<Math.min(h,ry+s);y++) for(let x=Math.max(0,rx);x<Math.min(w,rx+s);x++){
+      const fx=cxw+(x+0.5-cxw)/z-0.5, fy=cyw+(y+0.5-cyw)/z-0.5;
+      const g=0.2126*bilin(pl[0],w,h,fx,fy)+0.7152*bilin(pl[1],w,h,fx,fy)+0.0722*bilin(pl[2],w,h,fx,fy);
+      const v=cl(cl((g-0.5)*1.15+0.5)*1.04)*255, i=(y*w+x)*4;
+      d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=255;
+    }
+    cx.putImageData(A,0,0);
+  }
+  function bilin(pl,w,h,fx,fy){
+    fx=fx<0?0:fx>w-1?w-1:fx; fy=fy<0?0:fy>h-1?h-1:fy;
+    const x0=fx|0,y0=fy|0,x1=x0<w-1?x0+1:x0,y1=y0<h-1?y0+1:y0,tx=fx-x0,ty=fy-y0;
+    const a=pl[y0*w+x0],b=pl[y0*w+x1],c=pl[y1*w+x0],e=pl[y1*w+x1];
+    return a+(b-a)*tx+(c-a+(e-b-c+a)*tx)*ty;
+  }
+  const PRINT_MOVES = { bands:mvBands, stripes:mvStripes, inset:mvInset };
+
   /* The plates the press will run for `name` at these dials, as ink keys in
      drum order — what a host's Proof picker lists, so "Plate 2 · Blue" is the
      plate `proofPlate: 1` isolates. No pixels are touched. It MIRRORS the
@@ -1326,6 +1514,7 @@
     if(!name || name==='none') return [];
     o._stock=stockOf(name,o); o._dark=RP.isDark(o._stock); o._name=name;
     if(name==='separation') return RP.resolveInks(sepOpts(o));
+    if(VOICE[name]) return voiceInkSet(o);
     const keyA=o.ink||'pink', keyB=o.ink2||PARTNER[o.ink]||'blue';
     const mono = o._dark ? 'cream' : 'ink';
     const nightK = o.paper==='night' && !o.stock && !o._dark && !!NIGHT_K[name] && (o.nightPlate!=null?o.nightPlate:1)>0;
@@ -1351,7 +1540,9 @@
   }
 
   const TREATMENTS = { separation, duotone, offregister:offRegister, halftone, posterize, cutout, overprint, none:untreated, spot,
-                       dither, hatch, photocopy, contour, edges, mosaic, threshold:grainThreshold };
+                       dither, hatch, photocopy, contour, edges, mosaic, threshold:grainThreshold,
+                       /* the riso voice, 19.12.26 */
+                       news:voicePrint, dotline:voicePrint, cut:voicePrint };
 
   /* ---- blend modes ----------------------------------------------------
      One channel of a separable blend: backdrop `a` (the photograph showing
@@ -2467,6 +2658,11 @@
     /* recompose — 'none' skips the stage entirely, so a photo without a move
        reads exactly as it always has */
     compose:'none', composeSeed:1, composeGap:'paper', composeGrid:null,
+    /* the riso voice + the print-stage moves, 19.12.26 (riso-press.js VOICE_DEFAULTS) */
+    ramp:null, nwCell:8, nwSoft:7, nwUnder:0.4, nwSplit:0, nwDots:'follow', nwKey:'sharp', nwUnderSrc:'ink',
+    dlCell:14, dlSoft:9, dlLine:1.3, dlDetail:14, dlClean:5, dlShadow:0.2, dlDots:'tone',
+    ctFlat:7, ctSteps:2, ctEdges:0.45, ctCell:6, ctBetween:'dot',
+    moveColour:'auto', stripeCount:26, stripeLevel:0.4, insetX:0.03, insetY:-0.08, insetSize:0.34, insetZoom:1.35,
     /* 13.10.26 — every one off by default (see each move) */
     composeMix:1, composeRegion:'none', cmpRegX:0, cmpRegY:0, cmpRegSize:0.6, cmpRegSoft:0.5, cmpRegAngle:0, cmpRegInvert:false,
     sliceUneven:0, sliceSpread:0, sliceFrom:0, sliceTo:1, sliceWave:0, sliceWaveLen:120,
@@ -2502,6 +2698,33 @@
     o._ink = o.stock ? RP.inkOnStock(o.stock) : (o._dark ? PAL.cream : PAL.ink);
     cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
     o._pressed=false; o._name=name;
+    /* a print-stage move (bands, stripes, inset): Inset prints from the photo
+       softened σ16; all three composite over the print afterwards */
+    const pmove = (o.compose && PRINT_MOVES[o.compose] && name!=='none') ? PRINT_MOVES[o.compose] : null;
+    COVER_FX = pmove && o.compose==='inset' ? { blur:16 } : null; FX_CACHE.clear();
+    try { printStage(cv,name,o); } finally { COVER_FX=null; }
+    if(pmove) pmove(cv,name,o);
+    FX_CACHE.clear();
+    /* ---- finish stack: everything below prints over the finished image ---- */
+    applyBlur(cv, { amount:o.blurOver||0, type:o.blurOverType, angle:o.blurOverAngle,
+                    x:o.blurOverX, y:o.blurOverY, pos:o.blurOverPos, width:o.blurOverWidth });
+    const guard = o.transparent? alphaMaskGuard(cv) : null;
+    finishTone(cv,o);
+    /* the wear (bleed, grain, tooth, vignette, dust, misprint) is the press
+       simulation's; the voice treatments take none of it */
+    const wear = !VOICE[name];
+    if(wear && o.inkBleed>0) inkBleed(cv,o);
+    if(wear && o.grain>0) grain(cv, o.grain, o.grainSize!=null?o.grainSize:2, o.grainInk, o.grainBlend, o.pull, o);
+    if(wear && o.paperTex>0) paperTexture(cv, o.paperTex);
+    if(wear && o.vignette>0) vignette(cv, o.vignette, o.vignetteSoft);
+    if(wear && o.dust>0) dust(cv, o.dust, o);
+    if(guard) guard();
+    if(wear && o.misprint>0) misprint(cv,o);
+  }
+  /* the print: the treatment, the press under it, how it sits on the photo,
+     a move's ink and the line plate — everything before the finish stack.
+     A print-stage move runs it a second time (Bands). */
+  function printStage(cv,name,o){
     (TREATMENTS[name]||separation)(cv,o);
     if(name!=='none' && name!=='separation' && !o._pressed) pressThrough(cv,o);
     if(name!=='none') blendThrough(cv,o);
@@ -2509,18 +2732,6 @@
        multiplied print still takes crisp, opaque lines */
     if(COMPOSE && o.shardCrackInk) composeInk(cv,o);
     if(o.lines && o.lines!=='none') linework(cv,o);
-    /* ---- finish stack: everything below prints over the finished image ---- */
-    applyBlur(cv, { amount:o.blurOver||0, type:o.blurOverType, angle:o.blurOverAngle,
-                    x:o.blurOverX, y:o.blurOverY, pos:o.blurOverPos, width:o.blurOverWidth });
-    const guard = o.transparent? alphaMaskGuard(cv) : null;
-    finishTone(cv,o);
-    if(o.inkBleed>0) inkBleed(cv,o);
-    if(o.grain>0) grain(cv, o.grain, o.grainSize!=null?o.grainSize:2, o.grainInk, o.grainBlend, o.pull, o);
-    if(o.paperTex>0) paperTexture(cv, o.paperTex);
-    if(o.vignette>0) vignette(cv, o.vignette, o.vignetteSoft);
-    if(o.dust>0) dust(cv, o.dust, o);
-    if(guard) guard();
-    if(o.misprint>0) misprint(cv,o);
   }
 
   /* ============================================================
@@ -2582,8 +2793,16 @@
                   /* the core, for hosts that want the plates themselves (a proof export) */
                   press: RP,
                   TREATMENTS: Object.keys(TREATMENTS),
-                  /* the recompose moves, for a host's move picker */
-                  COMPOSE_MOVES: Object.keys(COMPOSE_MOVES),
+                  /* the recompose moves, for a host's move picker — the source
+                     moves, then the print-stage ones (bands, stripes, inset) */
+                  COMPOSE_MOVES: Object.keys(COMPOSE_MOVES).concat(Object.keys(PRINT_MOVES)),
+                  PRINT_MOVES: Object.keys(PRINT_MOVES),
+                  /* the riso voice: which treatments, their ramps, and a move's
+                     colour pairs for a host's swatches (Auto resolved per move) */
+                  VOICE: Object.keys(VOICE), RAMPS: RP.RAMPS,
+                  moveColours(name, opts){ const o=Object.assign({}, RENDER_DEFAULTS, opts||{});
+                    for(const kk in RENDER_DEFAULTS){ if(o[kk]==null && RENDER_DEFAULTS[kk]!=null) o[kk]=RENDER_DEFAULTS[kk]; }
+                    o._stock=stockOf(name,o); o._dark=RP.isDark(o._stock); o._name=name; return moveScheme(name,o); },
                   /* the plates a treatment presses, for a host's Proof picker */
                   platesFor,
                   RENDER_DEFAULTS,

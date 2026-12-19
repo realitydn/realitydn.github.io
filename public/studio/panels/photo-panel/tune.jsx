@@ -7,7 +7,9 @@ import { inkTitle } from '../../../studio-shared/brand.js';
 import { INK_CHOICES as AP_INKS, PALETTE as AP_PAL } from '../../studio-data.jsx';
 import { Field, Chips, Slider, Fold, Hint } from '../controls.jsx';
 import { SepControls } from './press.jsx';
-function TuneFold({ el, update, theme, t, inkKey, pressR, pressLabel, pressDirty }){
+import { VoiceControls } from './voice.jsx';
+import { VOICE_TREATS } from './looks.js';
+function TuneFold({ el, update, theme, t, inkKey, pressR, pressLabel, pressDirty, voicePlates }){
   const nBands = Math.max(2, (el.bands|0)||4);
   const setBandInk = (i,v)=>{ const arr=[]; for(let b=0;b<nBands;b++) arr.push((el.bandInks&&el.bandInks[b])||null); arr[i]=v; update({ bandInks:arr }); };
   /* mosaic shares bandInks with posterize (same dark→light order), sized by its depth */
@@ -15,6 +17,7 @@ function TuneFold({ el, update, theme, t, inkKey, pressR, pressLabel, pressDirty
   const setMosaicInk = (i,v)=>{ const arr=[]; for(let b=0;b<nMosaic;b++) arr.push((el.bandInks&&el.bandInks[b])||null); arr[i]=v; update({ bandInks:arr }); };
   return (
         <Fold id="ph-press" title={'Tune · '+pressLabel} dirty={pressDirty}>
+        {VOICE_TREATS[t] && <VoiceControls el={el} update={update} t={t} plates={voicePlates||[]} />}
         {t==='separation' && <SepControls el={el} update={update} theme={theme} inkKey={inkKey} />}
         {t!=='separation' && pressR && <PressStock el={el} update={update} stockKey={pressR.stockKey} opaque={pressR.opaque} />}
         {t==='duotone' && <React.Fragment>

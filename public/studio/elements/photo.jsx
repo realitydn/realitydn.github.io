@@ -102,7 +102,13 @@ const OPT_KEYS=['contrast','brightness','dot','bands','threshold','angle','softn
   'sliceUneven','sliceSpread','sliceFrom','sliceTo','sliceWave','sliceWaveLen',
   'shardMissing','shardFall','shardZoom','shardCrackInk',
   'dragTilt','dragStutter','dragSlip','dragEnd',
-  'echoGrow','echoTurn','echoSpin','echoShape'];
+  'echoGrow','echoTurn','echoSpin','echoShape',
+  /* the riso voice, 19.12.26: Newsprint / Dot + line / Cut, the tone ramps,
+     and the print-stage moves (Bands, Stripes, Inset) with their Move colour */
+  'ramp','nwCell','nwSoft','nwUnder','nwSplit','nwDots','nwKey','nwUnderSrc',
+  'dlCell','dlSoft','dlLine','dlDetail','dlClean','dlShadow','dlDots',
+  'ctFlat','ctSteps','ctEdges','ctCell','ctBetween',
+  'moveColour','stripeCount','stripeLevel','insetX','insetY','insetSize','insetZoom'];
 /* One cheap scalar fingerprint of every dial the press reads. Joining ~120
    primitives costs microseconds; re-running the press costs ~25ms, so this is
    what keeps a photo from re-developing on every unrelated re-render.
@@ -149,12 +155,18 @@ function composeGridOf(el, opts){
   const s = 520/el.w, ph = (v)=>((SE_STEP - (((v||0)%SE_STEP)+SE_STEP)%SE_STEP) % SE_STEP);
   return { step:SE_STEP*s, ox:ph(el.x)*s, oy:ph(el.y)*s };
 }
-function drawPhotoPress(cv, el, inkKey, theme, src, src2, patch){
+/* the engine's options for this element — the press reads them, and so do
+   the Recompose fold's Move-colour swatches (RISO.moveColours) */
+function photoOpts(el, inkKey, theme, patch){
   const opts={ ink:inkKey, ink2:el.ink2, paper: theme==='night'?'night':'day',
     paperFill: (el.paperFill && el.paperFill!=='fg' && el.paperFill!=='paper') ? seResolve(el.paperFill, null) : null };
   OPT_KEYS.forEach(k=>{ opts[k]=el[k]; });
   if(patch) Object.assign(opts, patch);
   opts.composeGrid = composeGridOf(el, opts);
+  return opts;
+}
+function drawPhotoPress(cv, el, inkKey, theme, src, src2, patch){
+  const opts = photoOpts(el, inkKey, theme, patch);
   window.RISO.setSource(src);
   if(window.RISO.setSource2) window.RISO.setSource2(src2||null);
   if(window.RISO.setTransform) window.RISO.setTransform({ scale:el.imgScale, x:el.imgX, y:el.imgY, rot:el.imgRot });
@@ -268,5 +280,5 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
 
 export {
   imgCacheGet, loadCachedImage, getSample, BLEED_K, OPT_KEYS, SE_DAY_INK, posterDayOf, risoSig, photoSources,
-  drawPhotoPress, PhotoEl,
+  drawPhotoPress, photoOpts, PhotoEl,
 };

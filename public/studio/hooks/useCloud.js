@@ -120,10 +120,10 @@ function useCloud({ session, doc, docRef, setDoc, setSelectedIds, setUserTpls, f
      Debounced ~2s push of the working doc to studio_documents (poster/working).
      IndexedDB is the offline source of truth; this is purely additive and
      fully guarded (RCloud no-ops when signed-out / hub dormant). Photos go up
-     re-cut to 860px (RStore.slimDocForCloud) — the hub's per-doc cap didn't
-     grow when the local photo size did. The doc on screen holds photo
-     references; slimDocForCloud sends each as the inline data URL it stands
-     for, so the cloud copy is exactly what it always was.
+     once each, full size, by hash, and the draft carries their references
+     (RStore.docForCloud, 19.12.26) — a few KB, where the inline draft was
+     ~1.35 MB on every push. A hub that can't take photos gets the old draft:
+     every photo inline, re-cut to 860px (RStore.slimDocForCloud).
      This used to push 2s after ANY change — the doc that had just loaded
      included — and to compare the hub's draft with the time the tab opened.
      So a laptop opened with yesterday's draft offered nothing (the hub's copy,
@@ -147,7 +147,10 @@ function useCloud({ session, doc, docRef, setDoc, setSelectedIds, setUserTpls, f
     (async()=>{
       try{
         const d = stampEngine(docRef.current), at = gate.at || Date.now();
-        const sd = RStore && RStore.slimDocForCloud ? await RStore.slimDocForCloud(d) : d;
+        /* photos by hash first (once each), then a draft holding refs — or, if
+           the hub can't take photos, the old inline draft (RStore.docForCloud) */
+        const sd = RStore && RStore.docForCloud ? (await RStore.docForCloud(d)).doc
+          : RStore && RStore.slimDocForCloud ? await RStore.slimDocForCloud(d) : d;
         const r = await RCloud.putDoc('poster','working', d.title||'', Object.assign({}, sd, { savedAt: at }), at, { detail:true });
         const f = classifyPush(r); ok = !f; setDraftIssue(f);
       }catch(e){ setDraftIssue({ why:'offline', status:0 }); }
@@ -183,6 +186,7 @@ function useCloud({ session, doc, docRef, setDoc, setSelectedIds, setUserTpls, f
       let remoteDoc = remote.json;
       if(typeof remoteDoc==='string'){ try{ remoteDoc = JSON.parse(remoteDoc); }catch(e){ remoteDoc = null; } }
       if(!remoteDoc || !remoteDoc.elements) return;
+      try{ if(RStore && RStore.clearPullIssue) RStore.clearPullIssue(RStore.DRAFT_ISSUE); }catch(e){}   // re-noted below if still so
       /* Same poster as the one on screen (photos aside — the cloud copy's are
          re-cut smaller) → nothing to offer. Catches this tab's own push
          coming back after a sign-out/in, whatever the clocks say. */
@@ -196,8 +200,21 @@ function useCloud({ session, doc, docRef, setDoc, setSelectedIds, setUserTpls, f
       /* house date (d.m.yy, no leading zeros) + the laptop's own time */
       const on = new Date(remoteAt);
       const when = on.getDate()+'.'+(on.getMonth()+1)+'.'+String(on.getFullYear()).slice(2)+' '+on.toLocaleTimeString();
+      /* A draft holding refs: its photos come down first. If any can't, it
+         isn't offered — loading it would put a broken poster on screen — and
+         the topbar says so; the next check tries again. */
+      if(RStore && RStore.hydrateDoc){
+        const hyd = await RStore.hydrateDoc(remoteDoc);
+        if(!live()) return;
+        if(hyd.missing.length){
+          console.info('[studio] the cloud has a newer draft, but '+hyd.missing.length+' of its photos couldn’t be fetched; not offered yet.');
+          try{ RStore.notePullIssue(RStore.DRAFT_ISSUE, 'the newer cloud draft', 'photos'); }catch(e){}
+          return;
+        }
+        try{ RStore.clearPullIssue(RStore.DRAFT_ISSUE); }catch(e){}
+      }
       if(window.confirm('The cloud has a newer Poster Studio draft'+(remoteDoc.title? ', “'+remoteDoc.title+'”' : '')+' (last edited '+when+').\n\nLoad it? This replaces what’s on screen — Ctrl+Z brings this copy back.\n\nCancel keeps this copy; the cloud draft is only overwritten once you edit here.')){
-        /* the draft's photos are inline — they come in as references */
+        /* an inline draft's photos come in as references (a refs draft's already are) */
         let incoming = remoteDoc;
         try{ incoming = await internDoc(remoteDoc); }catch(e){}
         incoming = applyTextRule(incoming);

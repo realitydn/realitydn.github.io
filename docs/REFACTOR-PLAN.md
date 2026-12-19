@@ -305,10 +305,25 @@ drop it — the same never-destructive pattern RStore's first migration used.
   branch (studio-store.js), then delete the database (`indexedDB.deleteDatabase('reality-studio')`,
   behind a `migrated_v2` check). Until then it costs one full read of the old library per load —
   the same read the old build did every load.
-- **Cloud: upload blobs to R2 via the app, send refs.** Needs an image endpoint on the app/hub
-  (PUT by hash, GET by hash). Then pushes send references (and upload any blob the hub hasn't got),
-  pulls fetch missing blobs, and the 860 px cloud cut goes away. Until then the hub keeps inline,
-  860 px copies — readable by old builds.
+- ~~**Cloud: upload blobs to R2 via the app, send refs.**~~ **Done 19.12.26** (Studio side; the
+  app's `/api/studio/photos` was built in parallel in REALITYApp). `cloud.js` has `checkPhotos` /
+  `putPhoto` / `getPhoto`. `studio-store.js docForCloud` checks which of a doc's photos the hub
+  lacks, uploads those one at a time at full local size (the 860 px cut is gone), then sends the doc
+  with its refs (KB, not MB). `hydrateDoc` fetches the photos a pulled doc names, hash-checked
+  (`blobs.js putChecked`). The rules are in `cloud-sync.js` (`syncPhotosUp`, `fetchPhotosDown`,
+  `takeCopy`) and covered by `npm run selftest`.
+  - **Fallback, so nothing regresses:** a hub without the endpoint (404/405/503 on `check`, then
+    not asked again for 10 min) or a failed photo upload sends that doc the old way, inline at 860 px.
+    A template sent that way is remembered (`cinline:<id>` in meta) and re-sent with refs on a later
+    load once a probe `check` answers.
+  - **Pulls:** a newer copy missing photos never replaces a good local one (`hold`: no sync record,
+    so the next pull tries again). A template that wasn't here is kept, and its missing photos are
+    retried on every pull (`photomiss` in meta). Both show as "Sync failed · Retry". A newer cloud
+    draft missing photos isn't offered until they come.
+  - **Old inline cloud docs** read as before. They convert the next time they're pushed; there is
+    no bulk migration.
+  - **Old builds** (before 19.12.26) reading a refs doc draw the photo as missing. Every Studio
+    tab should be reloaded once after this ships.
 - **Print onto `reality-blobs`** (optional): dedupe and one sweep; needs the same v1/v2 coexistence
   as Poster (new images to the blob store, old `imgId` records read-through), so only worth it if
   Print's image store becomes a problem.

@@ -48,8 +48,9 @@
    Phase 5.
    ============================================================ */
 import { openDB } from '../studio-shared/store.js';
-import { Photos, isRef, internDoc, internTpl, inlineDoc } from './photos.js';
-import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPush } from './cloud-sync.js';
+import { Photos, isRef, internDoc, internTpl, inlineDoc, refsOf } from './photos.js';
+import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPush,
+         PHOTO_ABSENT_MS, syncPhotosUp, fetchPhotosDown, takeCopy } from './cloud-sync.js';
 
 (function(){
   const T_STORE = 'templates';     // keyPath 'id' — one record per saved template
@@ -71,13 +72,12 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
      fire-and-forget a mirror to the hub: each template is its own doc
      doc_id='tpl:'+id, studio='poster'. Every call is wrapped so it can NEVER
      throw into the caller — if RCloud is absent, not signed in, or the hub is
-     dormant, these silently no-op. The hub's docs still carry every photo
-     inline (re-cut to 860px, below) — locally they are references since Phase 5,
-     but the hub stores JSON and old builds read it. A template still over the
-     hub's ~5MB doc cap (413) stays local — and since 28.10.26 says so in the
-     topbar, as does any other push that didn't land (cfail, below). The caller
-     still never waits on the hub. Follow-up: upload the blobs
-     to R2 through the app and send references (docs/REFACTOR-PLAN.md, Phase 5).
+     dormant, these silently no-op. Since 19.12.26 the photos go up once each,
+     by hash, and the docs carry references (docForCloud, below); a hub that
+     can't take them gets every photo inline, re-cut to 860px, as before. A
+     template still over the hub's ~5MB doc cap (413) stays local — and since
+     28.10.26 says so in the topbar, as does any other push that didn't land
+     (cfail, below). The caller still never waits on the hub.
      ------------------------------------------------------------------------ */
   function _rc(){ return (typeof window!=='undefined' && window.RCloud) ? window.RCloud : null; }
 
@@ -136,19 +136,92 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
     return p;
   }
   /* A doc with every inline photo re-cut for the hub. Never throws; anything it
-     can't shrink goes up as it is, which is what happened before. */
-  async function slimDocForCloud(doc){
+     can't shrink goes up as it is, which is what happened before.
+     opts.keepRefs: references stay references (their photos are on the hub by
+     hash — docForCloud below); only photos still inline are re-cut. */
+  async function slimDocForCloud(doc, opts){
+    const keepRefs = !!(opts && opts.keepRefs);
+    const one = (v)=> keepRefs && isRef(v) ? Promise.resolve(v) : slimSrc(v);
     try{
       if(!doc || !Array.isArray(doc.elements)) return doc;
       const els = await Promise.all(doc.elements.map(async el=>{
         if(!el || (!el.src && !el.src2)) return el;
         const patch = {};
-        if(el.src){ const s = await slimSrc(el.src); if(s!==el.src) patch.src = s; }
-        if(el.src2){ const s = await slimSrc(el.src2); if(s!==el.src2) patch.src2 = s; }
+        if(el.src){ const s = await one(el.src); if(s!==el.src) patch.src = s; }
+        if(el.src2){ const s = await one(el.src2); if(s!==el.src2) patch.src2 = s; }
         return Object.keys(patch).length ? Object.assign({}, el, patch) : el;
       }));
       return Object.assign({}, doc, { elements: els });
     }catch(e){ return doc; }
+  }
+
+  /* ---- photos by hash (19.12.26) --------------------------------------------
+     Every photo goes up to the hub ONCE, full size, under its SHA-256 (the
+     local ref's hash) — RCloud.putPhoto — and a doc goes up holding its refs:
+     kilobytes, where the inline doc was 1–3.7 MB re-sent on every edit, and the
+     860px cut is gone. A machine pulling it fetches each photo it hasn't got
+     (RCloud.getPhoto, hash-checked) — hydrateDoc.
+     The hub may not have the endpoint (an older app; 404/405/503 on check), or
+     a photo upload may fail: then that doc goes up the OLD way, inline and
+     re-cut (slimDocForCloud), and nothing is worse than before. A template sent
+     that way is remembered ('cinline:<id>') and pushed again, with refs, on a
+     later load once the endpoint answers. Hub docs that are inline already keep
+     working as they always did; each converts the next time it is pushed.
+     All photo traffic goes one request at a time (photoChain): a template push
+     and the draft push mustn't share the venue's uplink. */
+  const onHub = new Set();          // hashes the hub is known to hold (this session)
+  let photosAbsentUntil = 0;        // the hub said it has no photo endpoint: until then, don't ask
+  let photoChain = Promise.resolve();
+  function photoTurn(fn){
+    const p = photoChain.then(fn, fn);
+    photoChain = p.then(()=>{}, ()=>{});
+    return p;
+  }
+  /* → { doc, mode:'refs'|'inline', why? } — what to send for `doc`. Never throws. */
+  async function docForCloud(doc){
+    try{
+      const refs = Array.from(refsOf(doc));
+      const rc = _rc();
+      if(!refs.length || !rc || typeof rc.checkPhotos!=='function') return { doc: await slimDocForCloud(doc), mode:'inline' };
+      if(Date.now() < photosAbsentUntil) return { doc: await slimDocForCloud(doc), mode:'inline', why:'absent' };
+      const up = await photoTurn(()=>syncPhotosUp(refs, {
+        known: onHub,
+        check: (hashes)=>rc.checkPhotos(hashes),
+        getBlob: (ref)=>Photos.get(ref),
+        upload: (hash, blob)=>rc.putPhoto(hash, blob),
+      }));
+      if(up.ok){
+        if(up.uploaded) console.info('[studio] '+up.uploaded+' photo'+(up.uploaded===1?'':'s')+' sent to the hub (once; by hash).');
+        return { doc: await slimDocForCloud(doc, { keepRefs:true }), mode:'refs' };
+      }
+      if(up.absent && up.why==='absent'){
+        photosAbsentUntil = Date.now() + PHOTO_ABSENT_MS;
+        console.info('[studio] the hub has no photo endpoint yet; sending photos inline, as before.');
+      } else console.info('[studio] photos didn’t reach the hub ('+up.why+(up.status? ' '+up.status : '')+'); this copy goes up inline, as before.');
+      return { doc: await slimDocForCloud(doc), mode:'inline', why: up.why };
+    }catch(e){ return { doc: await slimDocForCloud(doc), mode:'inline', why:'error' }; }
+  }
+  /* Fetch every photo `doc` refers to that this disk hasn't got. → { missing:[refs] }.
+     Never throws. */
+  async function hydrateDoc(doc){
+    try{
+      const refs = Array.from(refsOf(doc));
+      const rc = _rc();
+      if(!refs.length) return { missing:[] };
+      if(!rc || typeof rc.getPhoto!=='function'){
+        const missing = [];
+        for(const r of refs){ if(!(await Photos.has(r))) missing.push(r); }
+        return { missing };
+      }
+      const r = await fetchPhotosDown(refs, {
+        has: (ref)=>Photos.has(ref),
+        fetch: (hash)=>rc.getPhoto(hash),
+        store: (blob, hash)=>Photos.putChecked(blob, hash),
+      });
+      r.missing.forEach(ref=>onHub.delete(ref.slice(11)));
+      refs.forEach(ref=>{ if(r.missing.indexOf(ref)<0) onHub.add(ref.slice(11)); });
+      return { missing: r.missing };
+    }catch(e){ return { missing: Array.from(refsOf(doc)) }; }
   }
 
   /* ---- what reached the hub, and what didn't -------------------------------
@@ -178,7 +251,40 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
      couldn't bring down. In memory only: the next pull wants them again anyway
      (their sync record didn't move), and clears them when they land. */
   const pullIssues = new Map();
+  /* The working draft's own entry (useCloud's newer-draft check): a newer cloud
+     draft whose photos couldn't be fetched isn't offered. */
+  const DRAFT_ISSUE = '__draft';
+  function notePullIssue(id, name, why){ pullIssues.set(id, { name: name||'', why, status:0, at: Date.now() }); noteIssues(); }
+  function clearPullIssue(id){ if(pullIssues.delete(id)) noteIssues(); }
   const issueSubs = new Set();
+
+  /* Templates that came down holding refs whose photos couldn't be fetched
+     (meta 'photomiss' → { tplId: [refs] }). They're kept — there was no local
+     copy to protect — and every later pull tries those photos again. */
+  const MISS_KEY = 'photomiss';
+  async function noteMissingPhotos(id, refs){
+    try{ const m = Object.assign({}, (await metaGet(MISS_KEY)) || {}); m[id] = refs.slice(); await metaPut(MISS_KEY, m); }catch(e){}
+  }
+  async function retryMissingPhotos(onReplaced){
+    let m;
+    try{ m = (await metaGet(MISS_KEY)) || {}; }catch(e){ return; }
+    const ids = Object.keys(m);
+    if(!ids.length) return;
+    const next = {};
+    for(const id of ids){
+      let t = null; try{ t = await db.get(T_STORE, id); }catch(e){}
+      if(!t || !t.doc) continue;                                    // gone from the library
+      const still = Array.from(refsOf(t.doc)).filter(r=>m[id].indexOf(r)>=0);
+      if(!still.length){ clearPullIssue(id); continue; }            // replaced since
+      const h = await hydrateDoc({ elements: still.map(src=>({ src })) });
+      if(h.missing.length){ next[id] = h.missing; notePullIssue(id, t.name, 'photos'); continue; }
+      clearPullIssue(id);
+      try{ await thumbDelete(id); }catch(e){}                       // the card redraws with its photos
+      if(typeof onReplaced==='function'){ try{ onReplaced(id); }catch(e){} }
+      console.info('[studio] the missing photos of “'+(t.name||id)+'” came down from the hub.');
+    }
+    try{ await metaPut(MISS_KEY, next); }catch(e){}
+  }
   let issuesLoaded = null;
   function noteIssues(){
     const snap = cloudIssues();
@@ -260,15 +366,29 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
       });
     }
   }
-  /* Never rejects. Signed out while it waited → dropped, as above. */
+  /* Never rejects. Signed out while it waited → dropped, as above.
+     Photos first (docForCloud: by hash, or the old inline way); a template
+     that went up inline while it holds refs is remembered ('cinline:') so a
+     later load sends it again with refs once the hub can take them. */
+  const INLINE_PREFIX = 'cinline:';
   function sendTpl(t, stamp){
     try{
       const rc = _rc();
       if(!rc || !rc.isSignedIn()) return Promise.resolve();
-      return Promise.resolve(slimDocForCloud(t.doc))
-        .then(d=>rc.putDoc('poster', 'tpl:'+t.id, t.name||'', d===t.doc ? t : Object.assign({}, t, { doc:d }), stamp||Date.now(), { detail:true }))
-        .then(r=>{ const f = classifyPush(r); return f ? pushFailed(t, f, stamp) : pushLanded(t.id, r); },
-              ()=>pushFailed(t, { why:'offline', status:0 }, stamp))
+      let mode = 'inline', hadRefs = false;
+      return Promise.resolve()
+        .then(()=>{ hadRefs = refsOf(t.doc).size > 0; return docForCloud(t.doc); })
+        .then(out=>{ mode = out.mode; const d = out.doc;
+          return rc.putDoc('poster', 'tpl:'+t.id, t.name||'', d===t.doc ? t : Object.assign({}, t, { doc:d }), stamp||Date.now(), { detail:true }); })
+        .then(async r=>{
+          const f = classifyPush(r);
+          if(f) return pushFailed(t, f, stamp);
+          await pushLanded(t.id, r);
+          try{
+            if(mode==='inline' && hadRefs) await metaPut(INLINE_PREFIX + t.id, { stamp, at: Date.now() });
+            else await db.delete(M_STORE, INLINE_PREFIX + t.id);
+          }catch(e){}
+        }, ()=>pushFailed(t, { why:'offline', status:0 }, stamp))
         .catch(()=>{});
     }catch(e){ return Promise.resolve(); }
   }
@@ -277,7 +397,7 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
       const w = id && pushWaiting.get(id);
       if(w){ pushWaiting.delete(id); w.resolve(); if(!(pushActive && pushActive.id===id)) pushing.delete(id); noteIssues(); }
       if(id && issues.delete(id)) noteIssues();
-      Promise.resolve(db.tx(M_STORE, 'readwrite', s=>{ s.delete(SYNC_PREFIX + id); s.delete(FAIL_PREFIX + id); })).catch(()=>{});
+      Promise.resolve(db.tx(M_STORE, 'readwrite', s=>{ s.delete(SYNC_PREFIX + id); s.delete(FAIL_PREFIX + id); s.delete(INLINE_PREFIX + id); })).catch(()=>{});
       const rc = _rc();
       if(!rc || !rc.isSignedIn() || !id) return;
       if(typeof rc.delDoc==='function') Promise.resolve(rc.delDoc('poster','tpl:'+id)).catch(()=>{});
@@ -359,8 +479,9 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
          hub, or brought down since) is moot */
       const want = {}; wanted.forEach(w=>{ want[w.id] = 1; });
       let dropped = false;
-      Array.from(pullIssues.keys()).forEach(id=>{ if(!want[id]){ pullIssues.delete(id); dropped = true; } });
+      Array.from(pullIssues.keys()).forEach(id=>{ if(!want[id] && id!==DRAFT_ISSUE){ pullIssues.delete(id); dropped = true; } });
       if(dropped) noteIssues();
+      await retryMissingPhotos(onReplaced);
       if(!wanted.length) return local;
       let done = 0, changed = 0;
       for(let i=0;i<wanted.length;i++){
@@ -377,13 +498,26 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
               noteIssues();
               console.info('[studio] template “'+(w.name||w.id)+'” didn’t come down from the cloud:', f.why, f.status||'');
             }
-          } else if(pullIssues.delete(w.id)) noteIssues();
+          }
           if(tpl){
+            /* A copy holding refs (photos by hash): bring the photos this disk
+               hasn't got. takeCopy decides; a newer copy whose photos didn't all
+               come never replaces a good local one ('hold'). */
+            const hyd = await hydrateDoc(tpl.doc);
             /* read the local copy NOW, not from the list above: a save made
                while this ran must not be rolled back */
             let mine = null; try{ mine = await db.get(T_STORE, w.id); }catch(e){}
-            if(!mine){ await tplBulkPut([tpl]); changed++; }
-            else if(isNewerCopy(mine, tpl)){
+            const act = takeCopy(mine, tpl, hyd.missing.length);
+            if(act==='hold'){
+              pullIssues.set(w.id, { name: w.name || tpl.name || '', why:'photos', status:0, at: Date.now() });
+              noteIssues();
+              console.info('[studio] the cloud’s newer copy of “'+(tpl.name||w.id)+'” is missing '+hyd.missing.length+' photo(s) here; kept this disk’s copy, will try again next pull.');
+              done++;
+              if(typeof onProgress==='function'){ try{ onProgress(done, wanted.length); }catch(e5){} }
+              continue;   // no sync record: the next pull wants it again
+            }
+            if(act==='add'){ await tplBulkPut([tpl]); changed++; }
+            else if(act==='replace'){
               const k = await keepLocalPhotos(mine, tpl, slimSrc);
               try{ await binPut(mine, 'replaced by a newer copy from the cloud'); }catch(e){}
               await tplBulkPut([k.tpl]);
@@ -392,6 +526,11 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
               console.info('[studio] took the cloud’s newer copy of “'+(tpl.name||w.id)+'”'+(k.kept? ' (kept '+k.kept+' full-size photo'+(k.kept===1?'':'s')+' from this disk)':'')+'; the copy it replaced is in Recently deleted.');
               if(typeof onReplaced==='function'){ try{ onReplaced(w.id); }catch(e){} }
             }
+            if(act==='add' && hyd.missing.length){
+              await noteMissingPhotos(w.id, hyd.missing);
+              pullIssues.set(w.id, { name: w.name || tpl.name || '', why:'photos', status:0, at: Date.now() });
+              noteIssues();
+            } else if(pullIssues.delete(w.id)) noteIssues();
             try{ await metaPut(SYNC_PREFIX + w.id, { at: listedAt(full) || w.at }); }catch(e){}
           }
         }catch(e4){ /* skip this one; the rest still come down */ }
@@ -450,6 +589,21 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
         try{ await db.tx(M_STORE, 'readwrite', s=>{ gone.forEach(id=>s.delete(FAIL_PREFIX + id)); }); }catch(e){}
       }
       if(!local.length) return;
+      /* Templates that went up inline only because the hub couldn't take their
+         photos then: once it can (one cheap check answers), they go again with
+         refs. While it can't, they stay as they are — re-sending megabytes of
+         inline photos on every load would be the old problem again. */
+      let inline = {}, photosReady = false;
+      try{
+        inline = await prefixMap(INLINE_PREFIX);
+        const stale = Object.keys(inline).filter(id=>!ids[id]);
+        if(stale.length){ try{ await db.tx(M_STORE, 'readwrite', s=>{ stale.forEach(id=>s.delete(INLINE_PREFIX + id)); }); }catch(e){} }
+        if(Object.keys(inline).some(id=>ids[id]) && Date.now() >= photosAbsentUntil && typeof rc.checkPhotos==='function'){
+          const probe = await rc.checkPhotos([]);
+          photosReady = !!(probe && probe.ok);
+          if(probe && !probe.ok && probe.absent) photosAbsentUntil = Date.now() + PHOTO_ABSENT_MS;
+        }
+      }catch(e){ inline = {}; photosReady = false; }
       let remoteAt = null;
       try{
         if(typeof rc.listDocs==='function'){
@@ -472,6 +626,7 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
           if(f.why==='tooBig' && f.stamp===tplStamp(t)) return;
           cloudPutTpl(t); return;
         }
+        if(photosReady && inline[t.id]){ cloudPutTpl(t); return; }
         if(remoteAt){
           const have = remoteAt[t.id];
           // putDoc stamps max(client, now) server-side, so a doc that round-tripped
@@ -584,7 +739,10 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
         const bytes = w.meta && w.meta.bytes != null ? +w.meta.bytes : null;
         const full = await rc.getDoc('poster', w.docId, bytes != null && bytes >= 0 ? { bytes } : { big:true });
         const tpl = _tplFromDoc(full || w.meta, w.id);
-        if(tpl){ await tplBulkPut([tpl]); report.restored++;
+        if(tpl){
+          const hyd = await hydrateDoc(tpl.doc);   // photos by hash come down too
+          if(hyd.missing.length){ await noteMissingPhotos(w.id, hyd.missing); notePullIssue(w.id, tpl.name, 'photos'); }
+          await tplBulkPut([tpl]); report.restored++;
           try{ await metaPut(SYNC_PREFIX + w.id, { at: listedAt(full || w.meta) }); }catch(e){} }
         else report.failed++;
       }catch(e){ report.failed++; }
@@ -757,7 +915,8 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
                     thumbGetAll, thumbPut, thumbDelete, thumbPrune,
                     metaGet, metaPut, migrate, cloudPull, cloudLastPull, cloudPushAll, cloudRestore, LS_TPL_KEY,
                     cloudIssues, onCloudIssues, cloudRetry,
-                    docGet, docPut, slimDocForCloud, tplInline,
+                    docGet, docPut, slimDocForCloud, docForCloud, hydrateDoc, tplInline,
+                    notePullIssue, clearPullIssue, DRAFT_ISSUE,
                     /* the blob store the photos live in (stats / gc, for the console) */
                     photos: Photos };
 })();

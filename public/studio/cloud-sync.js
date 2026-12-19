@@ -219,6 +219,86 @@ function warnOnLeave(gate, issues){
   return !!((gate && gate.sending) || (issues && issues.pushing > 0));
 }
 
+/* ---- photos by hash (19.12.26) -------------------------------------------
+   A doc used to go up with every photo inline (re-cut to 860px): 1–3.7 MB,
+   re-sent whole on every edit. Now each photo goes up ONCE to the hub's
+   /api/studio/photos/{sha256} (the hash is the local ref's), and the doc goes
+   up holding its refs — kilobytes. These are the decisions; studio-store.js
+   hands them the real calls (RCloud, the blob store). */
+const hashOfRef = (ref)=> ref.slice('ref:sha256:'.length);
+const REF_RE = /^ref:sha256:[0-9a-f]{64}$/;
+
+/* After a hub says it has no photo endpoint (404/405/503 on check), don't ask
+   again for this long — every push would otherwise spend a request finding
+   out, and the old inline way is what goes up meanwhile. */
+const PHOTO_ABSENT_MS = 10 * 60000;
+
+/* Up: make sure the hub holds every photo `refs` names. `known` is a Set of
+   hashes already seen on the hub this session (skips the check entirely when
+   it covers them all). One upload at a time, each with its own time budget.
+   A photo this disk hasn't got (getBlob → null) can't be sent; the doc goes up
+   with its ref anyway, as the old way did (nothing better exists to send).
+   → { ok:true, uploaded, lost }  — send the doc with refs
+   | { ok:false, why, status, absent? } — send it the old way, inline
+   deps: { known, check(hashes) → RCloud.checkPhotos, getBlob(ref),
+           upload(hash, blob) → RCloud.putPhoto }. Never throws. */
+async function syncPhotosUp(refs, deps){
+  try{
+    const known = deps.known || new Set();
+    const hashes = Array.from(new Set((refs||[]).filter(r=>REF_RE.test(r)).map(hashOfRef)));
+    if(!hashes.length) return { ok:true, uploaded:0, lost:0 };
+    const ask = hashes.filter(h=>!known.has(h));
+    if(!ask.length) return { ok:true, uploaded:0, lost:0 };
+    const c = await deps.check(ask);
+    if(!c || !c.ok) return { ok:false, why: c && c.absent ? 'absent' : 'check', status: (c && c.status) || 0, absent: !!(c && c.absent) };
+    const missing = new Set(c.missing || []);
+    ask.forEach(h=>{ if(!missing.has(h)) known.add(h); });
+    let uploaded = 0, lost = 0;
+    for(const h of ask){
+      if(!missing.has(h)) continue;
+      let blob = null;
+      try{ blob = await deps.getBlob('ref:sha256:'+h); }catch(e){ blob = null; }
+      if(!blob){ lost++; continue; }
+      const r = await deps.upload(h, blob);
+      if(!r || !r.ok) return { ok:false, why:'upload', status: (r && r.status) || 0, absent: !!(r && r.absent) };
+      known.add(h); uploaded++;
+    }
+    return { ok:true, uploaded, lost };
+  }catch(e){ return { ok:false, why:'error', status:0 }; }
+}
+
+/* Down: bring every photo `refs` names that this disk hasn't got, checking
+   each against its hash before it is kept. → { fetched, missing:[refs] }
+   deps: { has(ref), fetch(hash) → RCloud.getPhoto, store(blob, hash) → ref|null }.
+   Never throws; a photo that can't be had is in `missing`. */
+async function fetchPhotosDown(refs, deps){
+  const out = { fetched:0, missing:[] };
+  const list = Array.from(new Set((refs||[]).filter(r=>REF_RE.test(r))));
+  for(const ref of list){
+    try{
+      if(await deps.has(ref)) continue;
+      const h = hashOfRef(ref);
+      const r = await deps.fetch(h);
+      const kept = r && r.ok && r.blob ? await deps.store(r.blob, h) : null;
+      if(kept===ref) out.fetched++; else out.missing.push(ref);
+    }catch(e){ out.missing.push(ref); }
+  }
+  return out;
+}
+
+/* A template came down; some of its photos may not have. What happens to it?
+     add     — not on this disk: keep it (photos it couldn't get show as
+               missing, and are fetched again on later pulls);
+     replace — a newer copy, every photo here: take it;
+     hold    — a newer copy missing photos: NEVER put a broken copy over a good
+               local one. Keep this disk's, fetch again next pull;
+     skip    — not newer than this disk's (isNewerCopy). */
+function takeCopy(mine, incoming, missingCount){
+  if(!mine) return 'add';
+  if(!isNewerCopy(mine, incoming)) return 'skip';
+  return missingCount > 0 ? 'hold' : 'replace';
+}
+
 /* ---- the topbar's cloud chip (panels/topbar.jsx) -------------------------
    SaveState's cloud half. Sync used to fail in silence three ways:
    the 12-hour sign-in ran out and the topbar went on showing the email; a
@@ -233,7 +313,7 @@ function listNames(arr){
   return n.length<=3 ? n.join(', ') : n.slice(0,3).join(', ')+' and '+(n.length-3)+' more';
 }
 const WHY_TEXT = { timeout:'it timed out', offline:'no connection', signedOut:'the hub refused the sign-in', server:'hub error',
-                   unreadable:'the cloud copy couldn’t be read' };
+                   unreadable:'the cloud copy couldn’t be read', photos:'its photos couldn’t be fetched' };
 const whyList = (arr)=> Array.from(new Set(arr.map(f=>WHY_TEXT[f.why]||f.why))).join(', ');
 /* issues.pullFailed: templates the last pull wanted and couldn't bring down
    (cloudPull used to skip those in silence — the other machine's edit just
@@ -284,4 +364,5 @@ function cloudState(auth, issues, draftIssue){
 }
 
 export { PUSH_SLACK_MS, RETURN_PULL_MS, cloudState, tplStamp, listedAt, tplIdOf, planPull, isNewerCopy, keepLocalPhotos,
-         classifyPush, draftIsNewer, makeDraftGate, shouldPullOnReturn, warnOnLeave };
+         classifyPush, draftIsNewer, makeDraftGate, shouldPullOnReturn, warnOnLeave,
+         PHOTO_ABSENT_MS, syncPhotosUp, fetchPhotosDown, takeCopy };

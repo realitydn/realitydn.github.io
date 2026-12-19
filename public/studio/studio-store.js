@@ -174,6 +174,10 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
   }
   const issues = new Map();          // id → the cfail record
   const pushing = new Set();         // ids with a push in flight
+  /* id → { name, why, status, at } — templates the last pull wanted and
+     couldn't bring down. In memory only: the next pull wants them again anyway
+     (their sync record didn't move), and clears them when they land. */
+  const pullIssues = new Map();
   const issueSubs = new Set();
   let issuesLoaded = null;
   function noteIssues(){
@@ -181,7 +185,8 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
     issueSubs.forEach(fn=>{ try{ fn(snap); }catch(e){} });
   }
   function cloudIssues(){
-    return { failed: Array.from(issues.entries()).map(([id, f])=>Object.assign({ id }, f)), pushing: pushing.size };
+    return { failed: Array.from(issues.entries()).map(([id, f])=>Object.assign({ id }, f)), pushing: pushing.size,
+             pullFailed: Array.from(pullIssues.entries()).map(([id, f])=>Object.assign({ id }, f)) };
   }
   function loadIssues(){
     if(!issuesLoaded) issuesLoaded = prefixMap(FAIL_PREFIX).then(m=>{
@@ -317,8 +322,23 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
      and keeping every full-size photo here the hub copy only holds the 860px
      cut of (keepLocalPhotos). A copy that isn't newer than the one on this disk
      (tplStamp) never replaces it, whatever the hub's clock says.
-     `onProgress(done, total)` and `onReplaced(id)` are optional. */
-  async function cloudPull(onProgress, onReplaced){
+     `onProgress(done, total)` and `onReplaced(id)` are optional.
+
+     19.12.26: each download's time limit comes from the size the listing gives
+     (cloud.js downloadBudgetMs) — the flat 20s timed out every big template on
+     the venue's line, and it was skipped in silence. One that still doesn't
+     come down goes into pullIssues (the topbar's "Sync failed", with Retry).
+     One pull at a time: the load's, sign-in's and coming back to the tab all
+     call this, and a second caller shares the pull already running. */
+  let pullRun = null, pullStartedAt = 0;
+  function cloudPull(onProgress, onReplaced){
+    if(pullRun) return pullRun;
+    pullStartedAt = Date.now();
+    pullRun = _cloudPull(onProgress, onReplaced).finally(()=>{ pullRun = null; });
+    return pullRun;
+  }
+  function cloudLastPull(){ return pullStartedAt; }
+  async function _cloudPull(onProgress, onReplaced){
     let local = [];
     try{ local = await tplGetAll(); }catch(e){ local = []; }
     try{
@@ -335,14 +355,29 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
         try{ await db.tx(M_STORE, 'readwrite', s=>{ adopt.forEach(id=>s.put({ k: SYNC_PREFIX + id, v: { at: plan.adopt[id] } })); }); }catch(e){}
       }
       const wanted = plan.fetch;
+      /* a failure for a template this pull no longer wants (deleted on the
+         hub, or brought down since) is moot */
+      const want = {}; wanted.forEach(w=>{ want[w.id] = 1; });
+      let dropped = false;
+      Array.from(pullIssues.keys()).forEach(id=>{ if(!want[id]){ pullIssues.delete(id); dropped = true; } });
+      if(dropped) noteIssues();
       if(!wanted.length) return local;
       let done = 0, changed = 0;
       for(let i=0;i<wanted.length;i++){
         const w = wanted[i];
         try{
           // The list carries no body — one doc per request is the only way up.
-          const full = await rc.getDoc('poster', w.docId);
-          const tpl = full ? _tplFromDoc(full, w.id) : null;
+          const full = await rc.getDoc('poster', w.docId, w.bytes != null ? { bytes: w.bytes, detail:true } : { big:true, detail:true });
+          const got = full && full.ok !== false;
+          const tpl = got ? _tplFromDoc(full, w.id) : null;
+          if(!tpl){
+            const f = got ? { why:'unreadable', status:0 } : (classifyPush(full) || { why:'server', status:0 });
+            if(f.why!=='signedOut'){   // signed out says so on its own, louder
+              pullIssues.set(w.id, { name: w.name || '', why: f.why, status: f.status, at: Date.now() });
+              noteIssues();
+              console.info('[studio] template “'+(w.name||w.id)+'” didn’t come down from the cloud:', f.why, f.status||'');
+            }
+          } else if(pullIssues.delete(w.id)) noteIssues();
           if(tpl){
             /* read the local copy NOW, not from the list above: a save made
                while this ran must not be rolled back */
@@ -546,7 +581,8 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
     for(let i=0;i<wanted.length;i++){
       const w = wanted[i];
       try{
-        const full = await rc.getDoc('poster', w.docId);
+        const bytes = w.meta && w.meta.bytes != null ? +w.meta.bytes : null;
+        const full = await rc.getDoc('poster', w.docId, bytes != null && bytes >= 0 ? { bytes } : { big:true });
         const tpl = _tplFromDoc(full || w.meta, w.id);
         if(tpl){ await tplBulkPut([tpl]); report.restored++;
           try{ await metaPut(SYNC_PREFIX + w.id, { at: listedAt(full || w.meta) }); }catch(e){} }
@@ -719,7 +755,7 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
   window.RStore = { open, tplGetAll, tplPut, tplDelete, tplBulkPut, tplApply,
                     binPut, binGetAll, binDelete,
                     thumbGetAll, thumbPut, thumbDelete, thumbPrune,
-                    metaGet, metaPut, migrate, cloudPull, cloudPushAll, cloudRestore, LS_TPL_KEY,
+                    metaGet, metaPut, migrate, cloudPull, cloudLastPull, cloudPushAll, cloudRestore, LS_TPL_KEY,
                     cloudIssues, onCloudIssues, cloudRetry,
                     docGet, docPut, slimDocForCloud, tplInline,
                     /* the blob store the photos live in (stats / gc, for the console) */

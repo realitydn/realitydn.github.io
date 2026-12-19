@@ -474,8 +474,9 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     g.changed(T0 + MIN);
     eq('gate: an edit stamps the draft', g.at, T0 + MIN);
     check('gate: an edit goes up once', g.take() && !g.take());
-    g.failed();
+    g.done(false);
     check('gate: a push that failed goes again', g.take());
+    g.done(true);
     g.changed(T0 + 2 * MIN); g.reset();
     check('gate: signed out / in again → held until the next check', !g.take());
     g.checked(); g.keepLocal();
@@ -485,6 +486,51 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     eq('gate: the loaded draft keeps its own stamp', g.at, T0 + H);
     const g2 = S.makeDraftGate(T0 + H); g2.changed(T0 + H); g2.ahead(); g2.checked();
     check('gate: a hub draft older than this one → this one goes up, no edit needed', g2.take());
+  }
+
+  // makeDraftGate — one push at a time (19.12.26: four 1.35 MB drafts queued on the line)
+  {
+    const g = S.makeDraftGate(T0); g.changed(T0); g.checked();
+    g.changed(T0 + 1);
+    check('one push: the first edit goes up', g.take() && g.sending);
+    g.changed(T0 + 2); g.changed(T0 + 3); g.changed(T0 + 4);
+    check('one push: edits while it is going up do not start another', !g.take() && g.dirty);
+    eq('one push: the edits move the stamp the next push carries', g.at, T0 + 4);
+    check('one push: when it lands, the latest goes up once', g.done(true) === true && g.take() && !g.take());
+    check('one push: landing with nothing new sends nothing', g.done(true) === false && !g.take());
+    g.changed(T0 + 5); g.take();
+    check('one push: a failed push is not re-sent by itself (no loop on a dead line)', g.done(false) === false && !g.sending);
+    check('one push: …but the next edit or Retry sends it', g.take());
+    g.done(true);
+    g.changed(T0 + 6); g.take(); g.changed(T0 + 7); g.reset();
+    check('one push: signed out mid-push → nothing more goes up until the next check', g.done(true) === false && !g.take());
+    check('warnOnLeave: a draft push in flight', S.warnOnLeave({ sending: true }, { pushing: 0 }));
+    check('warnOnLeave: templates going up', S.warnOnLeave({ sending: false }, { pushing: 2 }));
+    check('warnOnLeave: nothing in flight → the tab closes without asking', !S.warnOnLeave({ sending: false }, { pushing: 0 }) && !S.warnOnLeave(null, null));
+  }
+
+  // shouldPullOnReturn — the other machine's edits show up without a reload
+  check('pull on return: signed in, never looked', S.shouldPullOnReturn(true, 0, T0));
+  check('pull on return: not within 2 min of the last look', !S.shouldPullOnReturn(true, T0, T0 + MIN));
+  check('pull on return: after 2 min', S.shouldPullOnReturn(true, T0, T0 + 2 * MIN));
+  check('pull on return: never signed out', !S.shouldPullOnReturn(false, 0, T0 + H));
+
+  // planPull carries the size (the download's time budget) and a name (the chip's)
+  {
+    const p = S.planPull([{ doc_id: 'tpl:z', updated_at: T0, bytes: 2400000, title: 'Quiz night' }, { doc_id: 'tpl:y', updated_at: T0 }], [], {});
+    eq('planPull: the listing\'s bytes ride along', p.fetch.find((w) => w.id === 'z').bytes, 2400000);
+    eq('planPull: …and its title', p.fetch.find((w) => w.id === 'z').name, 'Quiz night');
+    check('planPull: no bytes listed → none invented', !('bytes' in p.fetch.find((w) => w.id === 'y')));
+  }
+
+  // cloudState — a template that didn't come down is said, with Retry
+  {
+    const si = { signedIn: true, email: 'donald@x', soon: false, mins: 300, lapsed: null };
+    const st = S.cloudState(si, { failed: [], pullFailed: [{ id: 'q', name: 'Quiz night', why: 'timeout' }] }, null);
+    check('cloudState: a failed download → "Sync failed" with Retry', st && st.label === 'Sync failed' && st.act === 'retry');
+    check('cloudState: …naming it and why', /“Quiz night” didn’t come down from the cloud \(it timed out\)/.test(st.tip) && /Retry fetches it again/.test(st.tip));
+    const both = S.cloudState(si, { failed: [{ id: 'a', why: 'server', name: 'A' }], pullFailed: [{ id: 'q', name: 'Q', why: 'offline' }] }, null);
+    check('cloudState: up and down failures in one chip', /didn’t reach the cloud/.test(both.tip) && /didn’t come down/.test(both.tip) && /Retry tries both/.test(both.tip));
   }
 
   // cloudState — the topbar's chip, the worst first
@@ -573,6 +619,32 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     eq('putDoc: with detail, the status', (await RCloud.putDoc('poster', 'working', '', '{}', 1, { detail: true })).status, 502);
     respond = () => ({ status: 200, body: '{"ok":true,"updatedAt":123}' });
     eq('putDoc: success hands back the hub\'s updatedAt', (await RCloud.putDoc('poster', 'working', '', '{}', 1, { detail: true })).updatedAt, 123);
+
+    // getDoc: a download's time budget follows its size (the flat 20s timed out big templates)
+    eq('download budget: 1 MB at 8 KB/s + 45s', RCloud.downloadBudgetMs(1000000), 170000);
+    eq('download budget: capped at 5 min', RCloud.downloadBudgetMs(9000000), 300000);
+    eq('download budget: size unknown → 2 MB\'s worth', RCloud.downloadBudgetMs(), RCloud.downloadBudgetMs(2000000));
+    eq('download budget: 0 bytes is a size, not unknown', RCloud.downloadBudgetMs(0), 45000);
+    {
+      // the budget reaches fetch: a hung GET with a tiny budget is abandoned, a big one isn't
+      const realST = globalThis.setTimeout; const timers = [];
+      globalThis.setTimeout = (fn, ms, ...a) => { timers.push(ms); return realST(fn, Math.min(ms, 1), ...a); };
+      respond = () => ({ status: 200, body: '{"doc":{"doc_id":"tpl:x","json":"{}","updated_at":5}}' });
+      try {
+        timers.length = 0; await RCloud.getDoc('poster', 'tpl:x', { bytes: 1000000 });
+        check('getDoc: the listed size sets the time limit', timers.includes(170000));
+        timers.length = 0; await RCloud.getDoc('poster', 'working', { big: true });
+        check('getDoc: big → the unknown-size budget', timers.includes(295000));
+        timers.length = 0; await RCloud.getDoc('schedule', 'working');
+        check('getDoc: no opts → the flat 20s (Schedule unchanged)', timers.includes(20000));
+      } finally { globalThis.setTimeout = realST; }
+    }
+    respond = () => ({ status: 502, body: '' });
+    eq('getDoc: without detail a failure is null (Schedule reads that)', await RCloud.getDoc('poster', 'tpl:x'), null);
+    const gd = await RCloud.getDoc('poster', 'tpl:x', { detail: true });
+    check('getDoc: with detail, the status', gd && gd.ok === false && gd.status === 502);
+    respond = () => ({ status: 200, body: '{"doc":null}' });
+    check('getDoc: with detail, an empty answer is "missing"', (await RCloud.getDoc('poster', 'tpl:x', { detail: true })).missing === true);
   } finally {
     globalThis.window = prevWindow; globalThis.localStorage = prevLS; globalThis.fetch = prevFetch;
   }

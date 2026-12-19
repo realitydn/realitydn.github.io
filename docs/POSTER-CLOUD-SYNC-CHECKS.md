@@ -1,6 +1,6 @@
 # Poster Studio cloud sync: checks that need a real sign-in
 
-These go with the 28.10.26 fixes. The decision rules are covered by
+These go with the 28.10.26 fixes, plus the 19.12.26 slow-link fixes (section 5). The decision rules are covered by
 `npm run selftest` (`public/studio/cloud-sync.js` and the token handling in
 `public/studio-shared/cloud.js`). Each path was also run in a local Studio
 with the hub faked. What's left needs the real hub, a real Google sign-in and
@@ -56,6 +56,33 @@ here touches the hub's API.
    the chip goes, and the template is on B after B reloads.
 3. **Next load retries:** repeat step 2 but don't click Retry. Go online and
    reload. **Expect** the chip to go once the load's sync has run.
+
+## 5. Slow links (the 19.12.26 fixes)
+These cover the venue's ~40 KB/s uplink. The rules are in `npm run selftest`
+(`makeDraftGate`'s one-push-at-a-time, `shouldPullOnReturn`, `warnOnLeave`,
+`cloudState`'s pull failures, `RCloud.downloadBudgetMs` and `getDoc`'s budget).
+Each was also run in a local Studio against a faked hub that answered slowly.
+To slow a real hub, use DevTools → Network → throttling → a custom profile of
+about 40 KB/s up and 200 KB/s down.
+1. **One draft upload at a time:** throttle, then make four edits about a second
+   apart. **Expect** in Network (filter `documents`) one PUT for `working`, and a
+   second one only when the first has finished, carrying the last edit. Never
+   two at once.
+2. **Big downloads finish:** on B, with throttling on, reload with a big template
+   (1 MB+) changed on A. **Expect** it to come down. Before this fix the GET was
+   cut off after 20s and the template was skipped without a word.
+3. **A download that fails says so:** on B, set Network → Offline just after
+   "Syncing 1/n" shows. **Expect** `SYNC FAILED · RETRY`, with the template named
+   on hover ("didn't come down from the cloud"). Go online and click it.
+   **Expect** the chip to go and the template to arrive.
+4. **Coming back to the tab:** with B open, change a template and the poster on
+   A. Wait at least 2 minutes, then click into B's window. **Expect** the
+   template to update in B's library, and "The cloud has a newer Poster Studio
+   draft…", without a reload. Clicking away and back within 2 minutes does
+   nothing (Network shows no new `documents` list).
+5. **Closing mid-upload:** throttle, make an edit, and within a few seconds of
+   the PUT starting close the tab. **Expect** the browser's "Leave site?" prompt.
+   Once the PUT has finished, closing doesn't ask.
 
 ## Known limits (unchanged by this work)
 - Recently deleted holds 10. A pull that replaces more than that in one go

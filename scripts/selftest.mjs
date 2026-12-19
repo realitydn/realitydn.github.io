@@ -523,6 +523,63 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     check('planPull: no bytes listed → none invented', !('bytes' in p.fetch.find((w) => w.id === 'y')));
   }
 
+  // photos by hash (19.12.26) — up once each, docs carry refs
+  {
+    const H1 = 'a'.repeat(64), H2 = 'b'.repeat(64), H3 = 'c'.repeat(64);
+    const R = (h) => 'ref:sha256:' + h;
+    const mk = (over) => {
+      const calls = { check: [], upload: [] };
+      const deps = Object.assign({
+        known: new Set(),
+        check: async (hs) => { calls.check.push(hs.slice()); return { ok: true, missing: hs.filter((h) => h !== H1) }; },
+        getBlob: async (ref) => ({ size: 10, ref }),
+        upload: async (h) => { calls.upload.push(h); return { ok: true }; },
+      }, over || {});
+      return { deps, calls };
+    };
+    let t = mk();
+    let r = await S.syncPhotosUp([R(H1), R(H2), R(H2), R(H3), 'data:image/png;base64,x'], t.deps);
+    check('photos up: only what the hub is missing goes up, each once', r.ok && r.uploaded === 2 && t.calls.upload.join() === [H2, H3].join());
+    check('photos up: one check for the lot', t.calls.check.length === 1 && t.calls.check[0].length === 3);
+    r = await S.syncPhotosUp([R(H1), R(H2), R(H3)], t.deps);
+    check('photos up: what is known on the hub is not asked again', r.ok && t.calls.check.length === 1 && t.calls.upload.length === 2);
+    t = mk({ check: async () => ({ ok: false, status: 404, absent: true }) });
+    r = await S.syncPhotosUp([R(H2)], t.deps);
+    check('photos up: no endpoint (404) → the old inline way', !r.ok && r.absent && r.why === 'absent' && t.calls.upload.length === 0);
+    t = mk({ check: async () => ({ ok: false, status: 0, timedOut: true }) });
+    check('photos up: a check that timed out → inline, not "absent"', !(await S.syncPhotosUp([R(H2)], t.deps)).absent);
+    t = mk({ upload: async (h) => (h === H3 ? { ok: false, status: 500 } : { ok: true }) });
+    r = await S.syncPhotosUp([R(H2), R(H3)], t.deps);
+    check('photos up: an upload that fails → this doc goes inline', !r.ok && r.why === 'upload' && r.status === 500);
+    check('photos up: …the photo that did land is remembered', t.deps.known.has(H2) && !t.deps.known.has(H3));
+    t = mk({ getBlob: async () => null });
+    r = await S.syncPhotosUp([R(H2)], t.deps);
+    check('photos up: a photo this disk lacks is not invented (the ref goes up, as before)', r.ok && r.lost === 1 && t.calls.upload.length === 0);
+    check('photos up: no refs → nothing asked', (await S.syncPhotosUp(['data:x'], mk().deps)).ok);
+    t = mk({ check: async () => { throw new Error('x'); } });
+    check('photos up: never throws', (await S.syncPhotosUp([R(H2)], t.deps)).ok === false);
+
+    // down: fetch what this disk lacks, keep only what hashes right
+    const stored = [];
+    const down = await S.fetchPhotosDown([R(H1), R(H2), R(H3), R(H3)], {
+      has: async (ref) => ref === R(H1),
+      fetch: async (h) => (h === H3 ? { ok: false, status: 404, missing: true } : { ok: true, blob: { h } }),
+      store: async (blob, h) => { stored.push(h); return R(h); },
+    });
+    check('photos down: fetches only what is missing here', down.fetched === 1 && stored.join() === H2);
+    check('photos down: a photo the hub lacks is reported, not stored', down.missing.join() === R(H3));
+    const bad = await S.fetchPhotosDown([R(H2)], { has: async () => false, fetch: async () => ({ ok: true, blob: {} }), store: async () => null });
+    check('photos down: bytes that don\'t match the hash are refused', bad.missing.length === 1 && bad.fetched === 0);
+
+    // a template that came down without all its photos
+    const mineT = { id: 'x', savedAt: T0 }, newer = { id: 'x', savedAt: T0 + H };
+    eq('takeCopy: not here → kept, even with photos missing', S.takeCopy(null, newer, 2), 'add');
+    eq('takeCopy: newer, every photo here → replace', S.takeCopy(mineT, newer, 0), 'replace');
+    eq('takeCopy: newer but photos missing → hold (never a broken copy over a good one)', S.takeCopy(mineT, newer, 1), 'hold');
+    eq('takeCopy: not newer → skip', S.takeCopy(newer, mineT, 0), 'skip');
+    check('cloudState: photos that didn\'t come down are named', /its photos couldn’t be fetched/.test(S.cloudState({ signedIn: true, mins: 300 }, { failed: [], pullFailed: [{ id: 'x', name: 'X', why: 'photos' }] }, null).tip));
+  }
+
   // cloudState — a template that didn't come down is said, with Retry
   {
     const si = { signedIn: true, email: 'donald@x', soon: false, mins: 300, lapsed: null };
@@ -645,6 +702,31 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     check('getDoc: with detail, the status', gd && gd.ok === false && gd.status === 502);
     respond = () => ({ status: 200, body: '{"doc":null}' });
     check('getDoc: with detail, an empty answer is "missing"', (await RCloud.getDoc('poster', 'tpl:x', { detail: true })).missing === true);
+
+    // the photo endpoint (REALITYApp /api/studio/photos)
+    const HX = 'd'.repeat(64);
+    let seen = [];
+    respond = (url, init) => { seen.push([init.method, url.replace(/^https:\/\/app\.realitydn\.com/, ''), init.body]); return { status: 200, body: JSON.stringify({ missing: JSON.parse(init.body).hashes.filter((h) => h === HX) }) }; };
+    const many = Array.from({ length: 501 }, (_, i) => i.toString(16).padStart(64, '0'));
+    const ck = await RCloud.checkPhotos(many.concat([HX, 'not-a-hash']));
+    check('checkPhotos: batches of 500, bad hashes dropped', seen.length === 2 && JSON.parse(seen[0][2]).hashes.length === 500 && JSON.parse(seen[1][2]).hashes.length === 2);
+    check('checkPhotos: → the missing ones', ck.ok && ck.missing.join() === HX && seen[0][1] === '/api/studio/photos/check' && seen[0][0] === 'POST');
+    respond = () => ({ status: 404, body: '' });
+    const ab = await RCloud.checkPhotos([HX]);
+    check('checkPhotos: 404 → absent (an app without the endpoint)', !ab.ok && ab.absent);
+    respond = () => ({ status: 503, body: '' });
+    check('checkPhotos: 503 (no R2) → absent', (await RCloud.checkPhotos([HX])).absent);
+    respond = () => ({ status: 500, body: '' });
+    check('checkPhotos: 500 → a failure, not absent', !(await RCloud.checkPhotos([HX])).absent);
+    seen = [];
+    respond = (url, init) => { seen.push([init.method, url, init.headers['Content-Type'], init.headers.Authorization]); return { status: 200, body: JSON.stringify({ ok: true, hash: HX, bytes: 3, type: 'image/jpeg' }) }; };
+    const pp = await RCloud.putPhoto(HX, { size: 3, type: 'image/jpeg' });
+    check('putPhoto: PUT /api/studio/photos/{hash}, the image type, the token', pp.ok && seen[0][0] === 'PUT' && /\/api\/studio\/photos\/d{64}$/.test(seen[0][1]) && seen[0][2] === 'image/jpeg' && seen[0][3] === 'Bearer t6');
+    respond = () => ({ status: 400, body: '{"error":"hash mismatch"}' });
+    check('putPhoto: a refusal says its status', (await RCloud.putPhoto(HX, { size: 3, type: 'image/jpeg' })).status === 400);
+    check('putPhoto: a bad hash is never sent', (await RCloud.putPhoto('nope', { size: 3 })).ok === false);
+    respond = () => ({ status: 404, body: '' });
+    check('getPhoto: 404 → missing', (await RCloud.getPhoto(HX)).missing === true);
   } finally {
     globalThis.window = prevWindow; globalThis.localStorage = prevLS; globalThis.fetch = prevFetch;
   }

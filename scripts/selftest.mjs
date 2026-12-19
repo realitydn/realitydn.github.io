@@ -41,7 +41,7 @@ import {
   weeklyIds,
 } from '../src/data/cal-feed.js';
 import { eventCategory, categoryOf, isNeutralCategory, isDealEvent, normalizeCategory } from '../src/data/event-category.js';
-import { seriesNext, alsoComingUp } from '../src/data/overlay-related.js';
+import { seriesNext, alsoComingUp, seriesLinks } from '../src/data/overlay-related.js';
 
 let passed = 0;
 const failures = [];
@@ -348,12 +348,29 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   eq('alsoComingUp: never another kind', alsoComingUp(evs, me).some((e) => e.category === 'social'), false);
   eq('alsoComingUp: no list for an uncategorised event', alsoComingUp(evs, { id: 'o', startsAt: at(7), title_en: 'Mystery', category: 'other' }).length, 0);
   eq('alsoComingUp: empty feed', alsoComingUp([], me).length, 0);
+  // seriesLinks (19.12.26): the series' app page, and its parent's when the feed sends one.
+  const SU = 'https://app.realitydn.com/series/karaoke';
+  const k = (id, d, title, extra = {}) => ({ id, seriesId: 'S-k', seriesUrl: SU, startsAt: at(d), title_en: title, title_vi: 'Karaoke!', ...extra });
+  const ks = [k('k1', 3, 'Ho Ho Ho-Ke! - Christmas Karaoke'), k('k2', 10, 'Karaoke!'), k('k3', 17, 'Karaoke!')];
+  eq('seriesLinks: name is the title its dates carry most, not a themed date', seriesLinks(ks, ks[0], 'EN').series.name, 'Karaoke!');
+  eq('seriesLinks: links the seriesUrl', seriesLinks(ks, ks[0], 'EN').series.url, SU);
+  eq('seriesLinks: VN reads title_vi', seriesLinks(ks, ks[0], 'VN').series.name, 'Karaoke!');
+  eq('seriesLinks: no parent fields = no parent', seriesLinks(ks, ks[1], 'EN').parent, null);
+  eq('seriesLinks: the feed series title wins when sent', seriesLinks(ks, { ...ks[0], seriesTitle: 'Karaoke Night' }, 'EN').series.name, 'Karaoke Night');
+  const withParent = { ...ks[1], parentSeriesTitle: 'Reality Hits', parentSeriesUrl: 'https://app.realitydn.com/series/reality-hits' };
+  eq('seriesLinks: parent when both fields are sent', JSON.stringify(seriesLinks(ks, withParent, 'EN').parent), JSON.stringify({ name: 'Reality Hits', url: 'https://app.realitydn.com/series/reality-hits' }));
+  eq('seriesLinks: null parent fields = no parent', seriesLinks(ks, { ...ks[1], parentSeriesTitle: null, parentSeriesUrl: null }, 'EN').parent, null);
+  eq('seriesLinks: a parent URL with no name is skipped', seriesLinks(ks, { ...ks[1], parentSeriesUrl: 'https://app.realitydn.com/series/x' }, 'EN').parent, null);
+  eq('seriesLinks: none without a seriesUrl', seriesLinks(evs, me, 'EN'), null);
+  eq('seriesLinks: none for a one-off', seriesLinks(evs, evs[7], 'EN'), null);
+  eq('seriesLinks: a non-URL seriesUrl is ignored', seriesLinks(ks, { ...ks[1], seriesUrl: 'javascript:alert(1)' }, 'EN'), null);
   for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
-    for (const k of ['readMore', 'readLess', 'nextDates', 'moreDates', 'alsoComingUp', 'appKicker', 'appFacts', 'openApp']) {
+    for (const k of ['readMore', 'readLess', 'nextDates', 'moreDates', 'alsoComingUp', 'partOf', 'appKicker', 'appFacts', 'openApp']) {
       const v = cfStr(code)[k];
       check(`cfStr ${code}.${k} is its own string`, typeof v === 'string' && v.trim() !== '' && v !== cfStr('EN')[k]);
     }
     check(`cfStr ${code}.appFacts carries {n}`, cfStr(code).appFacts.includes('{n}'));
+    check(`cfStr ${code}.partOf carries {series}`, cfStr(code).partOf.includes('{series}'));
   }
   check('cfStr EN.appFacts carries {n}', cfStr('EN').appFacts.includes('{n}'));
 }

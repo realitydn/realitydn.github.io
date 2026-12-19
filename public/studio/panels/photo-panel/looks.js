@@ -10,8 +10,19 @@
    the strip teachable to somebody who has never heard of a riso. Keep them in
    step with the card if it revs. */
 const TREATS = [
+  /* the riso voice (19.12.26) — texture from the picture, colour from tone.
+     Newsprint is the default for a new photo. */
+  {v:'news',l:'Newsprint',tag:'big soft dots over the sharp picture',
+   best:'Almost anything — faces, crowds, rooms. The dots follow the light; the key ink keeps the detail sharp on top.',
+   avoid:'It prints tiny — under a few centimetres the big dots have nothing to say.'},
+  {v:'dotline',l:'Dot + line',tag:'colour dots and an ink drawing',
+   best:'Portraits, objects and buildings with clear edges — anything that should read like a drawn comic panel.',
+   avoid:'Soft, edgeless light — the line has nothing to trace and the shadows fill solid.'},
+  {v:'cut',l:'Cut',tag:'painted flat, a few steps an ink',
+   best:'Bold shapes, architecture, landscapes — big masses that survive being flattened.',
+   avoid:'Faces that must stay recognisable at a small size — the flattening paints features away.'},
   {v:'separation',l:'Press',tag:'real separation · the press',
-   best:'Anything. This is what the machine does — start here and reach for the others when you want a specific effect.',
+   best:'A faithful riso of the photo, with the machine\'s grain, drift and wear when you want them.',
    avoid:'You want one flat graphic move rather than a photograph.'},
   {v:'duotone',l:'Duotone',tag:'two-colour tint',
    best:'Faces, portraits, anything that has to stay readable.',
@@ -123,7 +134,12 @@ const GRAIN_CHARACTERS = [
 /* recommended defaults applied when a treatment is chosen — each looks good out of the box.
    cutout, posterize, spot, mosaic and photocopy render byte-identically on day and night:
    by design — press treatments print on cream stock whichever theme the poster is. */
+const VOICE_TREATS = { news:1, dotline:1, cut:1 };
 const TREAT_PRESETS = {
+  /* the riso voice: colour Infrared, the lab's dials (riso-press.js VOICE_DEFAULTS) */
+  news:       { contrast:1, brightness:0, ramp:'infra', nwCell:8, nwSoft:7, nwUnder:0.4, nwSplit:0, nwDots:'follow', nwKey:'sharp', nwUnderSrc:'ink' },
+  dotline:    { contrast:1, brightness:0, ramp:'infra', dlCell:14, dlSoft:9, dlLine:1.3, dlDetail:14, dlClean:5, dlShadow:0.2, dlDots:'tone' },
+  cut:        { contrast:1, brightness:0, ramp:'infra', ctFlat:7, ctSteps:2, ctEdges:0.45, ctCell:6, ctBetween:'dot' },
   /* the press: null = the paper decides (inks: accent + partner, night adds
      the black plate first; stock: cream on either theme; GCR / ink limit:
      day 0.2 / 2.2, night 0.12 / 2.8). See riso-press.js DEFAULTS. */
@@ -257,4 +273,4 @@ const TREAT_LOOKS = {
    the strip on a photo that already uses one, so those posters stay editable. */
 const RETIRED_TREATS = { edges:1, contour:1 };
 
-export { TREATS, PRESS_BLENDS, FINISH_NEUTRAL, FINISH_LOOKS, GRAIN_CHARACTERS, TREAT_PRESETS, TREAT_LOOKS, RETIRED_TREATS };
+export { TREATS, VOICE_TREATS, PRESS_BLENDS, FINISH_NEUTRAL, FINISH_LOOKS, GRAIN_CHARACTERS, TREAT_PRESETS, TREAT_LOOKS, RETIRED_TREATS };

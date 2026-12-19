@@ -79,6 +79,9 @@ function sepResolved(el, inkKey, theme){
    switch treatments, so they must be reachable from every one of them. */
 function pressResolved(el, t, inkKey, theme){
   if(!t || t==='none') return null;
+  /* the riso voice prints its own way (riso-press voiceRender): no drum
+     physics, no proof — the press folds don't apply */
+  if(t==='news' || t==='dotline' || t==='cut') return null;
   if(t==='separation') return sepResolved(el, inkKey, theme);
   const RP = window.RISO && window.RISO.press; if(!RP || !window.RISO.platesFor) return null;
   const paper = theme==='night' ? 'night' : 'day';

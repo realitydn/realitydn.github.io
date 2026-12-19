@@ -325,7 +325,12 @@ function risoOpts(el, docAccent){
     pitch:el.pitch, grainPitch:el.grainPitch, levels:el.levels, sepGCR:el.sepGCR, sepBoost:el.sepBoost, tac:el.tac,
     gain:el.gain, linear:el.linear, drift:el.drift, skew:el.skew, stretch:el.stretch, drumStreak:el.drumStreak,
     drumBand:el.drumBand, starve:el.starve, wet:el.wet, pull:el.pull, pressRun:el.pressRun,
-    proofPlate:el.proofPlate, proofGrey:el.proofGrey, saturation:el.saturation, sep:el.sep
+    proofPlate:el.proofPlate, proofGrey:el.proofGrey, saturation:el.saturation, sep:el.sep,
+    /* the riso voice (19.12.26) — Newsprint / Dot + line / Cut and their Colour */
+    ramp:el.ramp, nwCell:el.nwCell, nwSoft:el.nwSoft, nwUnder:el.nwUnder, nwSplit:el.nwSplit, nwDots:el.nwDots,
+    nwKey:el.nwKey, nwUnderSrc:el.nwUnderSrc, dlCell:el.dlCell, dlSoft:el.dlSoft, dlLine:el.dlLine, dlDetail:el.dlDetail,
+    dlClean:el.dlClean, dlShadow:el.dlShadow, dlDots:el.dlDots, ctFlat:el.ctFlat, ctSteps:el.ctSteps, ctEdges:el.ctEdges,
+    ctCell:el.ctCell, ctBetween:el.ctBetween
   };
 }
 

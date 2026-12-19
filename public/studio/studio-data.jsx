@@ -383,7 +383,13 @@ const DEFAULTS = {
              amp:10, gap:null, cap:'round', tickLen:10, tickDir:'both', term:'none', termAt:'end',
              termScale:1, dotSize:null, opacity:1, color:'fg' } },
   burst:   { w:450, h:450, props:{ fill:'fg', rays:16, hub:0, hubFill:'paper', spin:0, opacity:1, color:'fg' } },
-  photo:   { w:765, h:900, props:{ treatment:'separation', sample:'spotlight', src:null,
+  /* a new photo prints in the riso voice — Newsprint, Colour Infrared, Key Sharp
+     (19.12.26); Press is still a treatment, no longer the default */
+  photo:   { w:765, h:900, props:{ treatment:'news', sample:'spotlight', src:null,
+             ramp:'infra', nwCell:8, nwSoft:7, nwUnder:0.4, nwSplit:0, nwDots:'follow', nwKey:'sharp', nwUnderSrc:'ink',
+             dlCell:14, dlSoft:9, dlLine:1.3, dlDetail:14, dlClean:5, dlShadow:0.2, dlDots:'tone',
+             ctFlat:7, ctSteps:2, ctEdges:0.45, ctCell:6, ctBetween:'dot',
+             moveColour:'auto', stripeCount:26, stripeLevel:0.4, insetX:0.03, insetY:-0.08, insetSize:0.34, insetZoom:1.35,
              /* the press (riso-press.js) — null = the paper decides; see
                 the engine's RENDER_DEFAULTS for what each one means */
              inks:null, stock:null, opaque:null, invertSource:false, screen:'fm', sepShape:'chain', pitch:9, grainPitch:0.5, levels:0,
@@ -391,7 +397,7 @@ const DEFAULTS = {
              drift:0, driftSeed:7, skew:0, stretch:0, duo:true, drumBand:0, bandPeriod:90, drumStreak:0, starve:0, wet:0.25,
              pull:0, pressRun:true, fountainTo:null, fountainPlate:1, fountainAngle:0, fountainSoft:1, proofPlate:null, proofGrey:false,
              sep:false, copyEdge:0.45, copyHollow:0.35, copySatellites:0.3, copyDrum:0.06, copyDrumPeriod:150, nightPlate:1,
-             followAccent:true, ink:'pink', ink2:null, contrast:1.08, brightness:0, dot:9, bands:4, threshold:0.52,
+             followAccent:true, ink:'pink', ink2:null, contrast:1, brightness:0, dot:9, bands:4, threshold:0.52,
              softness:0.12, angle:47, balance:0.5, shadowTint:0.18, invert:false, spread:1.25,
              shape:'circle', split:0.16, offset:13, frame:false, surface:'none', color:'fg',
              inkMode:'single', gradMode:'tone', gradAngle:90, gradA:null, gradB:null, screenOffset:30,

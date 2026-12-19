@@ -973,6 +973,22 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
 .ev-dlg-name:focus { outline: none; }
 /* Row keys at the 12px floor here, like every other label on this ticket. */
 .ev-dlg-rows .tkt-row dt { font-size: 12px; }
+/* The series row (19.12.26): one more ruled row under the facts, snug to
+   them (cancels the column gap) — the series' app page, and its parent's. */
+.ev-dlg-series {
+  display: flex; align-items: baseline; gap: 12px;
+  margin: -18px 0 0; padding: 12px 0; border-top: 1.5px solid var(--ticket-hairline);
+  font-family: var(--grotesk); font-size: 14px; line-height: 1.45; color: var(--ticket-fg);
+}
+.ev-dlg-series-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Inline links, their hit area padded into the row's own 12px (touch floor). */
+.ev-dlg-series a {
+  padding-block: 12px;
+  font-weight: 500; color: var(--ticket-fg);
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
+.ev-dlg-series a:hover { text-decoration-thickness: 2px; }
+.ev-dlg-series-go { font-family: var(--mont); font-weight: 700; font-size: 16px; color: var(--ticket-dim); }
 .ev-dlg-story { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ev-dlg-desc {
   margin: 0; font-family: var(--grotesk); font-size: 15px; line-height: 1.6; color: var(--ticket-fg);

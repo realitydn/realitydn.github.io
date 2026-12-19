@@ -13,7 +13,7 @@ import {
 } from '../data/feed-helpers';
 import { fmtDayDate, fmtDM, catLabel, ticketLabel, costLabel, cfStr, weekdayName, weeklyIds } from '../data/cal-feed';
 import { categoryOf } from '../data/event-category';
-import { seriesNext, alsoComingUp } from '../data/overlay-related';
+import { seriesNext, alsoComingUp, seriesLinks } from '../data/overlay-related';
 import { LogoBox } from './Ticket';
 import { RsvpBar } from './RsvpNote';
 import useDialog from '../hooks/useDialog';
@@ -69,15 +69,53 @@ function weekdayOf(iso, lang) {
 }
 
 function appHref(ev, medium) {
-  const base = ev.sourceUrl || `${APP_BASE}/events/${ev.id}`;
+  return withUtm(ev.sourceUrl || `${APP_BASE}/events/${ev.id}`, medium);
+}
+
+function withUtm(url, medium) {
   try {
-    const u = new URL(base);
+    const u = new URL(url);
     u.searchParams.set('utm_source', 'website');
     u.searchParams.set('utm_medium', medium);
     return u.toString();
   } catch {
-    return base;
+    return url;
   }
+}
+
+// The series row: "Part of <series> →", or "<series> · <parent> →" when the
+// series sits under a parent. Each name links to its own app page, opened the
+// way every other app link on the site opens (new tab, utm-tagged).
+function SeriesRow({ links, lang }) {
+  const { series, parent } = links;
+  const link = (s, medium) => (
+    <a href={withUtm(s.url, medium)} target="_blank" rel="noreferrer">{s.name}</a>
+  );
+  let body;
+  if (parent) {
+    body = (
+      <>
+        {link(series, 'event_overlay_series')}
+        {' · '}
+        {link(parent, 'event_overlay_parent_series')}
+      </>
+    );
+  } else {
+    const [before, after = ''] = cfStr(lang).partOf.split('{series}');
+    body = (
+      <>
+        {before}
+        {link(series, 'event_overlay_series')}
+        {after}
+      </>
+    );
+  }
+  return (
+    <p className="ev-dlg-series">
+      <span className="ev-dlg-series-t">{body}</span>
+      <span className="ev-dlg-series-go" aria-hidden="true">→</span>
+    </p>
+  );
 }
 
 function isPlainClick(e) {
@@ -198,6 +236,7 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
     ? `${C.everyWeekday.replace('{weekday}', weekdayName(ev.startsAt, lang))} · ${CF.nextDates}`
     : CF.moreDates;
   const also = alsoComingUp(all, ev);
+  const series = seriesLinks(all, ev, lang);
   const upcoming = all.length;
 
   const swapTo = (e, to) => {
@@ -285,6 +324,10 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
                 <dd>{costLabel(ev, lang)}</dd>
               </div>
             </dl>
+
+            {/* The series' own page (and its parent's): one more ruled row
+                under the facts, not a section of its own. */}
+            {series && <SeriesRow links={series} lang={lang} />}
 
             {desc && (
               <div className="ev-dlg-story">

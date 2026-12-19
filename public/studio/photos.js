@@ -13,10 +13,11 @@
    instead of ~1 MB.
 
    Anything that leaves for a reader that only knows inline photos gets
-   them back inline (inlineDoc): the cloud mirror (re-cut to 860 px, as
-   before — see studio-store.js slimDocForCloud) and the template export
-   file (full size). So the hub and old builds see exactly what they
-   always saw.
+   them back inline (inlineDoc): the template export file (full size),
+   and the cloud mirror when the hub can't take photos by hash (re-cut to
+   860 px — studio-store.js slimDocForCloud). Since 19.12.26 the cloud
+   mirror normally sends each photo once, by hash, and keeps the refs
+   (studio-store.js docForCloud / hydrateDoc).
    ============================================================ */
 import { makeBlobStore, isRef, isInline } from '../studio-shared/blobs.js';
 import { processImageFile } from '../studio-shared/image-intake.jsx';

@@ -21,6 +21,7 @@
    Hub endpoints (live, dormant → 503 until the secret is set):
      POST {HUB}/api/studio/token         (first-party, via popup)
      GET/PUT {HUB}/api/studio/documents
+     PUT/GET {HUB}/api/studio/photos/{sha256}, POST …/photos/check
      POST {HUB}/api/events/{id}/posters
      GET  {HUB}/api/feed/v1/events.json
    Sign-in popup: {HUB}/studio-auth  (postMessage 'reality-studio-token').
@@ -52,6 +53,19 @@ function createCloud() {
   function uploadBudgetMs(bytes) {
     var n = Math.max(0, Number(bytes) || 0);
     return Math.min(UPLOAD_MAX_MS, Math.round(UPLOAD_BASE_MS + (n / UPLOAD_FLOOR_BPS) * 1000));
+  }
+  // A download's budget, the same way at 8 KB/s. getDoc used to have the flat
+  // 20s, so a 1–3 MB template (photos inline) on the venue's line timed out and
+  // cloudPull skipped it without a word — the other machine never got it. The
+  // hub's metadata list says how big each doc is (`bytes`); a caller that
+  // doesn't know passes nothing and gets DOWNLOAD_UNKNOWN_BYTES' worth.
+  // 1 MB → ~170s, 2 MB → ~295s, anything bigger → 5 min.
+  var DOWNLOAD_FLOOR_BPS = 8000;
+  var DOWNLOAD_UNKNOWN_BYTES = 2000000;
+  function downloadBudgetMs(bytes) {
+    var n = Number(bytes);
+    if (!(n >= 0)) n = DOWNLOAD_UNKNOWN_BYTES;
+    return Math.min(UPLOAD_MAX_MS, Math.round(UPLOAD_BASE_MS + (n / DOWNLOAD_FLOOR_BPS) * 1000));
   }
   // studio_documents' per-doc cap: MAX_JSON_BYTES in REALITYApp
   // src/lib/studio-documents.ts, measured on the doc's json string. Keep in step.
@@ -231,6 +245,13 @@ function createCloud() {
           console.info(LOG, method, path, '→ 401 for an older token; keeping the newer sign-in');
         }
       }
+      if (opts.raw && res.ok) {
+        // binary body (a photo): hand back the Blob, never parse it
+        return res.blob().then(function (blob) {
+          done();
+          return { ok: true, status: res.status, json: null, text: '', blob: blob };
+        });
+      }
       return res.text().then(function (text) {
         var json = null;
         try { json = text ? JSON.parse(text) : null; } catch (e) {}
@@ -308,13 +329,31 @@ function createCloud() {
   // getDoc(studio, docId) → { studio, doc_id, title, json, updated_at } | null.
   // The hub wraps its responses: GET one → { doc }, GET list → { docs } — read
   // those first (the old .document/.documents keys never existed server-side).
-  function getDoc(studio, docId) {
-    if (!isSignedIn()) { return Promise.resolve(null); }
+  // opts (all optional):
+  //   bytes     — the doc's size from the metadata list; sets the time budget
+  //               (downloadBudgetMs). Without it the call gets the flat 20s —
+  //               fine for Schedule's small docs — unless opts.big is set.
+  //   big       — size unknown but maybe large: downloadBudgetMs's default.
+  //   timeoutMs — an explicit budget, overriding both.
+  //   detail    — a failure resolves { ok:false, status, timedOut?, missing? }
+  //               instead of null, so the caller can say why (a 404 or an
+  //               empty answer is { ok:false, status, missing:true }).
+  function getDoc(studio, docId, opts) {
+    opts = opts || {};
+    var detail = !!opts.detail;
+    if (!isSignedIn()) { return Promise.resolve(detail ? { ok: false, status: 401, signedOut: true } : null); }
     var qs = '?studio=' + encodeURIComponent(studio) + '&doc_id=' + encodeURIComponent(docId);
-    return call('GET', '/api/studio/documents' + qs).then(function (r) {
-      if (!r || !r.ok || !r.json) return null;
+    var limitMs = opts.timeoutMs
+      || (opts.bytes != null ? downloadBudgetMs(opts.bytes) : (opts.big ? downloadBudgetMs() : 0))
+      || undefined;
+    return call('GET', '/api/studio/documents' + qs, { timeoutMs: limitMs, detail: detail }).then(function (r) {
+      if (!r || !r.ok || !r.json) {
+        if (!detail) return null;
+        if (!r) return { ok: false, status: 0 };
+        return { ok: false, status: r.status, timedOut: !!r.timedOut, signedOut: r.status === 401, missing: r.ok || r.status === 404 };
+      }
       var doc = ('doc' in r.json) ? r.json.doc : (r.json.document || r.json);
-      if (!doc) return null;
+      if (!doc) return detail ? { ok: false, status: r.status, missing: true } : null;
       // normalise the store's updated_at → the updatedAt callers compare on
       if (doc.updatedAt == null && doc.updated_at != null) doc.updatedAt = doc.updated_at;
       return doc;
@@ -396,6 +435,90 @@ function createCloud() {
     return call('DELETE', '/api/studio/documents' + qs).then(function (r) {
       return !!(r && r.ok);
     });
+  }
+
+  /* ---- photos by hash (19.12.26) ----------------------------------------- */
+  // Each photo goes up ONCE, under the SHA-256 of its bytes — the same hash as
+  // the Studio's local 'ref:sha256:<hex>' refs — so a doc can carry refs and
+  // weigh kilobytes instead of embedding every photo inline (1–3.7 MB each,
+  // re-sent on every edit). REALITYApp's /api/studio/photos:
+  //   PUT  /api/studio/photos/{hash}   raw bytes, Content-Type image/* → 200
+  //        { ok, hash, bytes, type }; idempotent. 400 hash mismatch, 413 over
+  //        10 MB, 415 bad type, 503 no R2.
+  //   GET  /api/studio/photos/{hash}   → the bytes; 404 if missing.
+  //   POST /api/studio/photos/check    { hashes:[≤500] } → { missing:[...] }
+  // A hub without the endpoint answers 404/405 (or 503 with no R2): `absent`,
+  // and the Studio sends that doc the old way (photos inline).
+  var PHOTO_CHECK_MAX = 500;
+  var HASH_RE = /^[0-9a-f]{64}$/;
+  function photoAbsent(status) { return status === 404 || status === 405 || status === 503; }
+
+  // checkPhotos(hashes) → { ok:true, missing:[...] }
+  //                     | { ok:false, status, absent?, timedOut?, signedOut? }
+  // Batches of 500; the first batch that fails ends it.
+  function checkPhotos(hashes) {
+    if (!isSignedIn()) { return Promise.resolve({ ok: false, status: 401, signedOut: true }); }
+    var all = (hashes || []).filter(function (h) { return HASH_RE.test(h); });
+    var batches = [];
+    for (var i = 0; i < all.length; i += PHOTO_CHECK_MAX) batches.push(all.slice(i, i + PHOTO_CHECK_MAX));
+    if (!batches.length) batches.push([]);   // still asks: an empty check is how presence is probed
+    var missing = [];
+    var chain = Promise.resolve(null);
+    batches.forEach(function (b) {
+      chain = chain.then(function (fail) {
+        if (fail) return fail;
+        return call('POST', '/api/studio/photos/check', {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hashes: b }),
+          detail: true,
+        }).then(function (r) {
+          if (!r || !r.ok || !r.json || !Array.isArray(r.json.missing)) {
+            var st = r ? r.status : 0;
+            return { ok: false, status: st, absent: photoAbsent(st), timedOut: !!(r && r.timedOut), signedOut: st === 401 };
+          }
+          r.json.missing.forEach(function (h) { if (HASH_RE.test(h)) missing.push(h); });
+          return null;
+        });
+      });
+    });
+    return chain.then(function (fail) { return fail || { ok: true, missing: missing }; });
+  }
+
+  // putPhoto(hash, blob) → { ok:true, hash, bytes, type }
+  //                      | { ok:false, status, absent?, tooBig?, timedOut?, signedOut? }
+  // Time budget from the blob's size (uploadBudgetMs), like every upload.
+  function putPhoto(hash, blob) {
+    if (!isSignedIn()) { return Promise.resolve({ ok: false, status: 401, signedOut: true }); }
+    if (!HASH_RE.test(hash || '') || !blob) { return Promise.resolve({ ok: false, status: 0, error: 'nothing to send' }); }
+    return call('PUT', '/api/studio/photos/' + hash, {
+      headers: { 'Content-Type': blob.type || 'application/octet-stream' },
+      body: blob,
+      timeoutMs: uploadBudgetMs(blob.size),
+      detail: true,
+    }).then(function (r) {
+      if (!r || !r.ok) {
+        var st = r ? r.status : 0;
+        console.info(LOG, 'putPhoto', hash.slice(0, 12), '→', r ? (r.timedOut ? 'timed out' : st) : 'no-response');
+        return { ok: false, status: st, absent: photoAbsent(st), tooBig: st === 413, timedOut: !!(r && r.timedOut), signedOut: st === 401 };
+      }
+      return Object.assign({ ok: true, hash: hash }, r.json || {});
+    });
+  }
+
+  // getPhoto(hash, opts) → { ok:true, blob } | { ok:false, status, missing?, timedOut? }
+  // opts.bytes sets the time budget (downloadBudgetMs); unknown → its default.
+  function getPhoto(hash, opts) {
+    if (!isSignedIn()) { return Promise.resolve({ ok: false, status: 401, signedOut: true }); }
+    if (!HASH_RE.test(hash || '')) { return Promise.resolve({ ok: false, status: 0 }); }
+    var bytes = opts && opts.bytes != null ? opts.bytes : undefined;
+    return call('GET', '/api/studio/photos/' + hash, { raw: true, detail: true, timeoutMs: downloadBudgetMs(bytes) })
+      .then(function (r) {
+        if (!r || !r.ok || !r.blob) {
+          var st = r ? r.status : 0;
+          return { ok: false, status: st, missing: st === 404, timedOut: !!(r && r.timedOut) };
+        }
+        return { ok: true, blob: r.blob };
+      });
   }
 
   /* ---- poster write-back ------------------------------------------------- */
@@ -582,6 +705,11 @@ function createCloud() {
     putDigestCover: putDigestCover,
     optimizeImage: optimizeImage,
     fetchFeed: fetchFeed,
+    uploadBudgetMs: uploadBudgetMs,
+    downloadBudgetMs: downloadBudgetMs,
+    checkPhotos: checkPhotos,
+    putPhoto: putPhoto,
+    getPhoto: getPhoto,
   };
 }
 

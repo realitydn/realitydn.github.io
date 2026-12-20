@@ -72,6 +72,10 @@ CATEGORIES = [
     (r'(?i)^Friday Write Together|Photo Meetup at REALITY', A),
     (r'(?i)^From Fear to Confidence|^Men.s Sharing ?Circle|^The Nervous System', W),
     (r'(?i)^kindred strangers', S),
+    # added 17.12.26
+    (r'(?i)^Emotions . Stop Managing|^From Non-Duality to Duality', W),
+    (r'(?i)^Eurovision: A Geopolitical History', L),
+    (r'(?i)^Song Circle', M),
     (r'(?i)Party|Birthday|Anniversary|Sendoff|Hasta La Vista', P),
 ]
 

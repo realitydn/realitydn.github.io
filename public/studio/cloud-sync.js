@@ -59,7 +59,9 @@ function tplIdOf(d){
                from elsewhere, maybe only a late push. Fetched once to see.
    Everything else is in step; a template with no record yet is ADOPTED at
    the listed time, so the next pull has something to compare against.
-   Newest first, like the listing. → { fetch:[{id, docId, at, why}], adopt:{id:at} } */
+   Newest first, like the listing. Each row carries the listing's `bytes` (the
+   download's time budget, cloud.js downloadBudgetMs) and `name` (the topbar's,
+   if it can't be fetched). → { fetch:[{id, docId, at, why, bytes?, name}], adopt:{id:at} } */
 function planPull(docs, local, synced){
   const have = {};
   (local||[]).forEach(t=>{ if(t && t.id) have[t.id] = t; });
@@ -69,7 +71,9 @@ function planPull(docs, local, synced){
     const id = tplIdOf(d);
     if(!id) return;
     const at = listedAt(d), t = have[id];
-    const row = { id, docId:'tpl:'+id, at };
+    const row = { id, docId:'tpl:'+id, at, name: (t && t.name) || d.title || '' };
+    const bytes = +d.bytes;
+    if(bytes >= 0 && d.bytes != null) row.bytes = bytes;
     if(!t){ fetch.push(Object.assign(row, { why:'missing' })); return; }
     const last = synced[id];   // a number, or no record (anything else counts as none)
     if(typeof last==='number'){ if(at > last) fetch.push(Object.assign(row, { why:'changed' })); return; }
@@ -166,10 +170,18 @@ function draftIsNewer(remoteDoc, remoteUpdatedAt, localAt){
         found the hub's draft OLDER than this one (ahead) — an edit made
         while signed out, or a push that never landed — and that goes up.
    `at` is when the poster on screen was last edited — the boot record's time,
-   then every edit's — and goes up inside the draft as its savedAt. */
+   then every edit's — and goes up inside the draft as its savedAt.
+   And ONE push at a time (19.12.26). Every edit used to send the whole draft
+   2s later whether or not the last one had landed; at the venue's ~40 KB/s a
+   1.35 MB draft takes ~35s, so four edits in half a minute were four uploads
+   queueing on the line, landing one by one for two minutes. While a push is
+   in flight (`sending`) edits only mark the draft dirty; when it lands, done()
+   says whether to send again — once, with the latest doc. A push that failed
+   isn't re-sent by itself (that would loop on a dead line): the next edit or
+   Retry sends it. */
 function makeDraftGate(bootAt){
   const g = {
-    ready: false, dirty: false, at: +bootAt || 0,
+    ready: false, dirty: false, sending: false, at: +bootAt || 0,
     skip: 1,                                   // the first doc the hook sees is the boot doc
     changed(now){                              // the doc changed; true if that was an edit
       if(g.skip > 0){ g.skip--; return false; }
@@ -180,10 +192,111 @@ function makeDraftGate(bootAt){
     adopt(at){ g.dirty = false; g.skip = 1; g.at = +at || g.at; },   // loading the hub's draft
     keepLocal(){ g.dirty = false; },           // "Load it?" cancelled
     ahead(){ g.dirty = true; },                // the hub's draft is older than this one
-    take(){ if(!g.ready || !g.dirty) return false; g.dirty = false; return true; },
+    take(){ if(!g.ready || !g.dirty || g.sending) return false; g.dirty = false; g.sending = true; return true; },
     failed(){ g.dirty = true; },               // a push that didn't land goes again
+    done(ok){                                  // the push in flight finished; true = send again now
+      g.sending = false;
+      if(!ok){ g.dirty = true; return false; }
+      return g.dirty && g.ready;
+    },
   };
   return g;
+}
+
+/* Back on the tab (visible or focused): is it time to look at the hub again?
+   Signed in, and nothing looked in the last RETURN_PULL_MS — switching
+   windows every few seconds mustn't mean a listing each time. */
+const RETURN_PULL_MS = 2 * 60000;
+function shouldPullOnReturn(signedIn, lastAt, now){
+  if(!signedIn) return false;
+  return !(+lastAt) || (+now - +lastAt) >= RETURN_PULL_MS;
+}
+
+/* Closing the tab: ask first while something is still going up — the draft
+   push in flight, or templates waiting or going up (issues.pushing). Closing
+   mid-upload loses that upload until the next load sends it again. */
+function warnOnLeave(gate, issues){
+  return !!((gate && gate.sending) || (issues && issues.pushing > 0));
+}
+
+/* ---- photos by hash (19.12.26) -------------------------------------------
+   A doc used to go up with every photo inline (re-cut to 860px): 1–3.7 MB,
+   re-sent whole on every edit. Now each photo goes up ONCE to the hub's
+   /api/studio/photos/{sha256} (the hash is the local ref's), and the doc goes
+   up holding its refs — kilobytes. These are the decisions; studio-store.js
+   hands them the real calls (RCloud, the blob store). */
+const hashOfRef = (ref)=> ref.slice('ref:sha256:'.length);
+const REF_RE = /^ref:sha256:[0-9a-f]{64}$/;
+
+/* After a hub says it has no photo endpoint (404/405/503 on check), don't ask
+   again for this long — every push would otherwise spend a request finding
+   out, and the old inline way is what goes up meanwhile. */
+const PHOTO_ABSENT_MS = 10 * 60000;
+
+/* Up: make sure the hub holds every photo `refs` names. `known` is a Set of
+   hashes already seen on the hub this session (skips the check entirely when
+   it covers them all). One upload at a time, each with its own time budget.
+   A photo this disk hasn't got (getBlob → null) can't be sent; the doc goes up
+   with its ref anyway, as the old way did (nothing better exists to send).
+   → { ok:true, uploaded, lost }  — send the doc with refs
+   | { ok:false, why, status, absent? } — send it the old way, inline
+   deps: { known, check(hashes) → RCloud.checkPhotos, getBlob(ref),
+           upload(hash, blob) → RCloud.putPhoto }. Never throws. */
+async function syncPhotosUp(refs, deps){
+  try{
+    const known = deps.known || new Set();
+    const hashes = Array.from(new Set((refs||[]).filter(r=>REF_RE.test(r)).map(hashOfRef)));
+    if(!hashes.length) return { ok:true, uploaded:0, lost:0 };
+    const ask = hashes.filter(h=>!known.has(h));
+    if(!ask.length) return { ok:true, uploaded:0, lost:0 };
+    const c = await deps.check(ask);
+    if(!c || !c.ok) return { ok:false, why: c && c.absent ? 'absent' : 'check', status: (c && c.status) || 0, absent: !!(c && c.absent) };
+    const missing = new Set(c.missing || []);
+    ask.forEach(h=>{ if(!missing.has(h)) known.add(h); });
+    let uploaded = 0, lost = 0;
+    for(const h of ask){
+      if(!missing.has(h)) continue;
+      let blob = null;
+      try{ blob = await deps.getBlob('ref:sha256:'+h); }catch(e){ blob = null; }
+      if(!blob){ lost++; continue; }
+      const r = await deps.upload(h, blob);
+      if(!r || !r.ok) return { ok:false, why:'upload', status: (r && r.status) || 0, absent: !!(r && r.absent) };
+      known.add(h); uploaded++;
+    }
+    return { ok:true, uploaded, lost };
+  }catch(e){ return { ok:false, why:'error', status:0 }; }
+}
+
+/* Down: bring every photo `refs` names that this disk hasn't got, checking
+   each against its hash before it is kept. → { fetched, missing:[refs] }
+   deps: { has(ref), fetch(hash) → RCloud.getPhoto, store(blob, hash) → ref|null }.
+   Never throws; a photo that can't be had is in `missing`. */
+async function fetchPhotosDown(refs, deps){
+  const out = { fetched:0, missing:[] };
+  const list = Array.from(new Set((refs||[]).filter(r=>REF_RE.test(r))));
+  for(const ref of list){
+    try{
+      if(await deps.has(ref)) continue;
+      const h = hashOfRef(ref);
+      const r = await deps.fetch(h);
+      const kept = r && r.ok && r.blob ? await deps.store(r.blob, h) : null;
+      if(kept===ref) out.fetched++; else out.missing.push(ref);
+    }catch(e){ out.missing.push(ref); }
+  }
+  return out;
+}
+
+/* A template came down; some of its photos may not have. What happens to it?
+     add     — not on this disk: keep it (photos it couldn't get show as
+               missing, and are fetched again on later pulls);
+     replace — a newer copy, every photo here: take it;
+     hold    — a newer copy missing photos: NEVER put a broken copy over a good
+               local one. Keep this disk's, fetch again next pull;
+     skip    — not newer than this disk's (isNewerCopy). */
+function takeCopy(mine, incoming, missingCount){
+  if(!mine) return 'add';
+  if(!isNewerCopy(mine, incoming)) return 'skip';
+  return missingCount > 0 ? 'hold' : 'replace';
 }
 
 /* ---- the topbar's cloud chip (panels/topbar.jsx) -------------------------
@@ -199,7 +312,12 @@ function listNames(arr){
   const n = arr.map(f=>quote(f.name));
   return n.length<=3 ? n.join(', ') : n.slice(0,3).join(', ')+' and '+(n.length-3)+' more';
 }
-const WHY_TEXT = { timeout:'it timed out', offline:'no connection', signedOut:'the hub refused the sign-in', server:'hub error' };
+const WHY_TEXT = { timeout:'it timed out', offline:'no connection', signedOut:'the hub refused the sign-in', server:'hub error',
+                   unreadable:'the cloud copy couldn’t be read', photos:'its photos couldn’t be fetched' };
+const whyList = (arr)=> Array.from(new Set(arr.map(f=>WHY_TEXT[f.why]||f.why))).join(', ');
+/* issues.pullFailed: templates the last pull wanted and couldn't bring down
+   (cloudPull used to skip those in silence — the other machine's edit just
+   never arrived). Same chip as a failed push. */
 function cloudState(auth, issues, draftIssue){
   if(auth && !auth.signedIn && auth.lapsed){
     const who = auth.lapsed.email ? ' ('+auth.lapsed.email+')' : '';
@@ -213,12 +331,18 @@ function cloudState(auth, issues, draftIssue){
   const failed = (issues && issues.failed) || [];
   const big = failed.filter(f=>f.why==='tooBig'), other = failed.filter(f=>f.why!=='tooBig');
   const draftBig = draftIssue && draftIssue.why==='tooBig';
-  if(other.length || (draftIssue && !draftBig)){
+  const down = (issues && issues.pullFailed) || [];
+  if(other.length || (draftIssue && !draftBig) || down.length){
     const parts = [];
-    if(other.length) parts.push(listNames(other)+' didn’t reach the cloud ('+Array.from(new Set(other.map(f=>WHY_TEXT[f.why]||f.why))).join(', ')+').');
+    if(other.length) parts.push(listNames(other)+' didn’t reach the cloud ('+whyList(other)+').');
     if(draftIssue && !draftBig) parts.push('The poster on screen didn’t reach the cloud ('+(WHY_TEXT[draftIssue.why]||draftIssue.why)+').');
-    return { cls:'error', label:'Sync failed', act:'retry',
-      tip: parts.join(' ')+' It’s all saved in this browser. Retry sends it again; so does the next load.' };
+    const up = parts.length;
+    if(up) parts.push('It’s all saved in this browser.');
+    if(down.length) parts.push(listNames(down)+' didn’t come down from the cloud ('+whyList(down)+'), so '+(down.length===1?'it is':'they are')+' missing or out of date here.');
+    parts.push(up && down.length ? 'Retry tries both again; so does the next load.'
+      : up ? 'Retry sends it again; so does the next load.'
+      : 'Retry fetches '+(down.length===1?'it':'them')+' again; so does the next load.');
+    return { cls:'error', label:'Sync failed', act:'retry', tip: parts.join(' ') };
   }
   if(big.length || draftBig){
     const mb = (f)=> f.bytes ? ' ('+(f.bytes/1e6).toFixed(1)+'M characters with its photos; the hub takes 5M)' : '';
@@ -239,5 +363,6 @@ function cloudState(auth, issues, draftIssue){
   return null;
 }
 
-export { PUSH_SLACK_MS, cloudState, tplStamp, listedAt, tplIdOf, planPull, isNewerCopy, keepLocalPhotos,
-         classifyPush, draftIsNewer, makeDraftGate };
+export { PUSH_SLACK_MS, RETURN_PULL_MS, cloudState, tplStamp, listedAt, tplIdOf, planPull, isNewerCopy, keepLocalPhotos,
+         classifyPush, draftIsNewer, makeDraftGate, shouldPullOnReturn, warnOnLeave,
+         PHOTO_ABSENT_MS, syncPhotosUp, fetchPhotosDown, takeCopy };

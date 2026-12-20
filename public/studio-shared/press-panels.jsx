@@ -188,7 +188,129 @@ function ProofFold({ el, update, plates, fold=true }){
 }
 
 const PressPanels = { configure };
+/* ---- THE RISO VOICE ---------------------------------------------------
+   Newsprint, Dot + line and Cut (riso-press.js voiceRender, 19.12.26): the
+   texture comes from the picture, the colour from its tone. One Colour row —
+   the photo's own colours, or one of four tone ramps fitted to Donald's own
+   pieces — then each treatment's dials, at the lab's ranges and names. While
+   a ramp is on it owns the inks, so each host's Main ink stands down. No
+   press physics, no proof, no added wear: the voice prints its own way.
+   `plates` — what Photo colour separates onto (the host resolves it). */
+const VOICE_COLOURS = [
+  {v:'photo',  l:'Photo',    t:'The photo\'s own colours, separated onto the plates.'},
+  {v:'dusk',   l:'Dusk',     t:'Maroon darks into coral lights — ink, purple, red, yellow.'},
+  {v:'infra',  l:'Infrared', t:'Navy in the deepest tenth, a hard jump to hot pink, then peach to cream — ink, blue, pink, yellow.'},
+  {v:'neon',   l:'Neon',     t:'Navy and magenta into red — ink, blue, pink, red.', warn:'Pink + red'},
+  {v:'pastel', l:'Pastel',   t:'Plum darks, pale aqua lights — purple, pink, blue, yellow.'}
+];
+const VOICE_NAMES = { news:'Newsprint', dotline:'Dot + line', cut:'Cut' };
+const vnum = (v,d)=> v!=null ? v : d;
+/* the ramp as a strip of colour, dark → light, by the same linear-light
+   multiply the press uses — so the chip shows what the tones will print */
+function rampCss(key, paperHex){
+  const RP = window.RISO && window.RISO.press, r = RP && RP.RAMPS && RP.RAMPS[key];
+  if(!r) return null;
+  const ph = paperHex || '#fffbf1';   // cream, unless the host prints on another light sheet
+  const cream = [1,3,5].map(j=>Math.pow(parseInt(ph.slice(j,j+2),16)/255,2.2));
+  const stops = [];
+  for(let i=0;i<=8;i++){
+    const t=i/8, cov=RP.rampAt(r,t), T=[1,1,1];
+    for(const k in cov){ const m=cov[k]; if(!(m>0)) continue;
+      const c=(RP.PAL&&RP.PAL[k]) || PALETTE[k]; if(!c) continue;
+      const rgb=[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)/255);
+      for(let j=0;j<3;j++){ const ink=Math.pow(rgb[j],2.2), tr=Math.min(1,Math.max(0.015, ink/cream[j])); T[j]*=1-m*(1-tr); } }
+    const col=T.map((x,j)=>Math.round(255*Math.pow(cream[j]*x,1/2.2)));
+    stops.push('rgb('+col.join(',')+') '+Math.round(t*100)+'%');
+  }
+  return 'linear-gradient(90deg,'+stops.join(',')+')';
+}
+
+function ColourRow({ el, update, plates, paperHex }){
+  const cur = el.ramp && el.ramp!=='photo' ? el.ramp : 'photo';
+  const opts = VOICE_COLOURS.map(o=>({ v:o.v, t:o.t, l:<React.Fragment>
+    {o.v==='photo'
+      ? <span style={{ display:'inline-flex', marginRight:5, verticalAlign:'-2px' }}>{(plates||[]).slice(0,4).map((k,i)=>
+          <span key={i} style={{ width:6, height:12, background:PALETTE[k]||'#888' }} />)}</span>
+      : <span style={{ display:'inline-block', width:24, height:12, marginRight:5, verticalAlign:'-2px', background:rampCss(o.v, paperHex)||'#888', boxShadow:'inset 0 0 0 1px rgba(0,0,0,.18)' }} />}
+    {o.l}</React.Fragment> }));
+  const def = VOICE_COLOURS.find(x=>x.v===cur);
+  return <React.Fragment>
+    <RUI.Chips label="Colour" options={opts} value={cur} onChange={v=>update({ ramp:v })} />
+    {def && <H><b>{def.l}</b> — {def.t}{def.warn && <React.Fragment> ⚠ <b>{def.warn}</b> is a pair the guidance advises against; this ramp is built on it — use it knowingly.</React.Fragment>}</H>}
+  </React.Fragment>;
+}
+
+/* Photo colour's plates: Auto (the accent and its partner, as the press
+   resolves them) or your own, as the separation's Plates picker */
+function PlatesRow({ el, update, plates }){
+  const RP = window.RISO && window.RISO.press;
+  const custom = Array.isArray(el.inks) && el.inks.length>0;
+  const list = custom ? el.inks : plates;
+  const setPlate = (i,v)=>{ const arr=list.slice(); arr[i]=v; update({ inks:arr }); };
+  const dropPlate = (i)=>{ const arr=list.slice(); arr.splice(i,1); update({ inks:arr }); };
+  const warn = RP && RP.NEVER_PAIR ? RP.NEVER_PAIR.filter(p=>list.indexOf(p[0])>=0 && list.indexOf(p[1])>=0) : [];
+  return <React.Fragment>
+    <RUI.Chips label="Plates" options={[{v:false,l:'Auto'},{v:true,l:'Custom'}]} value={custom} onChange={v=>update({ inks: v ? plates.slice() : null })} />
+    {custom
+      ? <React.Fragment>
+          {list.map((k,i)=>(
+            <React.Fragment key={i}>
+              <div className={cls('lab')}>Plate {i+1} <span className="val">{inkTitle(k)}</span></div>
+              <div className={cls('swatches')}>
+                {INK_CHOICES.map(a=>(<div key={a} className={cls('sw')+(k===a?' on':'')} title={inkTitle(a)} style={{ background:PALETTE[a] }} onClick={()=>setPlate(i,a)} />))}
+                {list.length>1 && <div className={cls('sw')} title="Remove this plate" style={{ border:'1.5px solid '+RUI.swatchBorder()+'', display:'flex', alignItems:'center', justifyContent:'center', fontSize:10, color:'#cdbfae' }} onClick={()=>dropPlate(i)}>✕</div>}
+              </div>
+            </React.Fragment>
+          ))}
+          {list.length<4 && RP && <button className={cls('addrow')} onClick={()=>update({ inks: list.concat([RP.PARTNER[list[list.length-1]]||'blue']) })}>+ Add a plate</button>}
+        </React.Fragment>
+      : <H><b>{list.map(inkTitle).join(' + ')}</b> — the photo separated onto the main ink and its partner.</H>}
+    {warn.length>0 && <H>⚠ <b>{warn.map(p=>inkTitle(p[0])+' + '+inkTitle(p[1])).join(', ')}</b> — near-tonal pairs the guidance advises against.</H>}
+  </React.Fragment>;
+}
+
+function VoicePanel({ el, update, t, plates, paperHex, note }){
+  const S = (k,l,min,max,step,def,suffix)=>
+    <RUI.Slider label={l} val={vnum(el[k],def)} min={min} max={max} step={step} suffix={suffix} onChange={v=>update({[k]:v})} />;
+  const photo = !el.ramp || el.ramp==='photo';
+  return <React.Fragment>
+    <ColourRow el={el} update={update} plates={plates} paperHex={paperHex} />
+    {photo && <PlatesRow el={el} update={update} plates={plates} />}
+    <div className={cls('sech')}>{VOICE_NAMES[t]||t}</div>
+    {t==='news' && <React.Fragment>
+      {S('nwCell','Dot size',4,28,0.5,8)}
+      {S('nwSoft','Soften',0,24,0.5,7)}
+      {S('nwUnder','Picture under',0,1,0.05,0.4)}
+      {S('nwSplit','Split',0,1,0.05,0)}
+      <RUI.Chips label="Dots" options={[{v:'follow',l:'Follow'},{v:'round',l:'Round'}]} value={el.nwDots||'follow'} onChange={v=>update({nwDots:v})} />
+      <RUI.Chips label="Key" options={[{v:'sharp',l:'Sharp'},{v:'dots',l:'In the dots'}]} value={el.nwKey||'sharp'} onChange={v=>update({nwKey:v})} />
+      <RUI.Chips label="Under" options={[{v:'ink',l:'Ink'},{v:'photo',l:'Photo'},{v:'paper',l:'None'}]} value={el.nwUnderSrc||'ink'} onChange={v=>update({nwUnderSrc:v})} />
+      <H>A blurred copy goes through a colour halftone and prints over the picture. <b>Round</b>: every dot a clean circle, one per cell. <b>Key sharp</b>: the darkest ink skips the dots and prints the detail in a fine screen. <b>Split</b>: the lights keep big soft dots, the darks go fine and sharp.</H>
+    </React.Fragment>}
+    {t==='dotline' && <React.Fragment>
+      {S('dlCell','Dot size',6,48,0.5,14)}
+      {S('dlSoft','Soften',2,48,1,9)}
+      {S('dlLine','Line',0.6,4,0.1,1.3)}
+      {S('dlDetail','Detail',2,40,1,14)}
+      {S('dlClean','Clean',0,14,0.5,5)}
+      {S('dlShadow','Shadows',0,0.5,0.01,0.2)}
+      <RUI.Chips label="Dots" options={[{v:'tone',l:'Tone'},{v:'benday',l:'Ben-Day'}]} value={el.dlDots||'tone'} onChange={v=>update({dlDots:v})} />
+      <H>Light and mass become big colour dots, edges an ink drawing, the deepest shadows filled solid in ink. <b>Clean</b> smooths the picture before the line is drawn. <b>Ben-Day</b> prints flat areas of same-size dots, like a comic.</H>
+    </React.Fragment>}
+    {t==='cut' && <React.Fragment>
+      {S('ctFlat','Flatten',2,16,0.5,7)}
+      {S('ctSteps','Steps',1,4,1,2)}
+      {S('ctEdges','Edges',0,1,0.05,0.45)}
+      {S('ctCell','Screen',3,14,0.5,6)}
+      <RUI.Chips label="Between" options={[{v:'dot',l:'Dots'},{v:'line',l:'Lines'},{v:'flat',l:'Flat'}]} value={el.ctBetween||'dot'} onChange={v=>update({ctBetween:v})} />
+      <H>The photo painted flat, into a few steps per ink, with an ink edge. The in-between steps print as dots, as a line screen, or as a flat tint.</H>
+    </React.Fragment>}
+    {note && <H>{note}</H>}
+  </React.Fragment>;
+}
+
 export {
   PressPanels, STOCK_LABEL, SEP_SCREENS, PRESS_DIALS, PRESS_DIRTY_KEYS,
   PressStock, PressDial, PressFold, ProofFold, InkRow,
+  VoicePanel, VOICE_COLOURS, VOICE_NAMES, rampCss,
 };

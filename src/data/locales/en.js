@@ -448,6 +448,7 @@ export default {
     "joinCommunity": "Join our community",
     "scanWA": "Scan to join WhatsApp",
     "qrAlt": "QR code: join the Reality WhatsApp community",
+    "lxGuide": "Language exchange in Đà Nẵng",
     "counting": "This site counts visits and taps, without cookies."
   },
   "visit": {
@@ -710,6 +711,22 @@ export default {
     "title": "Page not found",
     "body": "This page doesn't exist, or it moved.",
     "langs": "Other languages"
+  },
+  "photoAlt": {
+    "hero": "The front of Reality at 86 Mai Thúc Lân, Đà Nẵng — the Reality sign over a pink shopfront under the trees",
+    "a": "Reality entrance with scooters parked",
+    "b": "Bar with illuminated ceiling and shelves",
+    "c": "Friends with Vietnam flags on faces",
+    "d": "Community drawing workshop at tables",
+    "e": "Small group seated in courtyard",
+    "f": "Cocktails with citrus garnish",
+    "g": "Social gathering by bar and staircase",
+    "h": "Evening crowd at Reality bar",
+    "i": "Trivia night with projected quiz question",
+    "j": "Cocktail with foam and citrus garnish",
+    "k": "Event audience watching presentation",
+    "l": "Outdoor seating with colorful shadows",
+    "m": "Colorful glass canopy over Reality entrance"
   },
   "seo": {
     "homeTitle": "Reality - Đà Nẵng | Bar, Café + Meetups for Locals, Expats + Nomads",

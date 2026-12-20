@@ -27,6 +27,8 @@ export default function GallerySection({ t, embedded = false, card = 5 }) {
   const plateRef = useRef(null);
   const closeRef = useRef(null);
   const fallbackAlt = t.use('a11y.galleryImage');
+  // Each photo's alt in this page's language (locales photoAlt.<key>).
+  const altOf = (img) => (img.key ? t.use(`photoAlt.${img.key}`) : img.alt) || fallbackAlt;
 
   // THE CAROUSEL'S PHOTOS (1.12.26): light cuts (data/photo-cuts.js), fetched
   // when its turn comes (lib/warm.js), in the carousel's order: the slides
@@ -56,13 +58,13 @@ export default function GallerySection({ t, embedded = false, card = 5 }) {
       <button
         type="button"
         className="card gal-card cursor-pointer overflow-hidden block w-full text-left p-0"
-        onClick={() => setPhoto({ src: img.src, alt: img.alt || fallbackAlt })}
-        aria-label={img.alt ? `${t.use('a11y.openImage')}: ${img.alt}` : t.use('a11y.openImage')}
+        onClick={() => setPhoto({ src: img.src, alt: altOf(img) })}
+        aria-label={`${t.use('a11y.openImage')}: ${altOf(img)}`}
       >
         <div className="aspect-[4/5] relative bg-cream">
           <img
             {...warmProps(state, { ...cut, sizes: SIZES })}
-            alt={img.alt || fallbackAlt}
+            alt={altOf(img)}
             className="w-full h-full object-cover"
             decoding="async"
             width="400"

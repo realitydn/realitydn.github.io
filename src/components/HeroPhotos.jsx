@@ -48,7 +48,7 @@ export default function HeroPhotos({ t, photos = HERO_PHOTOS }) {
         <img
           key={p.src}
           src={p.src}
-          alt={p.alt}
+          alt={(p.key && t ? t.use(`photoAlt.${p.key}`) : '') || p.alt}
           className="hero-photos-img"
           data-on={n === shown ? '' : undefined}
           aria-hidden={n === shown ? undefined : 'true'}

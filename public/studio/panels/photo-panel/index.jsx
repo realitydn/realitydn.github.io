@@ -21,7 +21,7 @@ import { PressFold, ProofFold } from '../../../studio-shared/press-panels.jsx';
 import { INK_CHOICES as AP_INKS, PALETTE as AP_PAL, DEFAULTS as AP_DEF } from '../../studio-data.jsx';
 import { SE_DAY_INK } from '../../studio-element.jsx';
 import { Chips, Slider, Fold, Hint, Swatches } from '../controls.jsx';
-import { TREATS, TREAT_PRESETS, TREAT_LOOKS, RETIRED_TREATS } from './looks.js';
+import { TREATS, TREAT_PRESETS, TREAT_LOOKS, RETIRED_TREATS, VOICE_TREATS } from './looks.js';
 import { sepResolved, pressResolved } from './press.jsx';
 import { TreatmentStrip } from './strip.jsx';
 import { adoptResult } from '../../photos.js';
@@ -80,6 +80,12 @@ function PhotoControls({ el, update, theme, accent, day, tab }){
   /* the job the press will run — plates, stock, physics — resolved like the engine does */
   const sepR = t==='separation' ? sepResolved(el, inkKey, theme) : null;
   const pressR = t==='separation' ? sepR : pressResolved(el, t, inkKey, theme);
+  /* the riso voice: a tone ramp owns the inks, so the Main ink stands down;
+     Photo colour separates onto the main ink and its partner (or your plates) */
+  const voice = !!VOICE_TREATS[t];
+  const rampOn = voice && el.ramp && el.ramp!=='photo';
+  const voicePlates = voice && window.RISO && window.RISO.platesFor
+    ? window.RISO.platesFor(t, Object.assign({}, el, { ink:inkKey, ramp:'photo', paper: theme==='night'?'night':'day' })) : null;
   const looks = TREAT_LOOKS[t] || [];
   const D = photoDirt(el);
 
@@ -133,7 +139,8 @@ function PhotoControls({ el, update, theme, accent, day, tab }){
           <Chips label="Look" options={looks} value={el.look||null}
             onChange={v=>{ const L=looks.find(x=>x.v===v); update(Object.assign({ look:v }, L?L.p:{})); }} />}
 
-        {t!=='none' && <React.Fragment>
+        {rampOn && <Hint tight>The <b>Colour</b> ramp (Tune) sets the inks for this print — the main ink waits until Colour is back on Photo.</Hint>}
+        {t!=='none' && !rampOn && <React.Fragment>
           <div className="rs-sech">Main ink</div>
           {/* Day colour: the linked event's weekday, at the density that colour
               wants (green 85, amber 90, yellow 72) — the app's "Day colour" look,
@@ -162,7 +169,7 @@ function PhotoControls({ el, update, theme, accent, day, tab }){
           </React.Fragment>}
           {/* Density is a tinting dial: the separation decides coverage itself, so
               the slider would do nothing there and is not offered. */}
-          {!el.followDay && t!=='separation' && <React.Fragment>
+          {!el.followDay && t!=='separation' && !voice && <React.Fragment>
             <Slider label="Ink density" val={el.inkDensity!=null?el.inkDensity:1} min={0.4} max={1} step={0.02} onChange={v=>update({inkDensity:v})} />
             <Hint tight>How much ink the plate lays down. Yellow and green blast at 100% on night stock — 70–85% prints them as an ochre and a bottle green; on day stock less ink is a paler tint.</Hint>
           </React.Fragment>}
@@ -181,7 +188,7 @@ function PhotoControls({ el, update, theme, accent, day, tab }){
           on a good default (TREAT_PRESETS) and the Look chips cover the variants
           worth naming — this is where you go when none of them is quite it. */}
       {t!=='none' && <TuneFold el={el} update={update} theme={theme} t={t} inkKey={inkKey} pressR={pressR}
-        pressLabel={pressLabel} pressDirty={D.pressDirty} />}
+        pressLabel={pressLabel} pressDirty={D.pressDirty} voicePlates={voicePlates} />}
       {/* lines as their own plate, over whatever the treatment made */}
       {el.type==='photo' && <LineworkFold el={el} update={update} inkKey={inkKey} />}
       {/* the press is a dozen dials that describe a machine, not a look */}

@@ -831,7 +831,28 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 :lang(vi) .dk-hk-n { line-height: 1.4; }
 
 .dk-host-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
-.dk-host-rules[hidden], .dk-host-form[hidden], .dk-host-form [hidden] { display: none; }
+.dk-host-rules[hidden], .dk-host-form[hidden], .dk-host-form [hidden], .dk-propose [hidden] { display: none; }
+/* THE RADIO SAYS WHICH KIND (18.12.26). The static page's radios are real, so
+   a tap before the script runs checks one that React has not heard of (it
+   reads it when it starts: HostCard kindOnPage). Until then, and whenever the
+   two could differ, the checked radio decides what shows: its tile, its words
+   on the action, its rules. Browsers without :has() keep the class and the
+   hidden attribute React sets. */
+@supports selector(:has(*)) {
+  .dk-host-pick:has(.dk-hk-in:checked) .dk-host-rules[data-kind],
+  .dk-host-pick:has(.dk-hk-in:checked) .dk-propose span[data-kind] { display: none; }
+  .dk-host-pick:has(.dk-hk-in[value="public"]:checked) .dk-host-rules[data-kind="public"],
+  .dk-host-pick:has(.dk-hk-in[value="private"]:checked) .dk-host-rules[data-kind="private"],
+  .dk-host-pick:has(.dk-hk-in[value="art"]:checked) .dk-host-rules[data-kind="art"] { display: block; }
+  .dk-host-pick:has(.dk-hk-in[value="public"]:checked) .dk-propose span[data-kind="public"],
+  .dk-host-pick:has(.dk-hk-in[value="private"]:checked) .dk-propose span[data-kind="private"],
+  .dk-host-pick:has(.dk-hk-in[value="art"]:checked) .dk-propose span[data-kind="art"] { display: inline; }
+  /* the tiles (only while they are tiles: the form's header comes with the script) */
+  .dk-hks:not(.is-header) .dk-hk.is-on:not(:has(.dk-hk-in:checked)) { border-color: rgba(13, 9, 5, .3); box-shadow: none; }
+  .dk-hks:not(.is-header) .dk-hk.is-on:not(:has(.dk-hk-in:checked))::before { background: transparent; }
+  .dk-hks:not(.is-header) .dk-hk:has(.dk-hk-in:checked) { border-color: #0d0905; box-shadow: 5px 5px 0 var(--kind); }
+  .dk-hks:not(.is-header) .dk-hk:has(.dk-hk-in:checked)::before { background: var(--kind); }
+}
 .dk-host-lede { margin: 0 0 16px; color: var(--fg-dim); }
 .dk-host-rules-in > :last-child { margin-bottom: 0; }
 .dk-propose { width: 100%; min-height: 56px; padding: 14px 30px; font-size: 15px; white-space: normal; }

@@ -52,7 +52,7 @@ import { FRESH_MS, POLL_MS, fetchNowPlaying, nowPlayingView } from '../data/deck
 // Counting (lib/track.js): webapp:header (lg up), webapp:header_mobile
 // (below lg), webapp:header_menu (the menu). The socials count as whatsapp /
 // instagram / facebook.
-export default function Header({ lang, mobileOpen, setMobileOpen, t, home = false, langHome = false }) {
+export default function Header({ lang, mobileOpen, setMobileOpen, t, home = false, langHome = false, twins = null }) {
   const location = useLocation();
   const path = location.pathname;
   const homeHref = pathFor(lang, '/');
@@ -150,7 +150,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
           >
             {Icons.app()}
           </a>
-          <span className="mh-lang"><LangMenu lang={lang} homeOnly={langHome} /></span>
+          <span className="mh-lang"><LangMenu lang={lang} homeOnly={langHome} twins={twins} /></span>
           <span className="mh-lg"><ThemeToggle lang={lang} /></span>
           <button
             ref={toggleRef}
@@ -218,7 +218,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
 function Live({ t, lang, track }) {
   const { state, live, loading, hours } = useBuilding();
   const S = (k) => t.use(`deck.${k}`);
-  if (!live) return <span className="mh-lines"><span className="mh-seg">{t.use('hours')}</span></span>;
+  if (!live) return <span className="mh-lines" data-nosnippet=""><span className="mh-seg">{t.use('hours')}</span></span>;
 
   const name = (ev) => pickTitle(ev, lang) || t.use('cal.fallbackTitle');
   const n = state.onCount;
@@ -252,7 +252,7 @@ function Live({ t, lang, track }) {
   }
 
   return (
-    <span className="mh-lines">
+    <span className="mh-lines" data-nosnippet="">
       {now}
       {track ? (
         // key: a new song is a new element, so it prints in

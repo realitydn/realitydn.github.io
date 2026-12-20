@@ -97,12 +97,12 @@ export default function NowPlaying({ track, t, place = 'strip' }) {
   if (!track) return null;
   return (
     <p className={`dk-np dk-np-${place}`}>
-      <span className="dk-np-l">
+      <span className="dk-np-l" data-nosnippet="">
         <Pulse />
         {t.use('deck.building.playing')}
       </span>
       {/* key: a new song is a new element, so it prints in */}
-      <span className="dk-np-s" key={`${track.title}|${track.artist}`}>
+      <span className="dk-np-s" data-nosnippet="" key={`${track.title}|${track.artist}`}>
         <span className="dk-np-t">{track.title}</span>
         {track.artist ? <span className="dk-np-a">{track.artist}</span> : null}
       </span>

@@ -17,7 +17,7 @@ import { WordmarkSVG } from '../studio-shared/wordmark.jsx';
 import { EM } from '../studio-shared/util.js';
 import { seResolve, seShadowCss, sePad, seColAlign, seRowAlign, seShadow } from './elements/style.js';
 import {
-  loadCachedImage, getSample, SE_DAY_INK, posterDayOf, risoSig, photoSources, drawPhotoPress, PhotoEl,
+  loadCachedImage, getSample, SE_DAY_INK, posterDayOf, risoSig, photoSources, drawPhotoPress, photoOpts, PhotoEl,
 } from './elements/photo.jsx';
 import { BlockEl, ShapeEl, IconEl, RuleEl, BurstEl, InkmarkEl, TicketInkMark } from './elements/graphics.jsx';
 import { titleFx, groundOf as fxGround, FxTitle, fxPad } from './elements/title-fx.jsx';
@@ -895,7 +895,7 @@ const StudioElementMemo = React.memo(StudioElement);
 export {
   StudioElementMemo as StudioElement,
   /* The photo press, shared with the Inspector's treatment strip. */
-  photoSources, drawPhotoPress, risoSig,
+  photoSources, drawPhotoPress, photoOpts, risoSig,
   /* One decode per photo, shared with the library's thumbnail warm-up. */
   loadCachedImage,
   /* The title's rendered line height (Vietnamese-aware) — the canvas editor and

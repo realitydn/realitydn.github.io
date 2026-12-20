@@ -53,14 +53,18 @@ export function fmtDM(iso) {
   return `${+day}.${+month}`;
 }
 
-// fmtDayDate(iso, lang) → 'MON 7.7' / 'Thứ 2 7.7' — the feed card date box,
-// exactly the hub's dayDateLabel. Non-EN/VN languages read the EN weekday (the
-// three-letter short travels well and keeps the boxes compact).
+// fmtDayDate(iso, lang) → 'MON 7.7' / 'Thứ 2 7.7' / 'ВТ 7.7' / '火 7.7' — the
+// feed card date box (EN and VN exactly the hub's dayDateLabel). Every
+// language reads its own weekday (18.12.26: an English "SAT" on /ru/ read as
+// a leak); RU/UK capitalised like EN's, KO/JA one character, so the boxes
+// stay compact.
 export function fmtDayDate(iso, lang = 'EN') {
   const d = instant(iso);
   if (!d) return '';
   const en = FMT_WD.format(d);
-  const wd = lang === 'VN' ? WD_VI[en] || en : en.toUpperCase();
+  const wd = lang === 'EN' ? en.toUpperCase()
+    : lang === 'VN' ? WD_VI[en] || en
+    : weekdayName(iso, lang).toLocaleUpperCase();
   return `${wd} ${fmtDM(iso)}`;
 }
 
@@ -218,6 +222,7 @@ const CF_STR = {
     nextDates: 'Next',
     moreDates: 'More dates',
     alsoComingUp: 'Also coming up',
+    partOf: 'Part of {series}',
     appKicker: 'The Reality webapp',
     appFacts: 'Free · opens in your browser · {n} events coming up',
     openApp: 'Open in the webapp',
@@ -240,6 +245,7 @@ const CF_STR = {
     nextDates: 'Tiếp theo',
     moreDates: 'Các buổi khác',
     alsoComingUp: 'Sắp tới cũng có',
+    partOf: 'Thuộc chuỗi {series}',
     appKicker: 'Webapp Reality',
     appFacts: 'Miễn phí · mở ngay trên trình duyệt · {n} sự kiện sắp tới',
     openApp: 'Mở trên webapp',
@@ -262,6 +268,7 @@ const CF_STR = {
     nextDates: 'Следующие',
     moreDates: 'Другие даты',
     alsoComingUp: 'Ещё скоро',
+    partOf: 'Часть серии {series}',
     appKicker: 'Веб-приложение Reality',
     appFacts: 'Бесплатно · открывается в браузере · событий впереди: {n}',
     openApp: 'Открыть в веб-приложении',
@@ -284,6 +291,7 @@ const CF_STR = {
     nextDates: 'Наступні',
     moreDates: 'Інші дати',
     alsoComingUp: 'Також незабаром',
+    partOf: 'Частина серії {series}',
     appKicker: 'Вебзастосунок Reality',
     appFacts: 'Безкоштовно · відкривається в браузері · подій попереду: {n}',
     openApp: 'Відкрити у вебзастосунку',
@@ -306,6 +314,7 @@ const CF_STR = {
     nextDates: '다음',
     moreDates: '다른 날짜',
     alsoComingUp: '이것도 곧',
+    partOf: '{series} 시리즈',
     appKicker: 'Reality 웹앱',
     appFacts: '무료 · 브라우저에서 바로 열림 · 예정 이벤트 {n}개',
     openApp: '웹앱에서 열기',
@@ -328,6 +337,7 @@ const CF_STR = {
     nextDates: '次回',
     moreDates: 'ほかの日程',
     alsoComingUp: 'こちらもまもなく',
+    partOf: '{series}シリーズ',
     appKicker: 'Realityウェブアプリ',
     appFacts: '無料 · ブラウザですぐ開けます · 今後のイベント{n}件',
     openApp: 'ウェブアプリで開く',

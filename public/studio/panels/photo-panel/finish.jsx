@@ -4,7 +4,7 @@
 import { InkRow } from '../../../studio-shared/press-panels.jsx';
 import { Chips, Slider, Fold, Hint } from '../controls.jsx';
 import { BlurControls } from './press.jsx';
-import { FINISH_NEUTRAL, FINISH_LOOKS, GRAIN_CHARACTERS } from './looks.js';
+import { FINISH_NEUTRAL, FINISH_LOOKS, GRAIN_CHARACTERS, VOICE_TREATS } from './looks.js';
 function AdjustFold({ el, update, t, adjustDirty }){
   return (
       <Fold id="ph-adjust" title="Before the press" dirty={adjustDirty}
@@ -31,11 +31,15 @@ function FinishFold({ el, update }){
   });
   const finishCount = [el.blurOver>0, el.grain>0, el.vignette>0, el.paperTex>0, el.inkBleed>0, el.dust>0, el.misprint>0,
                        !!el.finBright, el.finContrast!=null&&el.finContrast!==1, el.finSat!=null&&el.finSat!==1].filter(Boolean).length;
+  /* the riso voice adds no fake wear (Donald, 19.12.26): the engine skips
+     grain, texture, vignette, bleed, dust and misprint under it, so the panel
+     doesn't offer them — tone and blur still apply */
+  const voice = !!VOICE_TREATS[el.treatment];
   return (
       <Fold id="ph-finish" title="Finish" open badge={finishLook && finishLook.v!=='clean' ? finishLook.l : (finishCount? String(finishCount) : null)}>
-        <Chips label="Named finish" options={FINISH_LOOKS.map(f=>({v:f.v,l:f.l,t:f.note}))} value={finishLook? finishLook.v : null}
+        {!voice && <React.Fragment><Chips label="Named finish" options={FINISH_LOOKS.map(f=>({v:f.v,l:f.l,t:f.note}))} value={finishLook? finishLook.v : null}
           onChange={v=>{ const f=FINISH_LOOKS.find(x=>x.v===v); if(f) update(Object.assign({}, FINISH_NEUTRAL, f.p)); }} />
-        <Hint tight>{finishLook? finishLook.note : 'Tuned off a named finish — the dials below are yours.'} Picking one resets the whole stack, so two of them can never pile up.</Hint>
+        <Hint tight>{finishLook? finishLook.note : 'Tuned off a named finish — the dials below are yours.'} Picking one resets the whole stack, so two of them can never pile up.</Hint></React.Fragment>}
         <div className="rs-sech">Tone · after the press</div>
         <Slider label="Brightness" val={el.finBright!=null?el.finBright:0} min={-0.5} max={0.5} step={0.02} onChange={v=>update({finBright:v})} />
         <Slider label="Contrast" val={el.finContrast!=null?el.finContrast:1} min={0.5} max={2} step={0.02} onChange={v=>update({finContrast:v})} />
@@ -44,6 +48,8 @@ function FinishFold({ el, update }){
         <Hint tight>Grades the <b>printed</b> ink — <b>Before the press</b> (Image tab) changes what the press sees instead. Unlike that pass, saturation here works under every treatment: pull it to 0 to grey off a duotone, push it up to make one ink shout.</Hint>
         <div className="rs-sech">Press artifacts</div>
         <BlurControls el={el} update={update} prefix="blurOver" label="Blur" max={30} />
+        {voice && <Hint tight>No added wear under {el.treatment==='news'?'Newsprint':el.treatment==='dotline'?'Dot + line':'Cut'} — the print's texture is its own dots and lines. Grain, texture, bleed, dust and misprint wait for the other treatments.</Hint>}
+        {!voice && <React.Fragment>
         <Slider label="Grain" val={el.grain!=null?el.grain:0} min={0} max={1} step={0.02} onChange={v=>update({grain:v})} />
         {el.grain>0 && <React.Fragment>
           <Slider label="Grain size" val={el.grainSize!=null?el.grainSize:2} min={0.5} max={5} step={0.25} onChange={v=>update({grainSize:v})} suffix="px" />
@@ -60,6 +66,7 @@ function FinishFold({ el, update }){
         <Slider label="Misprint" val={el.misprint!=null?el.misprint:0} min={0} max={24} step={0.5} onChange={v=>update({misprint:v})} suffix="px" />
         {el.misprint>0 && <Slider label="Misprint angle" val={el.misprintAngle!=null?el.misprintAngle:-35} min={-180} max={180} step={5} onChange={v=>update({misprintAngle:v})} suffix="°" />}
         <Hint tight>Press artifacts print over the finished image — the misprint slides the whole print off its paper.</Hint>
+        </React.Fragment>}
       </Fold>
   );
 }

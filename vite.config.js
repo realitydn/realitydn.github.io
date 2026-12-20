@@ -196,6 +196,40 @@ const fundraisers = () => {
   };
 };
 
+// The language exchange guide's rows (src/pages/LanguageExchange.jsx), from
+// public/feed-snapshot.json, which fetch-feed.mjs refreshes at prebuild. Read
+// at BUILD time, like the event stats, so the prerendered page and the running
+// page list the same series and dates; the nightly rebuild moves them on. No
+// snapshot, or one that is not JSON: no rows, and the page points at the
+// webapp. src/data/guides/language-exchange.js decides what is listed.
+const SNAPSHOT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'public/feed-snapshot.json');
+const LX_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src/data/guides/language-exchange.js');
+const LX_ID = 'virtual:language-exchange';
+
+const languageExchange = () => ({
+  name: 'reality-language-exchange',
+  resolveId(id) {
+    return id === LX_ID ? '\0' + LX_ID : null;
+  },
+  async load(id) {
+    if (id !== '\0' + LX_ID) return null;
+    this.addWatchFile(LX_FILE);
+    const { buildLanguageExchange, unlistedLanguageSeries } = await import(pathToFileURL(LX_FILE).href + '?t=' + statSync(LX_FILE).mtimeMs);
+    let events = [];
+    try {
+      this.addWatchFile(SNAPSHOT_FILE);
+      events = JSON.parse(readFileSync(SNAPSHOT_FILE, 'utf8')).events || [];
+    } catch (e) {
+      console.warn(`  language exchange: no usable feed snapshot (${e.message}) — the guide lists nothing and points at the webapp`);
+    }
+    const guide = buildLanguageExchange(events, Date.now());
+    console.log(`  language exchange: ${guide.rows.length} series as of ${guide.asOf} (${guide.rows.map((r) => r.slug).join(', ') || 'none'})`);
+    const unlisted = unlistedLanguageSeries(events, guide);
+    if (unlisted.length) console.log(`  language exchange: talk series not in the guide: ${unlisted.join(', ')}`);
+    return `export default ${JSON.stringify(guide)};\n`;
+  },
+});
+
 // Pre-rendering: after `vite build`, renders each route in a headless browser
 // and saves the resulting HTML. Users with JS get the same React SPA experience
 // (hydration kicks in), but crawlers see fully rendered content.
@@ -230,7 +264,7 @@ const prerender = () => ({
 });
 
 export default defineConfig({
-  plugins: [menuPerLanguage(), eventStats(), fundraisers(), react(), studioCacheBust(), prerender()],
+  plugins: [menuPerLanguage(), eventStats(), fundraisers(), languageExchange(), react(), studioCacheBust(), prerender()],
   server: {
     port: 3000,
     open: true,

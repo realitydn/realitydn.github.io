@@ -1,21 +1,26 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { DECK, cardNo } from './deck';
+import { LX_PATHS } from '../../data/guides/language-exchange';
 import { fill, Pulse, isStill } from './parts';
 import useNow from '../../hooks/useNow';
 import { openNow } from '../../data/deck/open-hours';
 
 // The hero's second line links two of its words to their series in the
 // webapp. In the copy they are marked "[language exchange](lx)" and
-// "[quiz nights](quiz)"; any other key, or none, is plain text.
+// "[quiz nights](quiz)"; any other key, or none, is plain text. In a language
+// that has the language exchange guide (EN, VN), "language exchange" goes to
+// the guide instead, which lists every language night.
 const SERIES = {
   lx: 'https://app.realitydn.com/series/ta-tay-vietnamese-foreigner-social',
   quiz: 'https://app.realitydn.com/series/pub-quiz',
 };
 const utm = '?utm_source=website&utm_medium=hero_line';
-function meetLinks(str) {
+function meetLinks(str, lang) {
   return String(str || '').split(/(\[[^\]]+\]\(\w+\))/).map((part, i) => {
     const m = /^\[([^\]]+)\]\((\w+)\)$/.exec(part);
     if (!m) return part;
+    if (m[2] === 'lx' && LX_PATHS[lang]) return <Link key={i} to={LX_PATHS[lang]}>{m[1]}</Link>;
     return SERIES[m[2]]
       ? <a key={i} href={SERIES[m[2]] + utm} target="_blank" rel="noreferrer">{m[1]}</a>
       : m[1];
@@ -56,7 +61,11 @@ export default function DeckHero({ t, lang }) {
         </h1>
         {/* "Open now" is only true at the moment it's read: the static
             HTML (isStill) states the hours instead. */}
+        {/* data-nosnippet: the status changes by the hour, so it must not
+            become Google's snippet (it did on /vn/, 18.12.26). The address
+            stays quotable. */}
         <p className="dk-hero-status dk-fact">
+          <span data-nosnippet="">
           {isStill() ? (
             t.use('hours')
           ) : (
@@ -70,12 +79,14 @@ export default function DeckHero({ t, lang }) {
               </span>
             </>
           )}
+          </span>
           {' '}
           <span className="dk-hero-addr">· 86 Mai Thúc Lân, Đà Nẵng</span>
         </p>
       </div>
 
-      <div className="dk-table">
+      {/* The table is numbers, room codes and live lines: never a snippet. */}
+      <div className="dk-table" data-nosnippet="">
         {DECK.map((card, i) => (
           <card.Face key={card.key} card={card} no={cardNo(i)} t={t} lang={lang} />
         ))}
@@ -86,7 +97,7 @@ export default function DeckHero({ t, lang }) {
         {/* Who comes, in plain words (16.12.26): locals always named with
             expats and nomads. Two of its words go to their series in the
             webapp: "[language exchange](lx)" in the copy. */}
-        <p className="dk-hero-meet">{meetLinks(t.use('heroMeet'))}</p>
+        <p className="dk-hero-meet">{meetLinks(t.use('heroMeet'), lang)}</p>
         <div className="dk-hero-acts">
           {/* The one red action on this screen. */}
           <a className="btn-action dk-btn" href={`#${building.id}`}>{S('tonightCta')}</a>

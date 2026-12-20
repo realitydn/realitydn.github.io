@@ -35,7 +35,9 @@
                           crypto.subtle, storage refused, not base64), so
                           a photo is never lost to the store failing
      .put(blob, head)  → Promise<ref>
+     .putChecked(blob, hash) → Promise<ref|null> — only if the bytes hash to `hash`
      .get(ref)         → Promise<Blob|null>
+     .has(ref)         → Promise<boolean>
      .url(ref)         → Promise<objectURL> (LRU, revoked on eviction)
      .toDataUrl(ref)   → Promise<string> — the original data URL
      .gc(keep, { minAgeMs }) → Promise<{ deleted, released, kept }>
@@ -118,6 +120,16 @@ function makeBlobStore({ owner, urlCap }){
     const bytes = new Uint8Array(await blob.arrayBuffer());
     return putBytes(bytes, blob.type || 'application/octet-stream', head);
   }
+  /* A blob that came from somewhere else (the hub) under a hash it claims:
+     stored only if its bytes really hash to that — a wrong or damaged copy
+     must never sit under a ref it doesn't match. → the ref, or null. */
+  async function putChecked(blob, hash){
+    if(!blob || !/^[0-9a-f]{64}$/.test(hash||'') || !canHash()) return null;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const got = hex(await window.crypto.subtle.digest('SHA-256', bytes));
+    if(got!==hash){ console.warn('[blobs] a fetched photo did not match its hash; not stored', hash.slice(0,12)); return null; }
+    return putBytes(bytes, blob.type || 'application/octet-stream');
+  }
 
   /* inline data URL → ref, remembered by the string itself (a doc interned on
      every save re-hashes nothing it has seen this session) */
@@ -142,6 +154,7 @@ function makeBlobStore({ owner, urlCap }){
     return (r && r.blob instanceof Blob) ? r : null;
   }
   async function get(ref){ const r = await getRec(ref); return r ? r.blob : null; }
+  async function has(ref){ try{ return !!(await getRec(ref)); }catch(e){ return false; } }
 
   /* ref → objectURL. Small LRU; the evicted URL is revoked. Whatever already
      decoded from it keeps its pixels — revoking only stops NEW loads, and the
@@ -221,7 +234,7 @@ function makeBlobStore({ owner, urlCap }){
     return { count: mine.length, bytes: mine.reduce((n, v)=>n + (v.size||0), 0) };
   }
 
-  return { owner, adopt, put, get, url, toDataUrl, gc, stats, open: ()=>db().open() };
+  return { owner, adopt, put, putChecked, get, has, url, toDataUrl, gc, stats, open: ()=>db().open() };
 }
 
 export { makeBlobStore, isRef, isInline, REF_PREFIX, parseDataUrl };

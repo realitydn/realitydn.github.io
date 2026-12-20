@@ -8,6 +8,44 @@ path below; nothing depends on chat history.
 
 ---
 
+## Rev 5 — the riso voice, 19.12.26
+
+Brief and lab: `RealityHQ/projects/riso-voice/` (`BRIEF.md`, `lab/lab.js`).
+The texture comes from the picture, the colour from its tone.
+
+- **Three treatments** in `riso-press.js` `voiceRender()`: Newsprint (`news`, the
+  new default for a new photo: Colour Infrared, Key Sharp), Dot + line
+  (`dotline`) and Cut (`cut`). Pure pixel work in the core; the engine's
+  `voicePrint` hands it the framed photo and its stock. Dials are the lab's,
+  named `nw*` / `dl*` / `ct*` (`VOICE_DEFAULTS`). Lengths are design px at
+  1000 wide (`VOICE_W`), so a preview and an export print the same picture.
+- **Colour:** `ramp` = `photo` (the press's own `separate()` onto the
+  host's plates) or one of `RAMPS` (dusk, infra, neon, pastel — the lab's
+  stops). The tone is the levelled luma mixed 75 % toward its own CDF, as the
+  lab; levels are taken from the picture at 200 px wide, as the lab. A ramp
+  owns the inks, so the hosts' Main ink stands down. Neon carries the
+  pink + red never-pair warning.
+- **Composite in linear light** (transmittance multiply, `voiceSheet`), the
+  space the ramps were fitted in. A dark stock prints on cream (option D).
+  No added wear: the engine skips grain, texture, vignette, bleed, dust and
+  misprint under the voice; finish tone and blur still apply.
+- **Print-stage moves** (`riso-engine.js` `PRINT_MOVES`): Bands, Stripes,
+  Inset run on the print after the treatment, before the finish stack, over
+  any treatment. Each takes a Move colour (`moveColour`: auto / light / hot /
+  deep / paper) from the print's own scheme (`moveColours`, the lab's
+  `scheme()`). Bands prints the treatment again with its tone turned over
+  (an older treatment gets a negative source); seed 1 is Donald's cuts, a
+  Shuffle deals new ones, Snap lines them up with the poster grid. Inset
+  softens the source (`COVER_FX`) and opens a sharp grey window.
+- **Departures from the lab, on purpose:** Photo colour uses the press's
+  separation (per the brief), so it prints ~10 % lighter than the lab's
+  simpler solver; Kuwahara runs at a reduced size (working radius ≤ 2.5 px,
+  `KUW_R`) and is upsampled — Cut's flats differ from the lab's by ~4 levels
+  on average; blurs above σ 2 are three boxes; the lab's Hot colour dropped
+  its main hue when an ink set had one hue — fixed.
+- **REALITYApp** vendors this core: run `npm run sync:riso` there and deploy.
+- Rev 4 and earlier print the same: no saved poster changes.
+
 ## Rev 3 — grain, 24.11.26
 
 - **The press's FM grain is read between its cells.** `riso-press.js`

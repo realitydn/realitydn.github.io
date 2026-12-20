@@ -11,8 +11,13 @@
    looking, not reading. Moves with a point or a line (a centre, the
    point of impact, the mirror line, the drag line) also get a handle
    on the canvas while the photo is selected (studio-canvas.jsx).
+
+   The riso voice's three moves (Bands, Stripes, Inset, 19.12.26) run on
+   the PRINT instead, after the treatment (riso-engine PRINT_MOVES): Where,
+   Mix and Gaps don't apply to them; each takes a Move colour picked from
+   the print's own scheme.
    ============================================================ */
-import { risoSig, photoSources, drawPhotoPress } from '../../studio-element.jsx';
+import { risoSig, photoSources, drawPhotoPress, photoOpts } from '../../studio-element.jsx';
 import { COMPOSE_MOVES, COMPOSE_BY, composeHandles } from '../../compose-moves.js';
 import { InkRow } from '../../../studio-shared/press-panels.jsx';
 import { Chips, Slider, Fold, Hint } from '../controls.jsx';
@@ -56,15 +61,47 @@ function MoveStrip({ el, inkKey, theme, onPick }){
   );
 }
 
+/* a print-stage move's colour — Auto picks the move's own (Stripes light,
+   Bands hot, Inset deep); each chip shows its pair from this print's scheme */
+const MOVE_COLOURS = [{v:'auto',l:'Auto'},{v:'light',l:'Light'},{v:'hot',l:'Hot'},{v:'deep',l:'Deep'},{v:'paper',l:'Paper'}];
+const MOVE_COLOUR_TIPS = { light:'The two lightest tones of the print', hot:'Its loudest colour', deep:'Its darkest ink', paper:'The stock itself — the move cuts to paper' };
+function MoveColourRow({ el, update, inkKey, theme }){
+  let sc = null;
+  try { sc = window.RISO && window.RISO.moveColours ? window.RISO.moveColours(el.treatment, photoOpts(el, inkKey, theme)) : null; } catch(e){ sc = null; }
+  const auto = { stripes:'light', bands:'hot', inset:'deep' }[el.compose] || 'hot';
+  const sw = k => { const p = sc && sc[k]; if(!p) return null;
+    return <span style={{ display:'inline-flex', marginRight:5, verticalAlign:'-2px' }}>
+      {p.map((c,i)=><span key={i} style={{ width:9, height:12, background:c, boxShadow:'inset 0 0 0 1px rgba(0,0,0,.18)' }} />)}</span>; };
+  const opts = MOVE_COLOURS.map(o=>({ v:o.v, t:o.v==='auto' ? 'The move\'s own: '+auto : MOVE_COLOUR_TIPS[o.v],
+    l:<React.Fragment>{sw(o.v==='auto'?auto:o.v)}{o.l}</React.Fragment> }));
+  return <Chips label="Move colour" options={opts} value={el.moveColour||'auto'} onChange={v=>update({ moveColour:v })} />;
+}
+
 const PATTERNS = [{v:'random',l:'Random'},{v:'stairs',l:'Stairs'},{v:'alternate',l:'Alternate'},{v:'wave',l:'Wave'}];
 const num = (v,d)=> v!=null ? v : d;
 
-function MoveDials({ el, update }){
+function MoveDials({ el, update, inkKey, theme }){
   const m = el.compose||'none';
   const S = (k,l,min,max,step,def,suffix)=>
     <Slider label={l} val={num(el[k],def)} min={min} max={max} step={step} suffix={suffix} onChange={v=>update({[k]:v})} />;
   const sliceBand = (el.sliceFrom||0)>0 || num(el.sliceTo,1)<1;
   const dragBand = num(el.dragEnd,1)<1;
+  if(m==='bands') return <React.Fragment>
+    <MoveColourRow el={el} update={update} inkKey={inkKey} theme={theme} />
+    <Hint tight>Two slices of the print turned over (light for dark) inside a blurred, saturated margin, with a strip of the colour along the top and left. <b>Shuffle</b> deals new cuts.</Hint>
+  </React.Fragment>;
+  if(m==='stripes') return <React.Fragment>
+    <MoveColourRow el={el} update={update} inkKey={inkKey} theme={theme} />
+    {S('stripeCount','Stripes',8,60,1,26)}
+    {S('stripeLevel','Threshold',0.1,0.9,0.01,0.4)}
+    <Hint tight>Each bar falls from the top until it meets the dark of the picture. <b>Threshold</b> sets how dark it has to be to stop.</Hint>
+  </React.Fragment>;
+  if(m==='inset') return <React.Fragment>
+    <MoveColourRow el={el} update={update} inkKey={inkKey} theme={theme} />
+    {S('insetSize','Window',0.12,0.7,0.01,0.34)}
+    {S('insetZoom','Zoom',1,3,0.05,1.35,'×')}
+    <Hint tight>The print goes soft; a square window shows the photo sharp in grey, framed in the colour with three rings of dots.</Hint>
+  </React.Fragment>;
   if(m==='slice') return <React.Fragment>
     <Chips label="Pattern" options={PATTERNS} value={el.slicePattern||'random'} onChange={v=>update({slicePattern:v})} />
     {S('sliceCount','Strips',2,30,1,12)}
@@ -177,15 +214,15 @@ function RecomposeFold({ el, update, inkKey, theme }){
     : v==='edges' ? { composeRegion:'radial', cmpRegInvert:true } : { composeRegion:v, cmpRegInvert:false });
   return (
     <Fold id="ph-compose" title="Recompose" badge={active ? move.l : null}
-      hint={<React.Fragment>Change <b>where</b> the picture is before the press prints it. Every treatment prints the recomposed photo as one picture.</React.Fragment>}>
+      hint={<React.Fragment>Change <b>where</b> the picture is before the press prints it. Every treatment prints the recomposed photo as one picture. <b>Bands</b>, <b>Stripes</b> and <b>Inset</b> work on the print itself, in its own colours.</React.Fragment>}>
       <MoveStrip el={el} inkKey={inkKey} theme={theme} onPick={pick} />
       {active && <Hint tight><b>{move.l}</b> · {move.tag}</Hint>}
-      {active && <MoveDials el={el} update={update} />}
+      {active && <MoveDials el={el} update={update} inkKey={inkKey} theme={theme} />}
       {active && hs.length>0 && <div className="rs-mini" style={{ margin:'2px 0 8px' }}>
         Drag the cyan {hs.length>1 ? 'handles' : hs[0].kind==='line' ? 'line' : 'point'} on the photo to move the {hs.map(x=>x.name).join(', ')}.{' '}
         {own && <button className="rs-linkbtn" onClick={()=>update({ [own.keys[0]]:0, [own.keys[1]]:0 })}>Centre it</button>}
       </div>}
-      {active && <React.Fragment>
+      {active && !move.print && <React.Fragment>
         <div className="rs-sech">Where and how much</div>
         <Chips label="Where" options={[{v:'none',l:'Everywhere'},{v:'centre',l:'Centre'},{v:'edges',l:'Edges'},{v:'band',l:'Band'},{v:'linear',l:'Sweep'}]}
           value={regChip} onChange={pickReg} />

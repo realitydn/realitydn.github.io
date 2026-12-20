@@ -9,13 +9,18 @@
    ============================================================ */
 import { inkTitle, INK_CHOICES, PALETTE as AP_PAL } from '../studio-shared/brand.js';
 import { ImageIntake, PhotoUpload } from '../studio-shared/image-intake.jsx';
-import { PressPanels, SEP_SCREENS, PressStock, PressFold, ProofFold } from '../studio-shared/press-panels.jsx';
+import { PressPanels, SEP_SCREENS, PressStock, PressFold, ProofFold, VoicePanel } from '../studio-shared/press-panels.jsx';
 import { risoOpts } from './print-layout.js';
 import { Slider, Chips, Fold, Hint, AccentRow } from './controls.jsx';
 
-const IMG_TREATS = [{v:'none',l:'None'},{v:'separation',l:'Press'},{v:'duotone',l:'Duotone'},{v:'halftone',l:'Halftone'},{v:'posterize',l:'Banded'},{v:'cutout',l:'Cutout'},{v:'spot',l:'Spot'},{v:'offregister',l:'Off-Reg'},{v:'overprint',l:'Overprint'}];
+const IMG_TREATS = [{v:'none',l:'None'},{v:'news',l:'Newsprint'},{v:'dotline',l:'Dot + line'},{v:'cut',l:'Cut'},{v:'separation',l:'Press'},{v:'duotone',l:'Duotone'},{v:'halftone',l:'Halftone'},{v:'posterize',l:'Banded'},{v:'cutout',l:'Cutout'},{v:'spot',l:'Spot'},{v:'offregister',l:'Off-Reg'},{v:'overprint',l:'Overprint'}];
 const IMG_TREAT_PRESETS = {
   none:       { contrast:1.1,  brightness:0 },
+  /* the riso voice (19.12.26): Colour Infrared, the lab's dials — see
+     riso-press.js VOICE_DEFAULTS. On Print's white sheet. */
+  news:       { contrast:1, brightness:0, ramp:'infra', nwCell:8, nwSoft:7, nwUnder:0.4, nwSplit:0, nwDots:'follow', nwKey:'sharp', nwUnderSrc:'ink' },
+  dotline:    { contrast:1, brightness:0, ramp:'infra', dlCell:14, dlSoft:9, dlLine:1.3, dlDetail:14, dlClean:5, dlShadow:0.2, dlDots:'tone' },
+  cut:        { contrast:1, brightness:0, ramp:'infra', ctFlat:7, ctSteps:2, ctEdges:0.45, ctCell:6, ctBetween:'dot' },
   /* the press — a real separation on the white sheet (Print's stock); null =
      the engine decides (plates: accent + partner). See riso-press.js DEFAULTS. */
   separation: { contrast:1.08, brightness:0, inks:null, stock:'white', opaque:null, invertSource:false, screen:'fm', sepShape:'chain',
@@ -122,8 +127,15 @@ function PressCommon({ el, update, t, docAccent }){
   );
 }
 /* the full riso treatment panel, in Folds (ported from Poster Studio) */
+const VOICE_T = { news:1, dotline:1, cut:1 };
 function ImageControls({ el, update, onFile, docAccent }){
   const t = el.treatment||'none';
+  /* the riso voice: a tone ramp owns the inks (the Main ink stands down);
+     Photo colour separates onto the accent and its partner, or your plates */
+  const voice = !!VOICE_T[t], rampOn = voice && el.ramp && el.ramp!=='photo';
+  const RP = window.RISO && window.RISO.press;
+  const voicePlates = voice && window.RISO && window.RISO.platesFor ? window.RISO.platesFor(t, Object.assign(risoOpts(el, docAccent), { ramp:'photo' })) : [];
+  const voicePaper = RP ? (RP.isDark(RP.stockHex(el.stock||'white')) ? RP.PAPER.day : RP.stockHex(el.stock||'white')) : null;
   return (
     <React.Fragment>
       <Fold id="im-img" title="Image" open>
@@ -142,7 +154,7 @@ function ImageControls({ el, update, onFile, docAccent }){
 
       <Fold id="im-treat" title={'Riso treatment · '+(IMG_TREATS.find(x=>x.v===t)||{l:t}).l} open>
         <Chips options={IMG_TREATS} value={t} onChange={v=>update(Object.assign({ treatment:v }, IMG_TREAT_PRESETS[v]||{}))} />
-        {t!=='none' && <React.Fragment>
+        {t!=='none' && !rampOn && <React.Fragment>
           <Chips label="Main ink" options={[{v:true,l:'Doc accent'},{v:false,l:'Custom'}]} value={el.followAccent!==false} onChange={v=>update({ followAccent:v })} />
           {el.followAccent===false && <AccentRow value={el.ink} onChange={v=>update({ ink:v })} />}
         </React.Fragment>}
@@ -152,7 +164,9 @@ function ImageControls({ el, update, onFile, docAccent }){
         <Slider label="Contrast" val={el.contrast!=null?el.contrast:1.1} min={0.7} max={1.9} step={0.01} onChange={v=>update({contrast:v})} />
         <Slider label="Soft focus" val={el.blurUnder!=null?el.blurUnder:0} min={0} max={16} step={0.5} onChange={v=>update({blurUnder:v})} suffix="px" />
         {t==='separation' && <PressControls el={el} update={update} docAccent={docAccent} />}
-        {t!=='none' && <PressCommon el={el} update={update} t={t} docAccent={docAccent} />}
+        {voice && <VoicePanel el={el} update={update} t={t} plates={voicePlates} paperHex={voicePaper}
+          note="Prints in the locked inks with no added wear — the Finish grain doesn't apply here. A dark stock prints on cream." />}
+        {t!=='none' && !voice && <PressCommon el={el} update={update} t={t} docAccent={docAccent} />}
         {t==='duotone' && <React.Fragment>
           <Slider label="Tone balance" val={el.balance!=null?el.balance:0.5} min={0.1} max={0.9} step={0.01} onChange={v=>update({balance:v})} />
           <Slider label="Shadow tint" val={el.shadowTint!=null?el.shadowTint:0.18} min={0} max={0.6} step={0.02} onChange={v=>update({shadowTint:v})} />
@@ -204,8 +218,8 @@ function ImageControls({ el, update, onFile, docAccent }){
 
       <Fold id="im-finish" title="Finish" badge={(el.blurOver>0||el.grain>0)?'on':null}>
         <Slider label="Blur" val={el.blurOver!=null?el.blurOver:0} min={0} max={30} step={0.5} onChange={v=>update({blurOver:v})} suffix="px" />
-        <Slider label="Grain" val={el.grain!=null?el.grain:0} min={0} max={1} step={0.02} onChange={v=>update({grain:v})} />
-        {(el.grain||0)>0 && <Slider label="Grain size" val={el.grainSize!=null?el.grainSize:2} min={0.5} max={5} step={0.25} onChange={v=>update({grainSize:v})} suffix="px" />}
+        {!voice && <Slider label="Grain" val={el.grain!=null?el.grain:0} min={0} max={1} step={0.02} onChange={v=>update({grain:v})} />}
+        {!voice && (el.grain||0)>0 && <Slider label="Grain size" val={el.grainSize!=null?el.grainSize:2} min={0.5} max={5} step={0.25} onChange={v=>update({grainSize:v})} suffix="px" />}
       </Fold>
     </React.Fragment>
   );

@@ -1,8 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Icons } from './Icons';
 import Logo from './Logo';
 import InkMotionMark from './InkMotionMark';
 import { URLS, STR } from '../data/translations';
+import { LX_PATHS } from '../data/guides/language-exchange';
+import { COPY as LX_COPY } from '../data/guides/language-exchange-copy';
 
 export default function Footer({ lang }) {
   const S = STR[lang];
@@ -19,6 +22,20 @@ export default function Footer({ lang }) {
           <p className="text-gray-700 font-body">realitydn.com</p>
           <p className="text-gray-700 font-body">
             <a href="mailto:reality.dn@gmail.com" className="underline underline-offset-4">reality.dn@gmail.com</a>
+          </p>
+          {/* The audience guides (plan B2): the nav stays frozen, so they are
+              reached from here, the sitemap and llms.txt. A language with no
+              guide of its own links the English one, saying so in its own
+              words (footer.lxGuide). */}
+          <p className="text-gray-700 font-body mt-3">
+            {(() => {
+              const code = LX_PATHS[lang] ? lang : 'EN';
+              return (
+                <Link to={LX_PATHS[code]} hrefLang={code === 'VN' ? 'vi' : 'en'} className="underline underline-offset-4">
+                  {code === lang ? LX_COPY[code].footer : F.lxGuide || LX_COPY.EN.footer}
+                </Link>
+              );
+            })()}
           </p>
         </div>
         <div className="col-span-12 md:col-span-6 md:text-right">
@@ -77,7 +94,7 @@ export default function Footer({ lang }) {
             <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
               <Logo className="h-8 md:h-10 w-auto" color="var(--fg)" />
               <div className="font-body text-sm md:text-base" style={{ color: 'var(--fg-dim)' }}>
-                coffee / cocktails / community
+                {S.heroTitle}
               </div>
             </div>
 

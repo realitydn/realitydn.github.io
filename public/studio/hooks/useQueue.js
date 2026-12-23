@@ -3,10 +3,12 @@
    ============================================================ */
 import { RCloud } from '../../studio-shared/cloud.js';
 import {
-  ACCENTS_BY_DAY as AP_ABYDAY, DAY_ABBR as AP_DABBR, uid,
+  ACCENTS_BY_DAY as AP_ABYDAY, DAY_ABBR as AP_DABBR, uid, FORMATS, STEP, makeElement, resolveElements,
 } from '../studio-data.jsx';
 import { TEMPLATES as AP_TPL, buildTemplate as apBuildTpl } from '../templates.jsx';
 import { sortTpls, applyTextRule } from '../doc.js';
+import { MONT } from '../../studio-shared/brand.js';
+import { umbrellaOf, addUmbrellaTag } from '../umbrella-tag.js';
 import {
   feedDate, feedTime, feedDayIdx, feedDayLabel, feedPriceText, searchNorm, seriesWidePoster, queueKey, loadQueueDismissed,
   storeQueueDismissed, queueTitleSize, fetchFeedRetry,
@@ -18,6 +20,23 @@ import {
    The fetch is unclamped so the ?event= deep link can find far-out events;
    the visible queue clamps to the next QUEUE_DAYS days. */
 const QUEUE_DAYS = 35;
+/* The Studio's own parts, for the umbrella tag's placing (../umbrella-tag.js).
+   measure: how wide a line of title sets. Null until Montserrat is in — the
+   tag's own estimate is safer than measuring a fallback face. */
+let measureCtx = null;
+function tagKit(){
+  let measure = null;
+  try{
+    if(document.fonts.check('700 100px Montserrat')){
+      measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+      measure = (text, px, weight, tracking)=>{
+        measureCtx.font = weight+' '+px+'px '+MONT;
+        return measureCtx.measureText(text).width + text.length*px*tracking;
+      };
+    }
+  }catch(e){ measure = null; }
+  return { make:makeElement, formats:FORMATS, resolve:resolveElements, measure };
+}
 function useQueue({ docRef, setDoc, setSelectedIds, userTpls, userTplsRef, tplReady }){
   const [queueOpen, setQueueOpen] = React.useState(true);
   const [queueFeed, setQueueFeed] = React.useState(null);   // null=loading | { events, err }
@@ -136,11 +155,21 @@ function useQueue({ docRef, setDoc, setSelectedIds, userTpls, userTplsRef, tplRe
       if(el.type==='when'){ el.text = when; el.w = 450; }
       if(el.type==='host' && ev.host){ el.name = ev.host; }
       if(el.type==='cost'){ el.text = feedPriceText(ev); }
+      /* room for the umbrella tag between the chips and the title */
+      if(umbrellaOf(ev) && (el.type==='when' || el.type==='cost')) el.y -= STEP;
     });
-    setDoc(d=>({ ...d, masterFormat:'4x5', activeFormat:'master', overrides:built.overrides||{},
-      elements:built.elements, theme:built.theme, accent, title,
-      eventRef:{ id:ev.id, key:queueKey(ev), title, titleVi:titleVi||null, startsAt:ev.startsAt, cost:ev.cost||null } }));
+    const tagged = addUmbrellaTag(Object.assign({}, docRef.current, { elements:built.elements, overrides:built.overrides, masterFormat:'4x5' }), ev, null, tagKit());
+    setDoc(d=>({ ...d, masterFormat:'4x5', activeFormat:'master', overrides:tagged.overrides,
+      elements:tagged.elements, theme:built.theme, accent, title,
+      eventRef:refOf(ev, title, titleVi, tagged.presents) }));
     setSelectedIds([]);
+  }
+  /* The poster's link to its event. `presents` — the umbrella whose tag this
+     poster has been given; a save carries it, so a tag deleted from a poster
+     stays deleted when next week's date starts from it. */
+  function refOf(ev, title, titleVi, presents){
+    return Object.assign({ id:ev.id, key:queueKey(ev), title, titleVi:titleVi||null, startsAt:ev.startsAt, cost:ev.cost||null },
+      presents ? { presents } : null);
   }
   /* The day·time chip text for a feed event (see the note above). */
   function queueWhen(ev, di){
@@ -178,10 +207,14 @@ function useQueue({ docRef, setDoc, setSelectedIds, userTpls, userTplsRef, tplRe
       if(el.type==='host' && ev.host){ el.name = ev.host; }
       if(el.type==='cost'){ el.text = feedPriceText(ev); }
     });
-    setDoc(d=>({ ...d, masterFormat:snap.masterFormat||'4x5', activeFormat:'master', overrides,
-      elements:snap.elements, theme:snap.theme||d.theme,
+    /* "Reality Hits presents:" on a poster saved before the tag existed — after
+       the restamp, so it's placed around the title it will sit over */
+    const tagged = addUmbrellaTag(Object.assign({}, docRef.current, { elements:snap.elements, overrides, masterFormat:snap.masterFormat||'4x5' }),
+      ev, snap.eventRef && snap.eventRef.presents, tagKit());
+    setDoc(d=>({ ...d, masterFormat:snap.masterFormat||'4x5', activeFormat:'master', overrides:tagged.overrides,
+      elements:tagged.elements, theme:snap.theme||d.theme,
       accent: di!=null ? AP_ABYDAY[di] : (snap.accent||d.accent), title,
-      eventRef:{ id:ev.id, key:queueKey(ev), title, titleVi:titleVi||null, startsAt:ev.startsAt, cost:ev.cost||null } }));
+      eventRef:refOf(ev, title, titleVi, tagged.presents) }));
     setSelectedIds([]);
   }
 

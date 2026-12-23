@@ -9,11 +9,15 @@
    makeElement / FORMATS / resolveElements as `kit`.
    ============================================================ */
 
-/* Umbrella series slug (app.realitydn.com/series/<slug>) → the tag's words.
-   Another umbrella is one more line here. */
+/* Umbrella series slug (app.realitydn.com/series/<slug>) → the tag: its words,
+   and the logo that goes before them if it has one (drawn by
+   elements/umbrella-logo.jsx). Another umbrella is one more line here. */
 const UMBRELLA_TAGS = {
-  'reality-hits': 'Reality Hits presents:',
+  'reality-hits': { words:'Reality Hits presents:', logo:'reality-hits' },
 };
+const logoOf = slug => (slug && Object.prototype.hasOwnProperty.call(UMBRELLA_TAGS, slug) && UMBRELLA_TAGS[slug].logo) || null;
+/* the logo's width and the space after it, in ems of the tag's type */
+const LOGO_SIZE = 1.3, LOGO_GAP = 0.4;
 
 /* The umbrella a feed event sits under, or null. Read off the series PAGE's
    slug, never a title: special editions are called "Ho Ho Ho-Ke!", and a series
@@ -31,7 +35,7 @@ function umbrellaOf(ev){
    because somebody typed the same words into any text on the poster. */
 const lettersOf = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function hasUmbrellaTag(elements, slug){
-  const words = ' '+lettersOf(UMBRELLA_TAGS[slug])+' ';
+  const words = ' '+lettersOf(UMBRELLA_TAGS[slug].words)+' ';
   return (elements||[]).some(el=> !!el && (el.presents===slug
     || Object.keys(el).some(k=> typeof el[k]==='string' && el[k].length<2000 && (' '+lettersOf(el[k])+' ').indexOf(words)>=0)));
 }
@@ -111,26 +115,34 @@ function titleBox(el, measure){
   return { cx:box.cx+dx*Math.cos(r), cy:box.cy+dx*Math.sin(r), w, h, rot:box.rot };
 }
 
-/* The best spot on one format's resolved elements → { x, y, w, h, rot, fontSize }.
-   `k` is that format's scale (the Story boost). */
-function placeTag(els, frame, k, measure){
+/* What a tag has to fit among on one format's resolved elements: the title's
+   extent, and whether a box is on the sheet and clear — of everything there is
+   to read, or (`facts`) of only the title and the chips. */
+function around(els, frame, k, measure){
   const shown = (els||[]).filter(e=>e && !e.hidden && !GROUND[e.type]);
   const title = shown.filter(e=>e.type==='title').sort((a,b)=>(b.fontSize||0)-(a.fontSize||0))[0] || null;
   const T = title ? titleBox(title, measure) : { cx:frame.w/2, cy:frame.h*0.3, w:900*k, h:1, rot:0 };
+  const block = shown.map(e=>({ fact:!!FACTS[e.type], b:e===title ? T : e.type==='title' ? titleBox(e, measure) : boxOf(e) }));
+  const inside = b => corners(b).every(p=>p[0]>=EDGE-0.5 && p[0]<=frame.w-EDGE+0.5 && p[1]>=EDGE-0.5 && p[1]<=frame.h-EDGE+0.5);
+  const free = (b, facts) => inside(b) && !block.some(o=>(!facts || o.fact) && touches(b, o.b, GAP*k-1));
+  return { title, T, free };
+}
+
+/* The best spot on one format → { x, y, w, h, rot, fontSize }. `k` is that
+   format's scale (the Story boost); `logo`, whether the tag carries one. */
+function placeTag(els, frame, k, measure, logo){
+  const { title, T, free } = around(els, frame, k, measure);
   const align = (title && title.align) || 'left';
   /* a card run out to the sheet's edge: line up with its words, not its rim */
   const inset = T.inset && !T.rot && (align==='right' ? T.cx+T.w/2>frame.w-EDGE : T.cx-T.w/2<EDGE) ? T.inset : 0;
-  const block = shown.map(e=>({ fact:!!FACTS[e.type], b:e===title ? T : e.type==='title' ? titleBox(e, measure) : boxOf(e) }));
-  const inside = b => corners(b).every(p=>p[0]>=EDGE-0.5 && p[0]<=frame.w-EDGE+0.5 && p[1]>=EDGE-0.5 && p[1]<=frame.h-EDGE+0.5);
-  const free = (b, over) => inside(b) && !over.some(o=>touches(b, o.b, GAP*k-1));
-  const sizes = SIZES.map((s,i)=>({ w:s.w*k, h:s.h*k, fontSize:s.fontSize*k, cost:i*60 }));
+  const sizes = SIZES.map((s,i)=>({ w:(s.w+(logo ? s.fontSize*(LOGO_SIZE+LOGO_GAP) : 0))*k, h:s.h*k, fontSize:s.fontSize*k, cost:i*60 }));
   const out = (b, s) => ({ x:Math.round(b.cx-b.w/2), y:Math.round(b.cy-b.h/2), w:Math.round(s.w), h:Math.round(s.h), rot:b.rot, fontSize:Math.round(s.fontSize) });
 
   /* a list that must stay clear, then — on a sheet too full for that — only
      the title and the chips */
-  for(const over of [block, block.filter(o=>o.fact)]){
+  for(const facts of [false, true]){
     let best = null;
-    const offer = (b, s, cost) => { if((!best || cost<best.cost) && free(b, over)) best = { cost, at:out(b, s) }; };
+    const offer = (b, s, cost) => { if((!best || cost<best.cost) && free(b, facts)) best = { cost, at:out(b, s) }; };
     /* 1 · on the title's line, sliding up (past a chip row if there is one) */
     const rot = Math.abs(T.rot)<=35 ? T.rot : 0, c = Math.cos(rad(rot)), sn = Math.sin(rad(rot));
     for(const s of sizes){
@@ -152,30 +164,63 @@ function placeTag(els, frame, k, measure){
   return out({ cx:EDGE+s.w/2, cy:EDGE+s.h/2, w:s.w, h:s.h, rot:0 }, s);
 }
 
+/* A tag from before its umbrella had a logo: make room for it. The box grows
+   away from the edge its title lines up on, else from its middle, else from the
+   other edge; with no room for any of those it is placed afresh. */
+function widenTag(tag, els, frame, k, measure){
+  const { title, free } = around(els, frame, k, measure);
+  const dw = Math.round((tag.fontSize||32)*(LOGO_SIZE+LOGO_GAP)), b = boxOf(tag), r = rad(b.rot);
+  const sides = title && title.align==='right' ? [-1, 0, 1] : title && title.align==='center' ? [0, 1, -1] : [1, 0, -1];
+  for(const s of sides){
+    const g = { cx:b.cx+s*dw/2*Math.cos(r), cy:b.cy+s*dw/2*Math.sin(r), w:b.w+dw, h:b.h, rot:b.rot };
+    if(free(g, true)) return { x:Math.round(g.cx-g.w/2), y:Math.round(g.cy-g.h/2), w:Math.round(g.w), h:tag.h, rot:b.rot, fontSize:tag.fontSize };
+  }
+  return placeTag(els, frame, k, measure, true);
+}
+/* Give each format its own spot for `tag` where the Master's won't do.
+   want(resolved tag, the other resolved elements, frame, scale) → layout. */
+function perFormat(poster, elements, overrides, tag, kit, want){
+  const doc = Object.assign({}, poster, { elements, overrides }), next = Object.assign({}, overrides);
+  Object.keys(kit.formats).forEach(f=>{
+    const r = kit.resolve(doc, f), mine = r.find(e=>e.id===tag.id);
+    const w = want(mine, r.filter(e=>e!==mine), kit.formats[f], mine._boost||1, f);
+    if(['x','y','w','h','rot','fontSize'].every(p=>Math.abs((w[p]||0)-(mine[p]||0))<=(p==='x'||p==='y' ? 12 : 2))) return;
+    next[f] = Object.assign({}, next[f], { [tag.id]:Object.assign({}, (next[f]||{})[tag.id], w) });
+  });
+  return next;
+}
+
 /* Add the tag to a poster being started from `ev`. `poster` is { elements,
    overrides, masterFormat, storyBoost, storyScale }; `offered` is the umbrella
    the poster's last save was already given a tag for (eventRef.presents) — if
    it isn't there now, somebody took it off, and off it stays.
+   Its logo likewise: a tag with no `logo` at all was saved before there was one
+   and gets it; 'none' is somebody's Off and stays.
    Nothing already on the poster moves: the tag is appended, and each format
    where the Master's spot wouldn't do gets a spot of its own. Returns
    { elements, overrides, presents } — `presents` goes on the new eventRef. */
 function addUmbrellaTag(poster, ev, offered, kit){
   const slug = umbrellaOf(ev);
   const same = { elements:poster.elements, overrides:poster.overrides||{}, presents:slug };
-  if(!slug || offered===slug || hasUmbrellaTag(poster.elements, slug)) return same;
-  const mf = poster.masterFormat || '4x5';
-  const at = placeTag(poster.elements, kit.formats[mf], 1, kit.measure);
+  if(!slug) return same;
+  const mf = poster.masterFormat || '4x5', logo = logoOf(slug);
+  const old = logo && poster.elements.find(e=>e && e.presents===slug && e.type==='tagline');
+  if(old && old.logo===undefined){
+    /* where the old one sat in each format, before the Master's box grows */
+    const was = {}, plain = Object.assign({}, poster, { overrides:same.overrides });
+    Object.keys(kit.formats).forEach(f=>{ was[f] = kit.resolve(plain, f).find(e=>e.id===old.id); });
+    const grown = Object.assign({}, old, { logo }, widenTag(old, poster.elements.filter(e=>e!==old), kit.formats[mf], 1, kit.measure));
+    const elements = poster.elements.map(e=>e===old ? grown : e);
+    return Object.assign(same, { elements, overrides:perFormat(poster, elements, same.overrides, old, kit,
+      (mine, rest, frame, k, f)=>widenTag(was[f], rest, frame, k, kit.measure)) });
+  }
+  if(offered===slug || hasUmbrellaTag(poster.elements, slug)) return same;
+  const at = placeTag(poster.elements, kit.formats[mf], 1, kit.measure, !!logo);
   const tag = Object.assign(kit.make('tagline', at.x, at.y), at,
-    { text:UMBRELLA_TAGS[slug], presents:slug, weight:700, surface:'paper', align:'center', textInset:null });
-  const doc = Object.assign({}, poster, { elements:poster.elements.concat([tag]), overrides:same.overrides });
-  const overrides = Object.assign({}, same.overrides);
-  Object.keys(kit.formats).forEach(f=>{
-    const r = kit.resolve(doc, f), mine = r[r.length-1];
-    const want = placeTag(r.slice(0, -1), kit.formats[f], mine._boost||1, kit.measure);
-    if(['x','y','w','h','rot','fontSize'].every(p=>Math.abs(want[p]-(mine[p]||0))<=(p==='x'||p==='y' ? 12 : 2))) return;
-    overrides[f] = Object.assign({}, overrides[f], { [tag.id]:want });
-  });
-  return { elements:doc.elements, overrides, presents:slug };
+    { text:UMBRELLA_TAGS[slug].words, presents:slug, weight:700, surface:'paper', align:'center', textInset:null }, logo ? { logo } : null);
+  const elements = poster.elements.concat([tag]);
+  return { elements, presents:slug, overrides:perFormat(poster, elements, same.overrides, tag, kit,
+    (mine, rest, frame, k)=>placeTag(rest, frame, k, kit.measure, !!logo)) };
 }
 
-export { UMBRELLA_TAGS, umbrellaOf, hasUmbrellaTag, placeTag, titleBox, touches, boxOf, addUmbrellaTag };
+export { UMBRELLA_TAGS, LOGO_SIZE, LOGO_GAP, logoOf, umbrellaOf, hasUmbrellaTag, placeTag, titleBox, touches, boxOf, addUmbrellaTag };

@@ -73,7 +73,9 @@ or `?event=<id>`), against a stub hub on port 4606. It pins the umbrella tag
 "Reality Hits presents:" above the title, off the title's letters and the chips
 in every format; a one-off or a Film Forum date gets none; a saved poster gets
 it without anything else moving, never twice, and never again once it was
-deleted and saved. No goldens, so it runs in CI.
+deleted and saved. The logo in the tag (the Reality Hits disc) is held to the
+same: in every format, inside the tag, added to an older tag, Off stays off.
+No goldens, so it runs in CI.
 
 ### exports — `exports.mjs` (~2 min, local only)
 

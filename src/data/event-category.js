@@ -44,8 +44,8 @@ const RULES = [
   // the specific parties first, so "Farewell Party" never reads as a talk
   ['party', /\b(farewell|birthday|going.away|leaving party|nye|new year.s eve|halloween|drinking practice|nhau)\b/],
   ['film', /\b(film|films|filmmakers?|movies?|screenings?|cinema|documentary|watch party|proshot)\b/],
-  // before music: "PowerPoint Karaoke" and "Hitster: The Music Party Game" are games
-  ['games', /\b(powerpoint karaoke|quiz|trivia|chess|board ?games?|geoguessr|shogi|tournament|game show|game night|party game|jackbox|video game|clocktower|hitster|poker|mahjong|bingo|werewolf|games?)\b/],
+  // before music: "PowerPoint Karaoke" and "Hitopia: The Music Party Game" are games
+  ['games', /\b(powerpoint karaoke|quiz|trivia|chess|board ?games?|geoguessr|shogi|tournament|game show|game night|party game|jackbox|video game|clocktower|hitopia|hitster|poker|mahjong|bingo|werewolf|games?)\b/],
   ['music', /\b(dance|dancing|dj|karaoke|charaoke|singing|album|listening party|open mic|no mic|jam|jam session|concert|ballet|bachata|salsa|jive|band|musical|sing.?along|choir|orchestra|live music|acoustic|gig|vinyl|music)\b/],
   ['wellness', /\b(therapy|healing|somatic|meditation|mindful\w*|wellbeing|wellness|nutrition|hormone|menstrual|longevity|self.care|boundaries|vulnerability|anxiety|adhd|burnout|breathwork|yoga|sleep|stress|journaling|life purpose|core values)\b/],
   ['tech', /\b(startups?|founders?|freelanc\w*|entrepreneurs?|business|marketing|linkedin|seo|client|pricing|invest\w*|compliance|crypto|coding|developer|ai|product|sprint|career|virality|organic growth|content strateg\w*|social media|copywriting|blockchain|web3|presentation|public speaking|skill.sharing|body doubling)\b/],

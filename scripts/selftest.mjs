@@ -218,6 +218,8 @@ for (const [title, want] of [
   ['Blood on the Clocktower', 'social'],
   ['PowerPoint Karaoke', 'social'],
   ['Hitster: The Music Party Game', 'social'],
+  ['Reality Hitopia Party', 'social'],
+  ['The Hitopia House of Horrifying Hits', 'social'],
   ['No Mic Open Mic: Rooftop Acoustic Jam', 'arts'],
   ['Modern Jive Dancing for Beginners', 'arts'],
   ['Mid-Autumn Festival', 'social'],
@@ -446,7 +448,7 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     const els = kit.resolve({ elements: res.elements, overrides: res.overrides }, f), t = els.find((e) => e.presents);
     return els.filter((e) => e.type === 'title' || e.type === 'when').every((e) => !U.touches(U.boxOf(t), e.type === 'title' ? U.titleBox(e, null) : U.boxOf(e), 0));
   };
-  for (const [name, over] of [['long title', { text: 'The Ultimate Old-School Hitster Extravaganza', fontSize: 144, h: 200 }], ['tilted title', { rot: -15 }], ['title at the very top', { y: 100 }], ['solid card', { surface: 'solid', x: 0, w: 1080 }]]) {
+  for (const [name, over] of [['long title', { text: 'The Ultimate Old-School Hitopia Extravaganza', fontSize: 144, h: 200 }], ['tilted title', { rot: -15 }], ['title at the very top', { y: 100 }], ['solid card', { surface: 'solid', x: 0, w: 1080 }]]) {
     const q = add(poster(over));
     check(`tag: clear of the title and chips in 4:5 and 1:1 — ${name}`, clear(q, '4x5') && clear(q, '1x1'));
   }

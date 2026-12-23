@@ -2,7 +2,7 @@
    REALITY POSTER STUDIO — the umbrella tag ("Reality Hits presents:")
    A date that belongs to one of the umbrella series below starts its poster
    with a small tag over the title, reading as the lead-in to its name.
-   (Donald 23.12.26, for Karaoke, Hitster and Hitster Bingo.)
+   (Donald 23.12.26, for Karaoke, Hitopia and Hitopia Bingo.)
 
    Pure on purpose — no React, no DOM, no imports — so scripts/selftest.mjs
    runs it as it ships. The queue (hooks/useQueue.js) hands it the Studio's own

@@ -3,7 +3,7 @@
 // pins is the umbrella tag (public/studio/umbrella-tag.js): a date of a Reality
 // Hits series loads with "Reality Hits presents:" over the title.
 //
-//   starter       a Karaoke, a Hitster and a Bingo date, nothing saved: one tag,
+//   starter       a Karaoke, a Hitopia and a Bingo date, nothing saved: one tag,
 //                 above the title, off the title's letters and the chips in every
 //                 format. Karaoke goes in by a click on its queue row.
 //   none          a one-off, and a Film Forum date: no tag, chips where they were
@@ -36,8 +36,8 @@ const HITS = ['reality-hits', 'Reality Hits'];
 const FEED = [
   event('karaoke-1', '2026-06-11T21:00', 'Karaoke!', 'karaoke', HITS),
   event('karaoke-2', '2026-06-18T21:00', 'Karaoke!', 'karaoke', HITS),
-  event('hitster', '2026-06-13T19:00', 'Reality Hitster Party', 'hitster-the-music-party-game', HITS),
-  event('bingo', '2026-06-20T19:00', 'The Ultimate Old-School Hitster Extravaganza!', 'hitster-music-bingo', HITS),
+  event('hitopia', '2026-06-13T19:00', 'Reality Hitopia Party', 'hitopia-party', HITS),
+  event('bingo', '2026-06-20T19:00', 'The Ultimate Old-School Hitopia Extravaganza!', 'hitopia-music-bingo', HITS),
   event('film', '2026-06-10T18:30', 'Short Films Talk', 'short-films-talk', ['da-nang-film-forum', 'Đà Nẵng Film Forum']),
   // the words in a title are not the series
   event('oneoff', '2026-06-12T20:00', 'Reality Hits Karaoke Afterparty', null, null),
@@ -141,7 +141,7 @@ export async function run({ browser, filter }) {
   let base = null;   // a Karaoke starter's doc, the raw material of the saved posters
   const claim = (t) => ({ ...t, eventId: base.eventRef.key });
 
-  for (const [id, name, row] of [['karaoke-1', 'Karaoke', 'Karaoke!'], ['hitster', 'Hitster'], ['bingo', 'Bingo']]) {
+  for (const [id, name, row] of [['karaoke-1', 'Karaoke', 'Karaoke!'], ['hitopia', 'Hitopia'], ['bingo', 'Bingo']]) {
     kase(`starter — ${name}`, async (bad) => {
       const s = await go({ id, row });
       const t = tags(s.doc);

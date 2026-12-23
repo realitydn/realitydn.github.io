@@ -41,6 +41,10 @@ ALIASES = [
     (r'(?i)^REALITY SPEEDFRIENDING', 'Speed Friending'),
     (r'(?i)^Free Clothing Swap', 'Clothes Swap'),
     (r'(?i)^Halloween Party', 'Halloween Party!'),
+    # Hitster became Hitopia on 24.12.26: every edition, under either name, is one
+    # series; the bingo nights are a series of their own
+    (r'(?i).*(Hitopia|Hitster).*Bingo', 'Reality Hitopia Music Bingo'),
+    (r'(?i).*(Hitopia|Hitster)', 'Hitopia'),
 ]
 
 G, L, A, M, W, T, F, S, P = (
@@ -58,7 +62,7 @@ CATEGORIES = [
     (r'^DJ Masterclass$', M),
     (r'^Comedy Open Mic$', M),
     (r'^Book Club$', A),
-    (r'(?i)^Blood on the Clocktower|^Jackbox|^Retro Game Club|^Improv Games|^Photogame|^The Hitster House|^Fun with Math', G),
+    (r'(?i)^Blood on the Clocktower|^Jackbox|^Retro Game Club|^Improv Games|^Photogame|^Hitopia$|^Reality Hitopia Music Bingo$|^Fun with Math', G),
     (r'(?i)^DJ PRACTICE LAB|^Scarioke|^Danang Classical Night|^ALBUM LISTENING|^Ecstatic Rave|^Da Nang Comedy', M),
     (r'(?i)^Creative Writing|^Workshop: Stop Chasing Virality|STREET ART|^The Naked Truth|^Rina Art Opening|^Pensieve|^Da Nang, Pixel by Pixel|^"For Creation', A),
     (r'(?i)^Hadestown|^KONIMA|^FILMMAKERS MEET-UP', F),

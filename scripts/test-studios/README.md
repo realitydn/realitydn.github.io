@@ -5,10 +5,10 @@ Phase 0 of `docs/REFACTOR-PLAN.md`. Three suites that pin what the studios do
 
 ```
 npm run test:studios                 # everything (~2½ min)
-npm run test:studios -- --only engine    # one suite: engine | smoke | exports | auto (comma-separate for more)
+npm run test:studios -- --only engine    # one suite: engine | smoke | queue | exports | auto (comma-separate for more)
 npm run test:studios -- --grep halftone  # only cases whose name matches
 npm run test:studios:update          # re-render goldens that moved (see below — look first)
-npm run test:studios:ci              # engine + smoke, what CI runs
+npm run test:studios:ci              # engine + smoke + queue, what CI runs
 ```
 
 Other flags: `-v` prints every case with its match stats; `--loose` uses the
@@ -64,6 +64,16 @@ Each studio served by its own launcher (`tools/serve-*.cjs`, `PORT` env), at
   `public/print/main.jsx` assigns) for every treatment and check the separation panel
   has its press + proof sections; **Schedule** (`?seed=stress`) — preview
   every output channel.
+
+### queue — `queue.mjs` (~15 s)
+
+Poster Studio, starting a poster from an event in the app calendar (a queue row
+or `?event=<id>`), against a stub hub on port 4606. It pins the umbrella tag
+(`public/studio/umbrella-tag.js`): a date of a Reality Hits series loads with one
+"Reality Hits presents:" above the title, off the title's letters and the chips
+in every format; a one-off or a Film Forum date gets none; a saved poster gets
+it without anything else moving, never twice, and never again once it was
+deleted and saved. No goldens, so it runs in CI.
 
 ### exports — `exports.mjs` (~2 min, local only)
 
@@ -180,7 +190,7 @@ a golden update Donald has looked at.
 
 ## CI
 
-`.github/workflows/deploy.yml` runs **engine + smoke** (`npm run
+`.github/workflows/deploy.yml` runs **engine + smoke + queue** (`npm run
 test:studios:ci`) on every push, before the build; a failure stops the deploy
 and uploads `tests/out/` as the `studio-test-diffs` artifact. It is skipped on
 the nightly rebuild (no code changed).
@@ -204,6 +214,7 @@ scripts/test-studios/
   run.mjs            the entry point
   engine.mjs         engine goldens
   smoke.mjs          studio smoke
+  queue.mjs          a poster started from an event: the umbrella tag
   exports.mjs        export goldens (Poster PNG, Print PDF + QR, Schedule)
   pdf_raster.py      PyMuPDF raster + OpenCV QR decode (exports)
   harness/engine.html

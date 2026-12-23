@@ -404,6 +404,55 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   }
 }
 
+// ── Poster Studio: the umbrella tag (public/studio/umbrella-tag.js) ──────────
+// "Reality Hits presents:" on a poster started from a Reality Hits date
+// (Donald 23.12.26). The Studio's own parts are stood in for here; the "queue"
+// studio suite drives the real app.
+{
+  const U = await import('../public/studio/umbrella-tag.js');
+  const HITS = { title_en: 'Ho Ho Ho-Ke!', seriesUrl: 'https://app.realitydn.com/series/karaoke', parentSeriesUrl: 'https://app.realitydn.com/series/reality-hits', parentSeriesTitle: 'Reality Hits' };
+  const FILM = { title_en: 'Film Club', parentSeriesUrl: 'https://app.realitydn.com/series/da-nang-film-forum', parentSeriesTitle: 'Đà Nẵng Film Forum' };
+  eq('umbrella: read off the parent series page', U.umbrellaOf(HITS), 'reality-hits');
+  eq('umbrella: a date filed straight under it', U.umbrellaOf({ seriesUrl: HITS.parentSeriesUrl }), 'reality-hits');
+  eq('umbrella: none for the Film Forum', U.umbrellaOf(FILM), null);
+  eq('umbrella: never from a title', U.umbrellaOf({ title_en: 'Reality Hits Karaoke', parentSeriesTitle: 'Reality Hits' }), null);
+  eq('umbrella: nor from an object key', U.umbrellaOf({ parentSeriesUrl: 'https://app.realitydn.com/series/constructor' }), null);
+  eq('umbrella: the words, exactly', U.UMBRELLA_TAGS['reality-hits'], 'Reality Hits presents:');
+
+  const formats = { '4x5': { w: 1080, h: 1350 }, '1x1': { w: 1080, h: 1080 } };
+  const kit = {
+    formats, measure: null, make: (type, x, y) => ({ id: 'tag', type, x, y, rot: 0 }),
+    resolve: (doc, f) => doc.elements.map((e) => ({ ...e, y: f === '1x1' ? e.y - 135 : e.y, ...((doc.overrides[f] || {})[e.id]) })),
+  };
+  const poster = (over) => ({ masterFormat: '4x5', overrides: {}, elements: [
+    { id: 'p', type: 'photo', x: 0, y: 0, w: 1080, h: 1350 },
+    { id: 'w', type: 'when', x: 90, y: 270, w: 450, h: 90, text: 'Thu · 21:00' },
+    { id: 't', type: 'title', x: 90, y: 405, w: 900, h: 360, text: 'Karaoke!', fontSize: 120, weight: 700, align: 'left', surface: 'none', ...over },
+  ] });
+  const add = (p, ev = HITS, offered = null) => U.addUmbrellaTag(p, ev, offered, kit);
+  const tagsOf = (r) => r.elements.filter((e) => e.presents);
+
+  const p = poster(), r = add(p), tag = tagsOf(r)[0];
+  check('tag: added, an ordinary Tagline', tagsOf(r).length === 1 && tag.type === 'tagline' && tag.text === 'Reality Hits presents:' && r.presents === 'reality-hits');
+  check('tag: nothing else on the poster moved', JSON.stringify(r.elements.slice(0, 3)) === JSON.stringify(poster().elements));
+  check('tag: between the chips and the title', tag.y >= 360 && tag.y + tag.h <= 535 && tag.x === 90);
+  check('tag: no spot of its own needed where the Master’s will do', !Object.keys(r.overrides).length);
+  check('no tag: a Film Forum date, a date with no umbrella', !tagsOf(add(poster(), FILM)).length && !tagsOf(add(poster(), { title_en: 'Chess' })).length);
+  check('no second tag: the marker, even re-worded', add({ ...p, elements: r.elements.map((e) => (e.presents ? { ...e, text: 'Pat presents' } : e)) }).elements.length === 4);
+  check('no second tag: the words typed by hand', add({ ...p, elements: p.elements.concat([{ id: 'x', type: 'info', x: 0, y: 0, w: 10, h: 10, text: 'REALITY  HITS\npresents' }]) }).elements.length === 4);
+  check('deleted stays deleted: offered before, not there now', !tagsOf(add(poster(), HITS, 'reality-hits')).length && add(poster(), HITS, 'reality-hits').presents === 'reality-hits');
+  // a title that overflows its box, one tilted, one hard against the top of the square
+  const clear = (res, f) => {
+    const els = kit.resolve({ elements: res.elements, overrides: res.overrides }, f), t = els.find((e) => e.presents);
+    return els.filter((e) => e.type === 'title' || e.type === 'when').every((e) => !U.touches(U.boxOf(t), e.type === 'title' ? U.titleBox(e, null) : U.boxOf(e), 0));
+  };
+  for (const [name, over] of [['long title', { text: 'The Ultimate Old-School Hitster Extravaganza', fontSize: 144, h: 200 }], ['tilted title', { rot: -15 }], ['title at the very top', { y: 100 }], ['solid card', { surface: 'solid', x: 0, w: 1080 }]]) {
+    const q = add(poster(over));
+    check(`tag: clear of the title and chips in 4:5 and 1:1 — ${name}`, clear(q, '4x5') && clear(q, '1x1'));
+  }
+  check('tag: lies along a tilted title', tagsOf(add(poster({ rot: -15 })))[0].rot === -15);
+}
+
 // ── Poster Studio cloud sync: the decisions (public/studio/cloud-sync.js) ────
 // The audit of 28.10.26: a stale draft overwrote the cloud's, edits to a
 // template never came down, failed pushes were invisible. The rules that fix

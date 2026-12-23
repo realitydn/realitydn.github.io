@@ -6,6 +6,7 @@ import { DEFAULTS as AP_DEF, PALETTE as AP_PAL, textInsetModel, contrastInk } fr
 import { titleLineHeight } from '../../studio-element.jsx';
 import { seResolve } from '../../elements/style.js';
 import { searchNorm } from '../../feed.js';
+import { logoOf } from '../../umbrella-tag.js';
 import { Field, Slider, Chips, Fold, Hint, ScaleControl, Swatches, WEIGHTS_MONT, WEIGHTS_GROT } from '../controls.jsx';
 import { TicketContent } from './ticket.jsx';
 
@@ -35,6 +36,8 @@ function ContentFields({ el, doc, update, caps, feedEvents }){
         <div className="rs-mini" style={{ marginTop:-2, marginBottom:10 }}>Subtitle is the event's Vietnamese name — it follows the feed week to week.{' '}
           <button className="rs-linkbtn" onClick={()=>update({ subtitle:'', subtitleVi:false })}>Remove</button></div>}
       {el.type==='tagline' && <Field label="Tagline" value={el.text} onChange={v=>update({text:v})} area />}
+      {el.type==='tagline' && logoOf(el.presents) &&
+        <Chips label="Logo" options={[{ v:logoOf(el.presents), l:'On' }, { v:'none', l:'Off' }]} value={el.logo||'none'} onChange={v=>update({logo:v})} />}
       {el.type==='info' && <React.Fragment>
         <Field label="Info text" value={el.text} onChange={v=>update({text:v})} area />
         <Hint tight>Markdown: <b>**bold**</b>, <i>*italic*</i>, and lines starting with <b>-</b> become bullets. Blank line = a gap.</Hint>

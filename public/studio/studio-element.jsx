@@ -15,12 +15,14 @@ import { MONT, ALT, GROT } from '../studio-shared/brand.js';
 import { qrTarget, qrMatrix } from '../studio-shared/qr.js';
 import { WordmarkSVG } from '../studio-shared/wordmark.jsx';
 import { EM } from '../studio-shared/util.js';
+import { LOGO_SIZE, LOGO_GAP } from './umbrella-tag.js';
 import { seResolve, seShadowCss, sePad, seColAlign, seRowAlign, seShadow } from './elements/style.js';
 import {
   loadCachedImage, getSample, SE_DAY_INK, posterDayOf, risoSig, photoSources, drawPhotoPress, photoOpts, PhotoEl,
 } from './elements/photo.jsx';
 import { BlockEl, ShapeEl, IconEl, RuleEl, BurstEl, InkmarkEl, TicketInkMark } from './elements/graphics.jsx';
 import { titleFx, groundOf as fxGround, FxTitle, fxPad } from './elements/title-fx.jsx';
+import { UmbrellaLogo, hasLogo } from './elements/umbrella-logo.jsx';
 import { sessionHl, hlScale, hlExtra } from './elements/session-hl.jsx';
 import { timeLayout, timeRatio, timeWeight, timeStyled, fmtTime, timeCh } from './elements/session-time.js';
 
@@ -308,9 +310,17 @@ function StudioElement({ el, theme, posterAccentHex, posterAccent, posterDay, se
   }
 
   if(el.type==='tagline'){
+    const words = <div style={{ fontFamily:GROT, fontWeight:el.weight, fontSize:el.fontSize+'px', lineHeight:1.25, letterSpacing:(el.letterSpacing!=null?el.letterSpacing:0)+'em', color:textCol, textAlign:el.align,
+        writingMode: el.orient==='v'?'vertical-rl':'horizontal-tb' }}>{el.text}</div>;
+    /* an umbrella's tag carries its logo before the words (umbrella-tag.js) */
     inner = <div style={box(sePad(el, 14))}>
-      <div style={{ fontFamily:GROT, fontWeight:el.weight, fontSize:el.fontSize+'px', lineHeight:1.25, letterSpacing:(el.letterSpacing!=null?el.letterSpacing:0)+'em', color:textCol, textAlign:el.align,
-        writingMode: el.orient==='v'?'vertical-rl':'horizontal-tb' }}>{el.text}</div>
+      {!hasLogo(el.logo) ? words
+        : <div style={{ display:'flex', flexDirection:el.orient==='v'?'column':'row', alignItems:'center',
+            justifyContent:seRowAlign(el), gap:Math.round(el.fontSize*LOGO_GAP)+'px' }}>
+            <UmbrellaLogo name={el.logo} size={Math.round(el.fontSize*LOGO_SIZE)} ink={textCol}
+              ground={!el.surface || el.surface==='none' ? null : fxGround(el.surface, theme, accentHex)} />
+            {words}
+          </div>}
     </div>;
   }
   else if(el.type==='info'){

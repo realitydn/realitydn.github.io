@@ -417,7 +417,7 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   eq('umbrella: none for the Film Forum', U.umbrellaOf(FILM), null);
   eq('umbrella: never from a title', U.umbrellaOf({ title_en: 'Reality Hits Karaoke', parentSeriesTitle: 'Reality Hits' }), null);
   eq('umbrella: nor from an object key', U.umbrellaOf({ parentSeriesUrl: 'https://app.realitydn.com/series/constructor' }), null);
-  eq('umbrella: the words, exactly', U.UMBRELLA_TAGS['reality-hits'], 'Reality Hits presents:');
+  eq('umbrella: the words, exactly', U.UMBRELLA_TAGS['reality-hits'].words, 'Reality Hits presents:');
 
   const formats = { '4x5': { w: 1080, h: 1350 }, '1x1': { w: 1080, h: 1080 } };
   const kit = {
@@ -450,6 +450,14 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     const q = add(poster(over));
     check(`tag: clear of the title and chips in 4:5 and 1:1 — ${name}`, clear(q, '4x5') && clear(q, '1x1'));
   }
+  // the logo in it (23.12.26): on by default, Off stays off, an older tag gets it
+  eq('logo: the Reality Hits tag carries its disc', tag.logo, 'reality-hits');
+  const older = r.elements.map((e) => { const o = { ...e }; if (o.presents) { delete o.logo; o.x = 200; o.y = 380; o.w = 405; } return o; });
+  const up = add({ ...p, elements: older }, HITS, 'reality-hits'), upTag = tagsOf(up)[0];
+  check('logo: an older tag gets it, wider, where it was', tagsOf(up).length === 1 && upTag.logo === 'reality-hits' && upTag.x === 200 && upTag.y === 380 && upTag.w > 440);
+  check('logo: … and nothing else moved', JSON.stringify(up.elements.slice(0, 3)) === JSON.stringify(p.elements));
+  const off = r.elements.map((e) => (e.presents ? { ...e, logo: 'none' } : e));
+  check('logo: Off stays off', JSON.stringify(add({ ...p, elements: off }, HITS, 'reality-hits').elements) === JSON.stringify(off));
   check('tag: lies along a tilted title', tagsOf(add(poster({ rot: -15 })))[0].rot === -15);
 }
 

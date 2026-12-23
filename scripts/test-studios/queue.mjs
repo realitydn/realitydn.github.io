@@ -13,6 +13,8 @@
 //                 still just the one
 //   deleted       the tag deleted by hand, the poster saved, next week's date
 //                 started from it: it stays deleted
+//   the disc      the Reality Hits logo is drawn in every tag above; a tag saved
+//                 before it existed gets it; switched Off, it stays off
 //
 // No goldens: everything is read off the saved doc and the boxes on screen, so
 // the suite is platform-neutral and runs in CI. Nothing leaves the machine.
@@ -103,8 +105,15 @@ async function crowded(s) {
       const letters = (n) => { const out = []; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (!w.currentNode.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(w.currentNode); out.push(...g.getClientRects()); } return out; };
       const tag = els.find((e) => e.presents), T = at(tag) && at(tag).getBoundingClientRect();
       if (!T || !T.width) return ['tag not on the sheet'];
+      const disc = at(tag).querySelector('svg[data-logo="reality-hits"]'), D = disc && disc.getBoundingClientRect();
+      if (!D || D.width < 5) return ['no disc in the tag'];
+      if (disc.querySelectorAll('path').length !== 7) return ['the disc is not in full colour on the tag’s paper'];
+      const W = letters(at(tag));
       const out = [], sheet = document.querySelector('.rs-canvas').getBoundingClientRect();
       if (T.left < sheet.left || T.right > sheet.right || T.top < sheet.top || T.bottom > sheet.bottom) out.push('tag off the sheet');
+      if (D.left < T.left || D.top < T.top || D.bottom > T.bottom) out.push('disc runs out of the tag');
+      if (W.length !== 1) out.push('the tag’s words wrap');
+      else if (D.right > W[0].left || W[0].right > T.right) out.push('disc and words don’t fit the tag');
       const off = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
       for (const e of els) {
         if (!['title', 'when', 'cost'].includes(e.type) || !at(e)) continue;
@@ -167,6 +176,28 @@ export async function run({ browser, filter }) {
   kase('no duplicate — the words typed by hand', async (bad) => {
     const s = await go({ id: 'karaoke-2', saved: [claim(saved(base, (d) => { const t = d.elements.find((e) => e.presents); delete t.presents; t.type = 'info'; t.text = 'REALITY HITS\npresents'; delete d.eventRef.presents; }))] });
     if (tags(s.doc).length !== 1) bad.push('tags: ' + tags(s.doc).length);
+    return s;
+  });
+  kase('the disc — a tag saved before it', async (bad) => {
+    const old = claim(saved(base, (d) => { const t = d.elements.find((e) => e.presents); delete t.logo; t.w = 405; t.y -= 3; d.theme = 'night'; }));
+    const s = await go({ id: 'karaoke-2', saved: [old] });
+    const t = tags(s.doc), was = tags(old.doc)[0];
+    if (s.doc.theme !== 'night') bad.push('not the Night poster it was');
+    if (t.length !== 1 || t[0].x !== was.x || t[0].y !== was.y) bad.push('the tag moved');
+    bad.push(...await crowded(s));
+    return s;
+  });
+  kase('the disc — off stays off', async (bad) => {
+    const s = await go({ id: 'karaoke-1' });
+    const at = await s.page.evaluate((id) => { const r = document.querySelector(`.rs-canvas [data-elid="${id}"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, tags(s.doc)[0].id);
+    await s.page.mouse.click(...at);
+    // the inspector's Logo · On / Off
+    await s.page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].filter((n) => n.textContent.trim() === 'Off' && n.parentElement.parentElement.textContent.includes('Logo')); if (b.length) b[0].click(); return b.length > 0; });
+    s.doc = await waitDoc(s.page, (d) => d.elements.some((e) => e.presents && e.logo === 'none'));
+    await s.page.evaluate(async (t) => window.RStore.tplPut(t), claim(saved(s.doc, () => {})));
+    await start(s, { id: 'karaoke-2' });
+    if (tags(s.doc).length !== 1 || tags(s.doc)[0].logo !== 'none') bad.push('the disc came back');
+    if (await s.page.evaluate(() => !!document.querySelector('.rs-canvas svg[data-logo]'))) bad.push('still drawn');
     return s;
   });
   kase('deleted stays deleted', async (bad) => {

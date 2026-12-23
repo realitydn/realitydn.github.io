@@ -80,6 +80,9 @@ CATEGORIES = [
     (r'(?i)^Emotions . Stop Managing|^From Non-Duality to Duality', W),
     (r'(?i)^Eurovision: A Geopolitical History', L),
     (r'(?i)^Song Circle', M),
+    # added 24.12.26
+    (r'(?i)^Letters We Never Sent', A),
+    (r'(?i)Photo Game', G),
     (r'(?i)Party|Birthday|Anniversary|Sendoff|Hasta La Vista', P),
 ]
 

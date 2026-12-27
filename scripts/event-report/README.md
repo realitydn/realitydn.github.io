@@ -190,8 +190,14 @@ These steps didn't change when the page became the full report (1.12.26): it's s
 command and the same three files. They were corrected on 1.12.26 for a detached worktree.
 
 A push to `main` deploys the site (about two minutes), so the page updates on its own.
-The job never edits anything else in this repo: code, `supplement.py` and the Vietnamese
-strings change through a normal pull request.
+**When the rules changed too** (a new category or rename in the hub's `supplement.py`), the
+job copies them to this folder's `supplement.py` and puts rules and figures in one pull
+request. It merges that itself once `scripts/selftest.mjs`, `scripts/selftest-schedule.mjs`
+and `tools/verify-day-colours.mjs` all pass (Donald, 27.12.26). If one fails, the pull
+request stays open and only the figures go out, under the old rules.
+
+The job never edits anything else in this repo: code, the `PRIVATE` list and the
+Vietnamese strings change through a normal pull request.
 
 If option A is switched on, the job can stop committing every week. The committed pages
 are then only a fallback, and a monthly refresh is plenty.

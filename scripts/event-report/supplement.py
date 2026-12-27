@@ -45,6 +45,14 @@ ALIASES = [
     # series; the bingo nights are a series of their own
     (r'(?i).*(Hitopia|Hitster).*Bingo', 'Reality Hitopia Music Bingo'),
     (r'(?i).*(Hitopia|Hitster)', 'Hitopia'),
+    # special editions that sit inside a regular series in the app (same series id)
+    (r'(?i).*Very Merry Coffee \+ Conversation', 'Coffee + Conversation'),
+    (r'(?i)^Ho Ho Ho-Ke!', 'Karaoke!'),
+    (r'(?i)^Christmas Movie Night', 'Film Club'),
+    (r'(?i)^HITOLOGY', 'Hitopia'),
+    (r'(?i).*Song Circle Christmas Edition', 'Song Circle: Rooftop Jam'),
+    (r'(?i).*TALK CIRCLE: LOVE WITHOUT A FUTURE|^Ghosted: A Halloween Talk Circle', 'Talk Circle'),
+    (r'(?i)^FILMMAKERS MEET-UP #', 'Filmmakers Meetup'),
 ]
 
 G, L, A, M, W, T, F, S, P = (
@@ -83,6 +91,9 @@ CATEGORIES = [
     # added 24.12.26
     (r'(?i)^Letters We Never Sent', A),
     (r'(?i)Photo Game', G),
+    # added 27.12.26
+    (r'(?i)^Bad Santa|^Christmas Around the World|^Christmas Away From Home', S),
+    (r'(?i)Reindeer Games', G),
     (r'(?i)Party|Birthday|Anniversary|Sendoff|Hasta La Vista', P),
 ]
 

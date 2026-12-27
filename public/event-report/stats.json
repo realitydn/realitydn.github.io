@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-26",
   "openedOn": "2025-05-26",
   "url": {
     "en": "https://realitydn.com/event-report/",
@@ -8,27 +8,27 @@
     "stats": "https://realitydn.com/event-report/stats.json"
   },
   "totals": {
-    "events": 1998,
-    "series": 317,
+    "events": 2013,
+    "series": 319,
     "seriesRepeated": 143,
-    "oneOffs": 174,
-    "weeks": 82.3
+    "oneOffs": 176,
+    "weeks": 82.7
   },
   "last30": {
-    "from": "2026-11-24",
-    "to": "2026-12-23",
-    "events": 152,
+    "from": "2026-11-27",
+    "to": "2026-12-26",
+    "events": 148,
     "daysWithEvents": 30
   },
   "last90": [
-    152,
-    147,
-    147
+    148,
+    154,
+    144
   ],
   "perWeek90": 34.7,
-  "perWeek30": 35.5,
-  "seriesRunning": 38,
-  "debuted30": 20,
+  "perWeek30": 34.5,
+  "seriesRunning": 37,
+  "debuted30": 23,
   "mostRun": [
     {
       "name": "Monday Board Game Night",
@@ -40,19 +40,19 @@
     },
     {
       "name": "Film Club",
-      "runs": 72
+      "runs": 73
     },
     {
       "name": "Coffee + Conversation",
-      "runs": 71
+      "runs": 72
     },
     {
       "name": "Pub Quiz",
       "runs": 67
     },
     {
-      "name": "Karaoke!",
-      "runs": 60
+      "name": "Karaoke",
+      "runs": 61
     },
     {
       "name": "Create in Community",
@@ -64,164 +64,164 @@
     "stepDays": 14,
     "points": [
       {
-        "date": "2025-06-25",
-        "events": 26
+        "date": "2025-06-28",
+        "events": 32
       },
       {
-        "date": "2025-07-09",
-        "events": 42
+        "date": "2025-07-12",
+        "events": 46
       },
       {
-        "date": "2025-07-23",
-        "events": 57
+        "date": "2025-07-26",
+        "events": 55
       },
       {
-        "date": "2025-08-06",
-        "events": 58
+        "date": "2025-08-09",
+        "events": 59
       },
       {
-        "date": "2025-08-20",
+        "date": "2025-08-23",
         "events": 54
       },
       {
-        "date": "2025-09-03",
-        "events": 56
+        "date": "2025-09-06",
+        "events": 58
       },
       {
-        "date": "2025-09-17",
-        "events": 64
+        "date": "2025-09-20",
+        "events": 68
       },
       {
-        "date": "2025-10-01",
-        "events": 69
+        "date": "2025-10-04",
+        "events": 68
       },
       {
-        "date": "2025-10-15",
-        "events": 75
+        "date": "2025-10-18",
+        "events": 73
       },
       {
-        "date": "2025-10-29",
-        "events": 76
+        "date": "2025-11-01",
+        "events": 79
       },
       {
-        "date": "2025-11-12",
+        "date": "2025-11-15",
         "events": 83
       },
       {
-        "date": "2025-11-26",
-        "events": 86
+        "date": "2025-11-29",
+        "events": 87
       },
       {
-        "date": "2025-12-10",
+        "date": "2025-12-13",
         "events": 83
       },
       {
-        "date": "2025-12-24",
-        "events": 83
+        "date": "2025-12-27",
+        "events": 77
       },
       {
-        "date": "2026-01-07",
-        "events": 80
+        "date": "2026-01-10",
+        "events": 81
       },
       {
-        "date": "2026-01-21",
-        "events": 86
+        "date": "2026-01-24",
+        "events": 92
       },
       {
-        "date": "2026-02-04",
-        "events": 111
+        "date": "2026-02-07",
+        "events": 117
       },
       {
-        "date": "2026-02-18",
-        "events": 114
+        "date": "2026-02-21",
+        "events": 104
       },
       {
-        "date": "2026-03-04",
-        "events": 100
+        "date": "2026-03-07",
+        "events": 97
       },
       {
-        "date": "2026-03-18",
-        "events": 103
+        "date": "2026-03-21",
+        "events": 117
       },
       {
-        "date": "2026-04-01",
-        "events": 127
-      },
-      {
-        "date": "2026-04-15",
+        "date": "2026-04-04",
         "events": 126
       },
       {
-        "date": "2026-04-29",
+        "date": "2026-04-18",
         "events": 128
       },
       {
-        "date": "2026-05-13",
+        "date": "2026-05-02",
+        "events": 127
+      },
+      {
+        "date": "2026-05-16",
         "events": 131
       },
       {
-        "date": "2026-05-27",
-        "events": 125
+        "date": "2026-05-30",
+        "events": 129
       },
       {
-        "date": "2026-06-10",
-        "events": 123
-      },
-      {
-        "date": "2026-06-24",
+        "date": "2026-06-13",
         "events": 128
       },
       {
-        "date": "2026-07-08",
-        "events": 122
+        "date": "2026-06-27",
+        "events": 116
       },
       {
-        "date": "2026-07-22",
-        "events": 115
+        "date": "2026-07-11",
+        "events": 120
       },
       {
-        "date": "2026-08-05",
-        "events": 133
+        "date": "2026-07-25",
+        "events": 132
       },
       {
-        "date": "2026-08-19",
-        "events": 135
+        "date": "2026-08-08",
+        "events": 132
       },
       {
-        "date": "2026-09-02",
-        "events": 137
+        "date": "2026-08-22",
+        "events": 138
       },
       {
-        "date": "2026-09-16",
-        "events": 140
+        "date": "2026-09-05",
+        "events": 139
       },
       {
-        "date": "2026-09-30",
-        "events": 142
+        "date": "2026-09-19",
+        "events": 143
       },
       {
-        "date": "2026-10-14",
-        "events": 142
-      },
-      {
-        "date": "2026-10-28",
+        "date": "2026-10-03",
         "events": 147
       },
       {
-        "date": "2026-11-11",
-        "events": 147
+        "date": "2026-10-17",
+        "events": 145
       },
       {
-        "date": "2026-11-25",
+        "date": "2026-10-31",
+        "events": 148
+      },
+      {
+        "date": "2026-11-14",
+        "events": 146
+      },
+      {
+        "date": "2026-11-28",
+        "events": 152
+      },
+      {
+        "date": "2026-12-12",
         "events": 154
       },
       {
-        "date": "2026-12-09",
-        "events": 159
-      },
-      {
-        "date": "2026-12-23",
-        "events": 152
+        "date": "2026-12-26",
+        "events": 148
       }
     ],
     "peak": {
@@ -235,28 +235,28 @@
       "name": "Games + Social",
       "nameVi": "Trò chơi + Giao lưu",
       "hex": "#ed2224",
-      "events": 519
+      "events": 525
     },
     {
       "key": "arts",
       "name": "Arts, Film, Music",
       "nameVi": "Nghệ thuật, Phim, Âm nhạc",
       "hex": "#18a7e0",
-      "events": 645
+      "events": 647
     },
     {
       "key": "language",
       "name": "Talk Events",
       "nameVi": "Trò chuyện + Thảo luận",
       "hex": "#ed1b72",
-      "events": 337
+      "events": 340
     },
     {
       "key": "wellness",
       "name": "Wellness + Growth",
       "nameVi": "Sống khoẻ + Phát triển bản thân",
       "hex": "#fdb515",
-      "events": 205
+      "events": 206
     },
     {
       "key": "tech",
@@ -270,7 +270,7 @@
       "name": "Other",
       "nameVi": "Khác",
       "hex": "#0d0905",
-      "events": 81
+      "events": 84
     }
   ]
 }

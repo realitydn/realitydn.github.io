@@ -5,10 +5,10 @@ Phase 0 of `docs/REFACTOR-PLAN.md`. Three suites that pin what the studios do
 
 ```
 npm run test:studios                 # everything (~2½ min)
-npm run test:studios -- --only engine    # one suite: engine | smoke | queue | exports | auto (comma-separate for more)
+npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | exports | auto (comma-separate for more)
 npm run test:studios -- --grep halftone  # only cases whose name matches
 npm run test:studios:update          # re-render goldens that moved (see below — look first)
-npm run test:studios:ci              # engine + smoke + queue, what CI runs
+npm run test:studios:ci              # engine + smoke + queue + send + paste, what CI runs
 ```
 
 Other flags: `-v` prints every case with its match stats; `--loose` uses the
@@ -76,6 +76,22 @@ it without anything else moving, never twice, and never again once it was
 deleted and saved. The logo in the tag (the Reality Hits disc) is held to the
 same: in every format, inside the tag, added to an older tag, Off stays off.
 No goldens, so it runs in CI.
+
+### send — `send.mjs` (~30 s)
+
+Poster Studio, "→ Event" for a date of a series, signed in to a stub hub (ports
+4607 up) that answers like the app and only writes down what it was sent. It pins
+which dates get the poster: the special ones (a name of their own, the feed's
+`specialDate`) are listed unticked and left out, a ticked one goes along, and the
+button's count, the request and the message afterwards agree. Also "Retry the
+missing", and a hub too old for `scope=series`. No goldens, so it runs in CI.
+
+### paste — `paste.mjs` (~10 s)
+
+Poster Studio, Ctrl-V with an image: with the cursor in Poster name, a logo
+selected, no photo, several photos, a dialog open, an export running. Text stays
+the field's, with or without an image beside it, and undo brings the old photo
+back without taking the poster name. No goldens, so it runs in CI.
 
 ### exports — `exports.mjs` (~2 min, local only)
 

@@ -1,7 +1,7 @@
 /* ============================================================
    REALITY POSTER STUDIO — event picker
    ============================================================ */
-import { searchNorm, eventMatches, feedDayLabel, feedDayIdx, feedTime } from '../feed.js';
+import { searchNorm, eventMatches, feedDayLabel, feedDayIdx, feedTime, seriesDates, leftOutDates } from '../feed.js';
 import { DAY_ABBR as AP_DABBR } from '../studio-data.jsx';
 /* ---- WP9 event picker — lists upcoming events from the REALITY feed so the
    user can push the current poster's formats onto an event's poster slots.
@@ -39,8 +39,7 @@ function EventPickerModal({ picker, onPick, onClose, onRetry }){
      "repeats" without rescanning the feed. */
   const bySeries = React.useMemo(()=>{
     const m = {};
-    picker.events.forEach(e=>{ if(e.seriesId) (m[e.seriesId] = m[e.seriesId] || []).push(e); });
-    Object.keys(m).forEach(k=>m[k].sort((a,b)=>String(a.startsAt||'').localeCompare(String(b.startsAt||''))));
+    picker.events.forEach(e=>{ if(e.seriesId && !m[e.seriesId]) m[e.seriesId] = seriesDates(picker.events, e.seriesId); });
     return m;
   }, [picker.events]);
   const datesOf = ev => (ev && ev.seriesId && bySeries[ev.seriesId]) || [];
@@ -49,6 +48,7 @@ function EventPickerModal({ picker, onPick, onClose, onRetry }){
      for the scope question first: nothing goes series-wide by accident, and
      nothing silently misses the other dates. */
   const [scopeStep, setScopeStep] = React.useState(null);   // null | the picked feed row
+  const [ticked, setTicked] = React.useState([]);           // ids of the special dates that take it too
 
   /* Escape closes it, like every other dialog (it used to take a click on
      Cancel or the backdrop). Capture phase, so it wins over the search field's
@@ -60,7 +60,7 @@ function EventPickerModal({ picker, onPick, onClose, onRetry }){
   }, [onClose]);
   function choose(ev){
     if(!ev) return;
-    if(datesOf(ev).length > 1) setScopeStep(ev);
+    if(datesOf(ev).length > 1){ setTicked([]); setScopeStep(ev); }
     else onPick(ev.id, 'one');
   }
 
@@ -68,26 +68,51 @@ function EventPickerModal({ picker, onPick, onClose, onRetry }){
     .filter(ev=>eventMatches(ev, terms));
   const originHit = !!(origin && eventMatches(originEv, terms));
 
-  /* ---- step 2: this date, or the whole series? ---- */
+  /* ---- step 2: this date, or the whole series? ----
+     Special dates (a name of their own: the Over-50s night in the bingo series)
+     are left out of the series send unless ticked. When the picked date is itself
+     special, the series send is "this one and the regular ones": the picked date
+     always gets the poster. */
   function renderScope(){
-    const dates = datesOf(scopeStep);
-    const list = dates.slice(0,8).map(d=>feedDayLabel(d.startsAt)).join(' · ')
-      + (dates.length>8 ? '  +'+(dates.length-8)+' more' : '');
+    const dates = datesOf(scopeStep), picked = scopeStep;
+    const special = leftOutDates(dates, picked.id);
+    const going = dates.filter(d=>special.indexOf(d)<0 || ticked.indexOf(d.id)>=0);
+    const regular = going.filter(d=>!d.specialDate).length, n = going.length;
+    const parts = [picked.specialDate && 'this one', regular && regular+' regular', ticked.length && ticked.length+' special'].filter(Boolean);
+    const label = !special.length && !picked.specialDate ? 'All '+n+' dates'
+      : parts.length===1 && regular ? (n===1 ? 'The 1 regular date' : 'All '+n+' regular dates')
+      : n+' date'+(n===1?'':'s')+': '+parts.join(', ');
+    const list = going.slice(0,8).map(d=>feedDayLabel(d.startsAt)).join(' · ')
+      + (n>8 ? '  +'+(n-8)+' more' : '');
+    const nameOf = d => d.title_en || d.title_vi || '(untitled)';
     return (
       <React.Fragment>
-        <div className="rs-pickhead">{scopeStep.title_en || scopeStep.title_vi || '(untitled)'}</div>
-        <div className="rs-modalsub" style={{ marginBottom:12 }}>Repeats — {dates.length} upcoming dates in the feed.</div>
-        <button className="rs-pick" onClick={()=>onPick(scopeStep.id, 'one')}>
+        <div className="rs-pickhead">{nameOf(picked)}</div>
+        <div className="rs-modalsub" style={{ marginBottom:12 }}>{dates.length} upcoming dates.</div>
+        <button className={'rs-pick'+(picked.specialDate ? ' hero' : '')} onClick={()=>onPick(picked.id, 'one')}>
           <div className="pt">This date only</div>
-          <div className="pm">{whenOf(scopeStep.startsAt)}</div>
+          <div className="pm">{whenOf(picked.startsAt)}</div>
         </button>
-        <button className="rs-pick hero" onClick={()=>onPick(scopeStep.id, 'series')}>
-          <div className="pt">All {dates.length} dates</div>
+        {special.length>0 &&
+          <div className="rs-modalsub" style={{ margin:'12px 0 6px' }}>
+            {special.length===1 ? 'This special date keeps its own poster. Tick it to change it too.'
+              : 'These special dates keep their own posters. Tick any to change too.'}
+          </div>}
+        {special.map(d=>(
+          <label key={d.id} className="rs-pick tick">
+            <input type="checkbox" checked={ticked.indexOf(d.id)>=0}
+              onChange={e=>{ const on = e.target.checked; setTicked(t=>on ? t.concat(d.id) : t.filter(x=>x!==d.id)); }} />
+            <span>
+              <span className="pt">{nameOf(d)}</span>
+              <span className="pm">{whenOf(d.startsAt)}</span>
+            </span>
+          </label>
+        ))}
+        <button className={'rs-pick'+(picked.specialDate ? '' : ' hero')} onClick={()=>onPick(picked.id, 'series', ticked)}>
+          <div className="pt">{label}</div>
           <div className="pm">{list}</div>
         </button>
-        <div className="rs-mini">
-          “All dates” also becomes the series default, so dates the app mints later inherit this poster — and it overrides dates whose poster was set by hand.
-        </div>
+        <div className="rs-mini">New dates in this series will get this poster too.</div>
       </React.Fragment>
     );
   }

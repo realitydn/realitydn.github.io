@@ -48,6 +48,22 @@ function seriesWidePoster(ev){
   if(ev.posterScope) return ev.posterScope === 'series';
   return !!ev.seriesId;
 }
+/* The upcoming dates of a series, soonest first. */
+function seriesDates(rows, seriesId){
+  return !seriesId ? [] : (rows||[]).filter(e=>e.seriesId===seriesId)
+    .sort((a,b)=>String(a.startsAt||'').localeCompare(String(b.startsAt||'')));
+}
+/* The dates an "All dates" send leaves alone: the special ones — a name of their
+   own, the hub's call (feed v1 `specialDate`, REALITYApp src/lib/special-dates.ts) —
+   unless ticked. The picked date itself always gets the poster, as on the hub. */
+function leftOutDates(dates, pickedId, include){
+  return dates.filter(e=>e.specialDate && e.id!==pickedId && (include||[]).indexOf(e.id)<0);
+}
+/* "Pub Quizmas (20.12), NYE Karaoke (31.12)" from [{ title, date }]. */
+function nameDates(list){
+  const shown = list.slice(0,3).map(d=>(d.title||'Untitled')+' ('+feedDayLabel(d.date)+')').join(', ');
+  return shown + (list.length>3 ? ' and '+(list.length-3)+' more' : '');
+}
 /* One queue row per SERIES for weekly events; dismiss/claim key by the series
    so next week's instance doesn't resurrect a dismissed row. */
 function queueKey(ev){ return (ev && (ev.seriesId || ev.id)) || null; }
@@ -80,6 +96,7 @@ async function fetchFeedRetry(params, tries){
 
 export {
   feedDate, feedTime, feedDayIdx, feedDayLabel, searchNorm, eventHaystack, eventMatches, seriesWidePoster,
+  seriesDates, leftOutDates, nameDates,
   queueKey, QUEUE_DISMISS_KEY, loadQueueDismissed, storeQueueDismissed, queueTitleSize, fetchFeedRetry,
   feedPriceText, feedHasPrice,
 };

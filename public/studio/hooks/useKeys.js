@@ -1,13 +1,19 @@
 /* ============================================================
    REALITY POSTER STUDIO — useKeys
-   The keyboard, and Ctrl/⌘-V onto a selected photo.
+   The keyboard, and Ctrl/⌘-V with an image.
    ============================================================ */
 import { historyKey } from '../../studio-shared/history.js';
 import { imageFromClipboard } from '../../studio-shared/image-intake.jsx';
 import { takePhoto } from '../photos.js';
+import { newPhoto } from '../place-photo.js';
 import { FORMATS as AP_FMT, STEP, uid } from '../studio-data.jsx';
 import { NUDGE } from '../doc.js';
-function useKeys({ undo, redo, say, docRef, setDoc, setSelectedIds, selIdsRef, selRef, updateElRef, resolvedRef, actionsRef }){
+
+/* A field that takes typed text (a slider or a checkbox has focus too, but has no use for a paste). */
+const NOT_TEXT = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
+const isTextField = n => !!n && (n.isContentEditable || n.tagName==='TEXTAREA' || (n.tagName==='INPUT' && !NOT_TEXT.test(n.type)));
+
+function useKeys({ undo, redo, say, docRef, setDoc, setSelectedIds, selIdsRef, selRef, updateElRef, resolvedRef, actionsRef, exportingRef }){
   /* Keyboard. Nothing here fires while you're typing in an inspector field
      (bar the save/export chords, which blur the field first so its value
      commits), nor while a dialog is up. */
@@ -101,23 +107,54 @@ function useKeys({ undo, redo, say, docRef, setDoc, setSelectedIds, selIdsRef, s
     return ()=>window.removeEventListener('keydown', onKey);
   }, [undo, redo, say]);
 
-  /* Ctrl/⌘-V over a selected photo replaces its image — same downscale → JPEG
-     pipeline as the upload button. Ignored while typing in an inspector field,
-     or when the selection isn't a photo (so text paste is never hijacked). */
+  /* Ctrl/⌘-V with an image, wherever the cursor is. It used to need a photo
+     selected and the cursor out of every field, and otherwise did nothing without
+     a word — so a paste with the cursor still in Poster name looked broken.
+       • a photo or logo is selected → replaces its image;
+       • nothing like that selected  → replaces the poster's only photo, adds one
+         if there is none, or asks which when there are several.
+     A text field keeps its own paste whenever the clipboard has text in it, with
+     or without an image alongside. Same pipeline as upload and drop. */
   React.useEffect(()=>{
+    const busy = ()=>say('Wait for the export to finish, then paste again.');
     function onPaste(e){
-      const el = selRef.current;
-      if(!el || el.type!=='photo') return;
-      const ae = document.activeElement;
-      if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.tagName==='SELECT' || ae.isContentEditable)) return;
-      const file = imageFromClipboard(e.clipboardData);
-      if(!file) return;
+      if(document.querySelector('.rs-overlay, .rs-palwrap')) return;   // a dialog is open
+      const cd = e.clipboardData, ae = document.activeElement, typing = isTextField(ae);
+      if(!cd || (typing && cd.getData('text/plain'))) return;
+      const file = imageFromClipboard(cd);
+      if(!file){
+        if(cd.files && cd.files.length){ e.preventDefault(); say('That isn’t an image. JPEG, PNG and WebP work.'); }
+        return;
+      }
       e.preventDefault();
-      takePhoto(file, ({ data:src })=>{ const fn=updateElRef.current; if(fn) fn(el.id, { src }); }, m=>window.alert(m));
+      if(exportingRef.current){ busy(); return; }
+      const els = resolvedRef.current, holdsImage = x=>!!x && (x.type==='photo' || x.type==='logo');
+      const chosen = holdsImage(selRef.current) ? [selRef.current] : els.filter(x=>holdsImage(x) && selIdsRef.current.indexOf(x.id)>=0);
+      const targets = chosen.length ? chosen : els.filter(x=>x.type==='photo');
+      if(targets.length>1){ say('This poster has several photos. Click the one to replace, then paste again.', 4600); return; }
+      const target = targets[0] || null;
+      /* Out of the field, so Ctrl-Z is the poster's undo and brings the old photo
+         back. Leaving it commits what was typed there (the poster name), so the
+         photo waits for that to be filed as an undo step of its own. */
+      let filed = Promise.resolve();
+      if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ ae.blur(); filed = new Promise(r=>setTimeout(r, 400)); }
+      takePhoto(file, ({ data:src })=>filed.then(()=>{
+        if(exportingRef.current){ busy(); return; }                   // an export began while it was being read
+        if(!target){
+          const el = newPhoto(docRef.current, src);
+          setDoc(d=>({ ...d, elements:[...d.elements, el] }));
+          setSelectedIds([el.id]);
+          return;
+        }
+        if(!docRef.current.elements.some(x=>x.id===target.id)) return;   // deleted meanwhile
+        updateElRef.current(target.id, { src });
+        setSelectedIds([target.id]);
+        if(target.hidden) say('Photo replaced. It’s hidden in this format.');
+      }), m=>window.alert(m));
     }
     window.addEventListener('paste', onPaste);
     return ()=>window.removeEventListener('paste', onPaste);
-  }, []);
+  }, [say]);
 }
 
 export { useKeys };

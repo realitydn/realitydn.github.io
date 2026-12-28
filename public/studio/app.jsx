@@ -52,7 +52,7 @@ function App({ initialDoc, bootClean }){
   const { queueFeed } = queue;
   const { exporting, exportingRef, exportMsg, doExport, eventPicker, setEventPicker, openEventPicker, exportToEvent,
           sendReport, setSendReport, retrySend } =
-    useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQuiet, queueFeed, setQueueSent:queue.setQueueSent, cloudSignIn });
+    useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQuiet, queueFeed, setQueueSent:queue.setQueueSent, cloudSignIn, say });
   const week = useWeekPosters({ doc, say });
 
   /* The handlers the keyboard reaches that are defined further down (save,
@@ -61,7 +61,7 @@ function App({ initialDoc, bootClean }){
      against the library as it was on that render — which is how a template ends
      up saved twice under one name. */
   const actionsRef = React.useRef({});
-  useKeys({ undo, redo, say, docRef, setDoc, setSelectedIds, selIdsRef, selRef, updateElRef, resolvedRef, actionsRef });
+  useKeys({ undo, redo, say, docRef, setDoc, setSelectedIds, selIdsRef, selRef, updateElRef, resolvedRef, actionsRef, exportingRef });
   const { scale, scaleRef, pan, zoomPct, zoomStep, zoomFit } = useViewport({ stageRef, viewFormat });
   useImageDrop({ stageRef, canvasRef, scaleRef, docRef, setDoc, setSelectedIds, resolvedRef, updateElRef, exportingRef, say });
   const { alignSel, distributeSel, centreSel } = useArrange({ selectedIds, resolved, updateEl, viewFormat });

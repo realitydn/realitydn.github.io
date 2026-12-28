@@ -83,6 +83,9 @@
   font-size:12.5px; color:var(--st-warn-ink); background:var(--st-warn); border-color:var(--st-k); }
 .ps-toast.bad{ color:#fff; background:var(--st-bad); }
 .ps-toast .ps-statx{ font-size:16px; }
+/* two can be up at once (storage, and an export): stacked, not on top of each other */
+.ps-toasts{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:10001; display:flex; flex-direction:column; gap:8px; align-items:center; }
+.ps-toasts .ps-toast{ position:static; transform:none; }
 
 .ps-boot{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:var(--st-bg);
   font-family:var(--st-mont); font-weight:700; text-transform:uppercase; letter-spacing:.2em; font-size:var(--st-fs-label); color:var(--st-faint); }

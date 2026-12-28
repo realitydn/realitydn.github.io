@@ -62,7 +62,7 @@ async function buildPiece(doc, { bleed, marks }, report){
   /* embed photo rasters up front (async) so renderElement can stay synchronous */
   const imgMap={};
   for(const el of (doc.elements||[])){ if(el.type==='image'){ try{ const r=await rasterizeImage(pdf, el, doc.accent, report); if(r) imgMap[el.id]=r; }
-    catch(e){ console.warn('image embed failed', e); report.missingImages.push({ id:el.id, imgId:el.imgId||null, error:String(e&&e.message||e) }); } } }
+    catch(e){ if(e && e.photoUnread) throw e; console.warn('image embed failed', e); report.missingImages.push({ id:el.id, imgId:el.imgId||null, error:String(e&&e.message||e) }); } } }
   const ctx={ B:O, pageH, fontFor, accentName:doc.accent, imgMap };
   /* CLIP THE ART TO THE BLEED BOX. Nothing clipped to the artboard, and the
      flood templates run 12pt (4.2mm) past the trim by design — so with bleed

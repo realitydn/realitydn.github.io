@@ -1,7 +1,8 @@
 /* ============================================================
    REALITY PRINT STUDIO — useExport: Save PDF / Gang on A4
    ------------------------------------------------------------
-   Asks before exporting photos that would print blank, runs the
+   Makes no PDF while a photo on the sheet can't be opened, asks
+   before exporting one that isn't there (it prints blank), runs the
    exporter (print-imposition.js PrintExport), downloads the file,
    and keeps what went wrong on screen until it's dismissed.
    (Split out of print-app.jsx, Phase 3.)
@@ -19,6 +20,8 @@ function dl(bytes, name){
   setTimeout(()=>URL.revokeObjectURL(url), 4000);
 }
 
+const NOT_LOADED = 'A photo on this sheet hasn’t loaded, so no PDF was made. Try again once it shows, or replace it.';
+
 function useExport({ docRef, setSelectedIds }){
   const [exporting, setExporting] = React.useState(false);
   const [exportMsg, setExportMsg] = React.useState('');
@@ -34,14 +37,17 @@ function useExport({ docRef, setSelectedIds }){
     const d = docRef.current;
     /* photos that would print as blank boxes — ask before making a broken PDF
        rather than after (the preflight shows them too) */
-    const imgs = d.elements.filter(e=>e.type==='image');
-    if(imgs.length && PrintImg){
-      const miss = [];
+    const imgs = mode==='labelset' ? [] : d.elements.filter(e=>e.type==='image');   // the label set isn't this sheet
+    if(imgs.length){
+      const miss = [], unread = [];
+      setExporting(true); setExportErr(null); setExportNote(null);
       for(const e of imgs){
         if(!e.imgId){ miss.push('an empty image frame'); continue; }
-        const m = await PrintImg.meta(e.imgId).catch(()=>null);
-        if(!m) miss.push('a photo missing from storage');
+        try{ if(!await PrintImg.load(e.imgId)) miss.push('a photo missing from storage'); }
+        catch(err){ unread.push(e.id); }   // can't tell, which is not the same as missing
       }
+      setExporting(false);
+      if(unread.length){ setExportErr(NOT_LOADED); setSelectedIds(unread); return; }
       if(miss.length && !window.confirm(miss.length+' image'+(miss.length===1?'':'s')+' will print as a blank white box:\n\n  · '+miss.join('\n  · ')
           +'\n\nRe-upload '+(miss.length===1?'it':'them')+' first, or export anyway?')) return;
     }
@@ -72,7 +78,7 @@ function useExport({ docRef, setSelectedIds }){
         setExportNote('PDF saved, but '+bits.join(' and ')+'. Check it before sending.');
         setSelectedIds(rep.missingImages.map(m=>m.id).concat(rep.failed.map(f=>f.id)).filter(Boolean));
       }
-    }catch(err){ console.error('export failed', err); setExportErr('Export failed — '+((err&&err.message)||err)); }
+    }catch(err){ console.error('export failed', err); setExportErr(err && err.photoUnread ? NOT_LOADED : 'Export failed — '+((err&&err.message)||err)); }
     setExporting(false); setExportMsg('');
   }
 

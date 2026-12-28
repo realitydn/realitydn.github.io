@@ -71,6 +71,10 @@ function looksLikeImage(f){
   return /\.(jpe?g|png|webp|gif|avif|bmp|heic|heif)$/i.test(f.name||'');
 }
 
+/* A field that takes typed text (a slider or a checkbox has focus too, but has no use for a paste). */
+const NOT_TEXT = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
+const isTextField = n => !!n && (n.isContentEditable || n.tagName==='TEXTAREA' || (n.tagName==='INPUT' && !NOT_TEXT.test(n.type)));
+
 /* Pull the first image out of a paste payload (DataTransfer), or null. */
 function imageFromClipboard(cd){
   if(!cd) return null;
@@ -99,4 +103,4 @@ function PhotoUpload({ onFile, onImage, label }){
 }
 
 const ImageIntake = { configure };
-export { ImageIntake, processImageFile, imageFromClipboard, looksLikeImage, imageErrorMessage, PhotoUpload };
+export { ImageIntake, processImageFile, imageFromClipboard, isTextField, looksLikeImage, imageErrorMessage, PhotoUpload };

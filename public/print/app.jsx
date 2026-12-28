@@ -9,6 +9,7 @@
      use-storage.js   autosave, My templates, other tabs, photo sweep
      use-viewport.js  fit, zoom
      use-keys.js      the keyboard, pasted images
+     use-photo-drop.js  dropped photos
      use-library.js   dragged parts, templates in and out
      use-export.js    Save PDF / Gang on A4
      use-preflight.js the live preflight
@@ -16,7 +17,7 @@
    image-controls.jsx, sheet-panel.jsx, preflight-chip.jsx.
    ============================================================ */
 import { ACCENTS as AP_ACC } from '../studio-shared/brand.js';
-import { PrintDocs } from './print-store.js';
+import { PrintDocs } from './print-docs.js';
 import { SIZES as AP_SZ, SIZE_ORDER as AP_ORD, sizeDims as apDims, PT_PER_MM as AP_PPM, gridSpec } from './print-paper.js';
 import { PrintCanvas as APCanvas } from './print-canvas.jsx';
 import { RUI } from './controls.jsx';
@@ -27,6 +28,7 @@ import { useDoc } from './use-doc.js';
 import { useStorage } from './use-storage.js';
 import { useViewport } from './use-viewport.js';
 import { useKeys, usePaste } from './use-keys.js';
+import { usePhotoDrop } from './use-photo-drop.js';
 import { useLibrary } from './use-library.js';
 import { useExport } from './use-export.js';
 import { usePreflight } from './use-preflight.js';
@@ -34,17 +36,19 @@ import { usePreflight } from './use-preflight.js';
 /* ---------- boot: the stored doc is async now (IndexedDB) ----------
    Root waits for PrintDocs.load() — a few ms — and only then mounts the app,
    so the first render IS the saved sheet and the autosave never gets a chance
-   to write the starter doc over it. */
+   to write the starter doc over it. When the browser doesn't open it, the app
+   starts without (print-docs.js: nothing is written over it); if it opens later
+   and the sheet on screen hasn't been touched, the app starts again with it. */
 function Root(){
   const [boot, setBoot] = React.useState(null);
   React.useEffect(()=>{
     let live = true;
-    const p = PrintDocs ? PrintDocs.load() : Promise.resolve({ doc:null, tpls:null, backend:'none' });
-    p.catch(e=>({ doc:null, tpls:null, backend:'none', error:e })).then(r=>{ if(live) setBoot(r); });
-    return ()=>{ live=false; };
+    const off = PrintDocs.onEvent(ev=>{ if(live && ev.type==='opened') setBoot(ev.boot); });
+    PrintDocs.load().then(r=>{ if(live) setBoot(b=>b||r); });
+    return ()=>{ live=false; off(); };
   }, []);
   if(!boot) return <div className="ps-boot">Reality · Print Studio</div>;
-  return <App boot={boot} />;
+  return <App key={boot.backend} boot={boot} />;
 }
 
 /* ---------- app ---------- */
@@ -57,10 +61,11 @@ function App({ boot }){
   const store = useStorage(boot, { doc, docRef, hist });
   const view = useViewport(dims);
   useKeys({ docRef, selIdsRef, setDoc, setSelectedIds, undo, redo });
-  usePaste({ docRef, selIdsRef, setDoc, setSelectedIds, updateEl:D.updateEl });
+  usePaste({ docRef, selIdsRef, setDoc, setSelectedIds, updateEl:D.updateEl, say:store.say });
+  usePhotoDrop({ docRef, setDoc, setSelectedIds, updateEl:D.updateEl, view, say:store.say });
   const lib = useLibrary({ docRef, setDoc, setSelectedIds, userTpls:store.userTpls, persistTpls:store.persistTpls, view });
   const ex = useExport({ docRef, setSelectedIds });
-  const pf = usePreflight({ doc, dims, storeErr:store.storeErr, setSelectedIds });
+  const pf = usePreflight({ doc, dims, storeErr:store.storeErr, photoTick:store.photoTick, setSelectedIds });
 
   /* layouts measured in JS (fitted headlines, the coupon stack) read the webfont
      off a canvas — repaint once the faces land so a cold load isn't laid out
@@ -120,9 +125,15 @@ function App({ boot }){
       </div>
       {lib.spawn && <div className="ps-ghost" style={{ left:lib.spawn.x, top:lib.spawn.y }}>{lib.spawn.type}</div>}
       {palOpen && <RUI.Palette onClose={()=>setPalOpen(false)} />}
-      {(ex.exportErr || ex.exportNote) && <div className={'ps-toast'+(ex.exportErr?' bad':'')} role="alert">
-        <span>{ex.exportErr || ex.exportNote}</span>
-        <button className="ps-statx" onClick={ex.dismiss} title="Dismiss">×</button>
+      {(ex.exportErr || ex.exportNote || store.notice) && <div className="ps-toasts">
+        {store.notice && <div className="ps-toast" role="alert">
+          <span>{store.notice}</span>
+          <button className="ps-statx" onClick={()=>store.say(null)} title="Dismiss">×</button>
+        </div>}
+        {(ex.exportErr || ex.exportNote) && <div className={'ps-toast'+(ex.exportErr?' bad':'')} role="alert">
+          <span>{ex.exportErr || ex.exportNote}</span>
+          <button className="ps-statx" onClick={ex.dismiss} title="Dismiss">×</button>
+        </div>}
       </div>}
     </div>
   );

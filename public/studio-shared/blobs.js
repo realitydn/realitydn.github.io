@@ -48,7 +48,8 @@
    WHEN THE BROWSER DOESN'T ANSWER (28.12.26). A transaction another tab, or
    the browser itself, never finishes leaves every later one on this store
    waiting: no error, no event. A new photo waited with it, and so did every
-   save of the poster it was on. So nothing here waits without a limit:
+   save of the poster it was on. So nothing here waits without a limit
+   (store-guard.js):
      • an operation that has seen nothing move for LIMIT_MS is called off (its
        transaction aborted, so nothing of ours stays in the queue) and the
        store counts as stalled;
@@ -63,6 +64,7 @@
    isStall(e), isRef(s), isInline(s), REF_PREFIX
    ============================================================ */
 import { openDB } from './store.js';
+import { guardStore, isStall } from './store-guard.js';
 
 const REF_PREFIX = 'ref:sha256:';
 const REF_RE = /^ref:sha256:[0-9a-f]{64}$/;
@@ -71,8 +73,6 @@ function isInline(s){ return typeof s==='string' && s.indexOf('data:')===0; }
 function hashOf(ref){ return ref.slice(REF_PREFIX.length); }
 
 const DB_NAME = 'reality-blobs', DB_VER = 1, STORE = 'images';
-const LIMIT_MS = 2500, TICK_MS = 250;            // nothing moved for this long = not answering
-const PROBE_MS = 1200, PROBE_EVERY_MS = 3000;    // how long a probe waits, and how often one goes
 const GC_STEP = 40;                              // records the sweep looks at in one go
 const RECENT = 12;                               // photos stored this session, kept in memory too
 let _db = null;
@@ -84,64 +84,11 @@ function db(){
   return _db;
 }
 
-/* ---- one transaction, never waited on without a limit (see the header) ---- */
-const _stalled = { readonly:false, readwrite:false };
-let _moved = 0;                                  // when anything here last got an answer
-function moved(){ _moved = performance.now(); }
-function isStall(e){ return !!e && e.name==='PhotoStoreStalled'; }
-function stallError(){ const e = new Error('the photo store is not answering'); e.name = 'PhotoStoreStalled'; return e; }
-
-function attempt(mode, fn, limit){
-  return new Promise((res, rej)=>{
-    let t = null, over = false, waited = 0, last = performance.now(), seen = _moved;
-    /* only the time this page was running counts: a laptop that slept, a long
-       render or a question box left open is not the store being slow */
-    const iv = setInterval(()=>{
-      const now = performance.now(), gap = Math.min(now - last, TICK_MS*2); last = now;
-      if(_moved!==seen){ seen = _moved; waited = 0; return; }
-      waited += gap;
-      if(waited < limit) return;
-      end(); if(t){ try{ t.abort(); }catch(e){} }
-      rej(stallError());
-    }, TICK_MS);
-    const end = ()=>{ over = true; clearInterval(iv); };
-    db().tx(STORE, mode, s=>{
-      t = s.transaction;
-      if(over){ t.abort(); return; }
-      return fn(s);
-    }).then(v=>{ if(over) return; end(); moved(); res(v); }, e=>{ if(over) return; end(); rej(e); });
-  });
-}
-function run(mode, fn){
-  if(_stalled[mode]) return Promise.reject(stallError());
-  return attempt(mode, fn, LIMIT_MS).catch(e=>{ if(isStall(e)) stall(mode); throw e; });
-}
-
-const _health = new Set();
-let _said = false, _probing = false;
-function tell(what){ _health.forEach(fn=>{ try{ fn(what); }catch(e){} }); }
-function onHealth(fn){ _health.add(fn); if(_said) fn('stalled'); return ()=>{ _health.delete(fn); }; }
-function stall(mode){
-  _stalled[mode] = true;
-  if(mode==='readonly') _stalled.readwrite = true;   // whatever holds up a read holds up a write
-  if(!_probing){ _probing = true; probe(); }
-}
-async function probe(){
-  for(;;){
-    db().reset();   // this page's own connection may be the thing that is stuck
-    try{
-      await attempt('readonly', s=>{ s.count(); }, PROBE_MS);
-      if(_stalled.readonly){ _stalled.readonly = false; if(_said) tell('back'); }
-      await attempt('readwrite', s=>{ s.count(); }, PROBE_MS);
-      _stalled.readwrite = false; _probing = false;
-      if(_said){ _said = false; tell('back'); console.info('[blobs] the photo store is answering again.'); }
-      return;
-    }catch(e){}
-    /* said only once a probe has failed too: a hiccup nobody needs to hear about */
-    if(!_said){ _said = true; tell('stalled'); console.info('[blobs] the photo store is not answering; new photos stay on the poster itself.'); }
-    await new Promise(r=>setTimeout(r, PROBE_EVERY_MS));
-  }
-}
+/* ---- nothing here waits on the store without a limit (see the header) ---- */
+const guard = guardStore({ db, store: STORE,
+  stalled: '[blobs] the photo store is not answering; new photos stay on the poster itself.',
+  back: '[blobs] the photo store is answering again.' });
+const run = guard.run;
 
 function hex(buf){
   const b = new Uint8Array(buf); let s = '';
@@ -227,7 +174,7 @@ function makeBlobStore({ owner, urlCap }){
   const _adopted = new Map();
   function adopt(dataUrl, opts){
     if(!isInline(dataUrl) || !canHash()) return Promise.resolve(dataUrl);
-    const p = _adopted.get(dataUrl) || (_stalled.readwrite ? Promise.resolve(dataUrl) : adoptNow(dataUrl));
+    const p = _adopted.get(dataUrl) || (guard.stalled('readwrite') ? Promise.resolve(dataUrl) : adoptNow(dataUrl));
     if(!(opts && opts.waitMs)) return p;
     return new Promise(res=>{
       const t = setTimeout(()=>res(dataUrl), opts.waitMs);
@@ -349,7 +296,7 @@ function makeBlobStore({ owner, urlCap }){
     return { count: mine.length, bytes: mine.reduce((n, v)=>n + (v.size||0), 0) };
   }
 
-  return { owner, adopt, put, putChecked, get, has, url, toDataUrl, gc, stats, onHealth, stalled: ()=>_stalled.readonly, open: ()=>db().open() };
+  return { owner, adopt, put, putChecked, get, has, url, toDataUrl, gc, stats, onHealth: guard.onHealth, stalled: ()=>guard.stalled(), open: ()=>db().open() };
 }
 
 export { makeBlobStore, isStall, isRef, isInline, REF_PREFIX, parseDataUrl };

@@ -198,7 +198,7 @@ function PrintCanvas({ elements, wpt, hpt, accent, grid, bleedPt, showGrid, show
           <div data-bg="1" style={{ position:'absolute', inset:0, background:'#ffffff' }} />
 
           {elements.map(el=>(
-            <div key={el.id}
+            <div key={el.id} data-elid={el.id}
               onDoubleClick={e=>{ if(PC_EDITABLE.indexOf(el.type)>=0){ e.stopPropagation(); onSelect(el.id, false); setEditId(el.id); } }}>
               <PCElement el={el} docAccentHex={accentHex} docAccent={accent} editing={el.id===editId}
                 selected={el.id===selectedId} dragging={dragRef.current && dragRef.current.id===el.id}

@@ -5,10 +5,10 @@ Phase 0 of `docs/REFACTOR-PLAN.md`. Three suites that pin what the studios do
 
 ```
 npm run test:studios                 # everything (~2½ min)
-npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | stall | stall-print | exports | auto (comma-separate for more)
+npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | stall | stall-print | voice | exports | auto (comma-separate for more)
 npm run test:studios -- --grep halftone  # only cases whose name matches
 npm run test:studios:update          # re-render goldens that moved (see below — look first)
-npm run test:studios:ci              # engine + smoke + queue + send + paste + stall + stall-print, what CI runs
+npm run test:studios:ci              # engine + smoke + queue + send + paste + stall + stall-print + voice, what CI runs
 ```
 
 Other flags: `-v` prints every case with its match stats; `--loose` uses the
@@ -114,6 +114,14 @@ back, now or on a later load. Checks that the stored sheet, the stored templates
 and the work done meanwhile all survive, that no PDF is made while a photo can't
 be opened, and the ordinary upload, paste and drop. Runs in Chrome (CI), Firefox
 and Zen (`--firefox`, as above; in Firefox split it with `--grep`, it is slower).
+
+### voice — `voice.mjs` (~20 s)
+The bigger photo looks (Rev 6 in docs/riso-press) through both Studios' own panels:
+every option changes the print, Deal and what Keep holds, a number typed back in,
+undo, Take it all off, and the calm zone under bare type — and that a plain photo
+takes no zone. Also runs in Firefox or Zen (`--firefox <exe>`). `SHOTS=<dir>` saves
+a picture of each case. Its sleeps before a deal are on purpose: edits under 350 ms
+apart are one undo step.
 
 ### exports — `exports.mjs` (~2 min, local only)
 

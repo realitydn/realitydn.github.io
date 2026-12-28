@@ -61,7 +61,7 @@ async function buildPiece(doc, { bleed, marks }, report){
   page.drawRectangle({ x:0,y:0,width:pageW,height:pageH,color:whiteColor() });
   /* embed photo rasters up front (async) so renderElement can stay synchronous */
   const imgMap={};
-  for(const el of (doc.elements||[])){ if(el.type==='image'){ try{ const r=await rasterizeImage(pdf, el, doc.accent, report); if(r) imgMap[el.id]=r; }
+  for(const el of (doc.elements||[])){ if(el.type==='image'){ try{ const r=await rasterizeImage(pdf, el, doc.accent, report, doc.elements); if(r) imgMap[el.id]=r; }
     catch(e){ if(e && e.photoUnread) throw e; console.warn('image embed failed', e); report.missingImages.push({ id:el.id, imgId:el.imgId||null, error:String(e&&e.message||e) }); } } }
   const ctx={ B:O, pageH, fontFor, accentName:doc.accent, imgMap };
   /* CLIP THE ART TO THE BLEED BOX. Nothing clipped to the artboard, and the

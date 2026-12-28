@@ -2,7 +2,8 @@
    REALITY POSTER STUDIO — photo element
    The decode cache, the stand-in photos, the press call and the photo / logo renderer.
    ============================================================ */
-import { themeColors as seTheme, shapePath as seShapePath, shapeClip as seShapeClip, STEP as SE_STEP } from '../studio-data.jsx';
+import { textZones, readZones, useSettled } from '../../studio-shared/text-zones.js';
+import { relLuminance, themeColors as seTheme, shapePath as seShapePath, shapeClip as seShapeClip, STEP as SE_STEP } from '../studio-data.jsx';
 import { seResolve, seShadow } from './style.js';
 import { Photos, isRef } from '../photos.js';
 /* riso image caches (shared across photo elements).
@@ -108,7 +109,11 @@ const OPT_KEYS=['contrast','brightness','dot','bands','threshold','angle','softn
   'ramp','nwCell','nwSoft','nwUnder','nwSplit','nwDots','nwKey','nwUnderSrc',
   'dlCell','dlSoft','dlLine','dlDetail','dlClean','dlShadow','dlDots',
   'ctFlat','ctSteps','ctEdges','ctCell','ctBetween',
-  'moveColour','stripeCount','stripeLevel','insetX','insetY','insetSize','insetZoom'];
+  'moveColour','stripeCount','stripeLevel','insetX','insetY','insetSize','insetZoom',
+  /* the voice at play, 29.12.26: a second colour, Swing, the big moves and the
+     seeded graphics. (`gfxText`, the text zones, comes from the poster, not
+     the photo — see PhotoEl's `zones`.) */
+  'swing','ramp2','duet','duetAngle','duetAt','gfx','gfxSeed','gfxAct','jump','massFlat','massInk','stepRepeat','plateOff','plateAngle'];
 /* One cheap scalar fingerprint of every dial the press reads. Joining ~120
    primitives costs microseconds; re-running the press costs ~25ms, so this is
    what keeps a photo from re-developing on every unrelated re-render.
@@ -185,7 +190,20 @@ function drawPhotoPress(cv, el, inkKey, theme, src, src2, patch){
   window.RISO.render(cv, (patch && patch.treatment) || el.treatment, opts);
 }
 
-function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
+/* The parts that are bare type when they have no surface behind them, and what
+   to print under each: dark inks under light type, pale under dark. */
+const BARE_TYPE = { title:1, tagline:1, info:1, when:1, cost:1, host:1, lineup:1, sessions:1, specials:1, agenda:1, stamp:1, badge:1, matchup:1, wordmark:1 };
+function posterZones(els, photo, theme, accentHex){
+  return textZones(els, photo, e=>{
+    if(!BARE_TYPE[e.type] || (e.surface && e.surface!=='none' && e.surface!=='outline')) return null;
+    const c = e.textColor!=null ? e.textColor : e.color;
+    const hex = (!c || c==='fg') ? seTheme(theme).fg : seResolve(c, accentHex);
+    return relLuminance(hex) > 0.18 ? 'dark' : 'light';
+  });
+}
+
+function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting, zones }){
+  const zone = useSettled(zones||null, !!exporting);
   const ref = React.useRef(null);
   const bleedRef = React.useRef(null);
   /* an image that wouldn't open says so in the frame, and is tried again when
@@ -214,7 +232,7 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
     photoSources(el).then(([s1,s2,bad])=>{ if(!alive) return;
       setOut(bad);
       if(!s1){ cv.getContext('2d').clearRect(0,0,cv.width,cv.height); return; }   // empty logo stays transparent
-      drawPhotoPress(cv, el, inkKey, theme, s1, s2, inkDensity!=null ? { inkDensity } : undefined); });
+      drawPhotoPress(cv, el, inkKey, theme, s1, s2, Object.assign({ gfxText:readZones(zone) }, inkDensity!=null ? { inkDensity } : null)); });
     return ()=>{ alive=false; };
   /* Dependencies matter enormously here: this effect IS the press, and it used
      to have none — so every re-render of the app (every frame of dragging ANY
@@ -226,7 +244,7 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
      URLs, and hashing those each render would just move the cost. */
   }, [el.w, el.h, el.type, el.src, el.src2, el.sample, el.treatment, el.ink2, el.paperFill,
       el.imgScale, el.imgX, el.imgY, el.imgRot, el.img2Scale, el.img2X, el.img2Y, el.img2Rot,
-      inkKey, inkDensity, theme, exporting, again, risoSig(el),
+      inkKey, inkDensity, theme, exporting, again, risoSig(el), zone,
       /* a move snapped to the poster grid depends on where the box sits */
       el.composeSnap && el.compose && el.compose!=='none' ? el.x+','+el.y : '']);
 
@@ -302,5 +320,5 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
 
 export {
   imgCacheGet, loadCachedImage, getSample, BLEED_K, OPT_KEYS, SE_DAY_INK, posterDayOf, risoSig, photoSources, photosOpen,
-  drawPhotoPress, photoOpts, PhotoEl,
+  drawPhotoPress, photoOpts, PhotoEl, posterZones,
 };

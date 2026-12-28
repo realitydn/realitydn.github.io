@@ -10,6 +10,8 @@
    modes, and the riso photo options.
    (Split out of print-data.jsx, Phase 3.)
    ============================================================ */
+import { textKeys, keyHex } from './print-paper.js';
+import { textZones, readZones } from '../studio-shared/text-zones.js';
 
 /* ---- halftone dot field — shared by the screen + PDF renderers so they
    match exactly. The Poster Studio riso-engine halftone adapted to pure
@@ -306,7 +308,18 @@ function blendPdf(b){ const m={multiply:'Multiply',screen:'Screen',overlay:'Over
    polarity) on the engine's `white` STOCK — Print's true-white paper, which
    used to be a patched fork of the engine and is now just a stock the shared
    press knows; the accent ink follows the doc accent unless overridden. */
-function risoOpts(el, docAccent){
+/* bare type over a photo with Swing or graphics on: what prints under it
+   (../studio-shared/text-zones.js). Print's type is ink unless it's set white
+   or in an accent. `els` is the sheet's, in drawing order. */
+const BARE_TYPE = { headline:1, numeral:1, bignum:1, kicker:1, body:1, pricelist:1, coupon:1, arrow:1, contact:1, wordmark:1, footer:1 };
+function printZones(els, photo, docAccent){
+  return textZones(els||[], photo, e=>{
+    if(!BARE_TYPE[e.type] || (e.surface && e.surface!=='none' && e.surface!=='outline')) return null;
+    const n = parseInt(String(keyHex(textKeys(e, docAccent).text)||'#111111').slice(1), 16), lin = v=>Math.pow(v/255, 2.2);
+    return 0.2126*lin(n>>16) + 0.7152*lin(n>>8&255) + 0.0722*lin(n&255) > 0.18 ? 'dark' : 'light';
+  });
+}
+function risoOpts(el, docAccent, zones){
   const ink = el.followAccent!==false ? docAccent : (el.ink||'pink');
   return {
     ink, ink2:el.ink2, paper:'day', stock: el.stock||'white',
@@ -330,12 +343,16 @@ function risoOpts(el, docAccent){
     ramp:el.ramp, nwCell:el.nwCell, nwSoft:el.nwSoft, nwUnder:el.nwUnder, nwSplit:el.nwSplit, nwDots:el.nwDots,
     nwKey:el.nwKey, nwUnderSrc:el.nwUnderSrc, dlCell:el.dlCell, dlSoft:el.dlSoft, dlLine:el.dlLine, dlDetail:el.dlDetail,
     dlClean:el.dlClean, dlShadow:el.dlShadow, dlDots:el.dlDots, ctFlat:el.ctFlat, ctSteps:el.ctSteps, ctEdges:el.ctEdges,
-    ctCell:el.ctCell, ctBetween:el.ctBetween
+    ctCell:el.ctCell, ctBetween:el.ctBetween,
+    /* the voice at play (29.12.26): a second colour, Swing, the big moves, the graphics */
+    swing:el.swing, ramp2:el.ramp2, duet:el.duet, duetAngle:el.duetAngle, duetAt:el.duetAt, gfx:el.gfx, gfxSeed:el.gfxSeed, gfxAct:el.gfxAct,
+    jump:el.jump, massFlat:el.massFlat, massInk:el.massInk, stepRepeat:el.stepRepeat, plateOff:el.plateOff, plateAngle:el.plateAngle,
+    gfxText:readZones(zones)
   };
 }
 
 export {
   dotFieldLayout, stripeLayout, borderDash, punchLayout, listSplit, LIST_ROW_SIZES, listRowFont,
   measureTextW, fitTextSize, arcTextLayout, lineBox, wrapTextW, couponLayout, qrLayout,
-  BLEND_MODES, blendCss, blendPdf, risoOpts,
+  BLEND_MODES, blendCss, blendPdf, risoOpts, printZones,
 };

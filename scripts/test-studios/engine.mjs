@@ -23,7 +23,7 @@ import { checkGolden, preparePage, startHarnessServer, dataUrlToBuffer, toleranc
 const W = 260, H = 325;
 export const TOL = { tol: 3, minMatch: 0.995 };   // across platforms; exact where the goldens were made
 
-export function buildCases(treatments, moves = []) {
+export function buildCases(treatments, moves = [], { layouts = [], acts = [], deals = {} } = {}) {
   const TP = extractConst('TREAT_PRESETS').value;
   const FN = extractConst('FINISH_NEUTRAL').value;
   const FL = extractConst('FINISH_LOOKS').value;
@@ -138,6 +138,27 @@ export function buildCases(treatments, moves = []) {
   }
   add('move-bands-shuffled-snapped', 'cut', vo('cut', { compose: 'bands', composeSeed: 4, composeGrid: { step: 30.6, ox: 12, oy: 20 } }));
   add('move-inset-moved', 'dotline', vo('dotline', { compose: 'inset', insetX: -0.2, insetY: 0.2, insetSize: 0.45, insetZoom: 2 }));
+
+  // The voice at play, 29.12.26: Swing, two colours, the seeded layouts, what
+  // a shape does, the big moves, the text zones, a few whole deals, and Photo
+  // colour, where all of it must stand down.
+  for (const r of ['heat', 'ice', 'taxi', 'duel', 'candy', 'jungle', 'negative', 'golden']) add(`voice-ramp-${r}`, 'news', vo('news', { ramp: r }));
+  add('play-swing-news', 'news', vo('news', { swing: 0.6 }));
+  add('play-swing-dotline', 'dotline', vo('dotline', { swing: 1, ramp: 'heat' }));
+  add('play-swing-cut', 'cut', vo('cut', { swing: 0.5, ramp: 'jungle' }));
+  add('play-duet-cut', 'news', vo('news', { duet: 'cut', duetAngle: 60, duetAt: 0.4, ramp2: 'ice' }));
+  add('play-duet-mass', 'cut', vo('cut', { duet: 'mass', ramp: 'ice', ramp2: 'infra' }));
+  for (const g of layouts) add(`play-gfx-${g}`, 'news', vo('news', { gfx: g, gfxSeed: 7, swing: 0.4 }));
+  for (const a of acts) add(`play-act-${a}`, 'cut', vo('cut', { gfx: 'blocks', gfxSeed: 3, gfxAct: a, ramp: 'jungle' }));
+  add('play-jump', 'dotline', vo('dotline', { jump: 48, duet: 'mass' }));
+  add('play-flat-light', 'news', vo('news', { massFlat: 'light', ramp: 'candy' }));
+  add('play-repeat', 'cut', vo('cut', { stepRepeat: 4, swing: 0.5 }));
+  add('play-plate-off', 'news', vo('news', { plateOff: 0.07, ramp: 'duel' }));
+  add('play-text-zones', 'news', vo('news', { swing: 0.5, gfx: 'sun', gfxText: [[0.05, 0.2, 0.9, 0.45, 'dark'], [0.05, 0.6, 0.7, 0.8, 'light']] }));
+  add('play-kraft', 'news', vo('news', { swing: 0.5, gfx: 'rings', stock: 'kraft' }));
+  add('play-under-bands', 'news', vo('news', { swing: 0.5, compose: 'bands', composeSeed: 1 }));
+  add('play-photo-stands-down', 'news', vo('news', { ramp: 'photo', swing: 1, gfx: 'window', jump: 48 }));
+  for (const s of [103, 107, 115, 118, 120, 124]) { const { treatment, ...o } = deals[s]; add(`play-deal-${s}`, treatment, vo(treatment, o)); }
   return cases;
 }
 
@@ -152,7 +173,8 @@ export async function run({ browser, update, filter, loose }) {
     await page.evaluate(() => window.harnessReady);
     const treatments = await page.evaluate(() => window.RISO.TREATMENTS);
     const moves = await page.evaluate(() => window.RISO.COMPOSE_MOVES || []);
-    const cases = buildCases(treatments, moves).filter((c) => !filter || filter.test(c.name));
+    const play = await page.evaluate(() => ({ layouts: window.RISO.GFX_LAYOUTS, acts: window.RISO.GFX_ACTS, deals: Object.fromEntries([103, 107, 115, 118, 120, 124].map((s) => [s, window.RISO.deal(s)])) }));
+    const cases = buildCases(treatments, moves, play).filter((c) => !filter || filter.test(c.name));
 
     const render = async (c) => {
       const r = await page.evaluate((t, o, w, h) => window.renderCase(t, o, w, h), c.treatment, c.opts, W, H);

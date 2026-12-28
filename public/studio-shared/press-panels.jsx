@@ -191,8 +191,8 @@ const PressPanels = { configure };
 /* ---- THE RISO VOICE ---------------------------------------------------
    Newsprint, Dot + line and Cut (riso-press.js voiceRender, 19.12.26): the
    texture comes from the picture, the colour from its tone. One Colour row —
-   the photo's own colours, or one of four tone ramps fitted to Donald's own
-   pieces — then each treatment's dials, at the lab's ranges and names. While
+   the photo's own colours, or a tone ramp (four fitted to Donald's own
+   pieces, eight more of 29.12.26) — then each treatment's dials, at the lab's ranges and names. While
    a ramp is on it owns the inks, so each host's Main ink stands down. No
    press physics, no proof, no added wear: the voice prints its own way.
    `plates` — what Photo colour separates onto (the host resolves it). */
@@ -201,7 +201,16 @@ const VOICE_COLOURS = [
   {v:'dusk',   l:'Dusk',     t:'Maroon darks into coral lights — ink, purple, red, yellow.'},
   {v:'infra',  l:'Infrared', t:'Navy in the deepest tenth, a hard jump to hot pink, then peach to cream — ink, blue, pink, yellow.'},
   {v:'neon',   l:'Neon',     t:'Navy and magenta into red — ink, blue, pink, red.', warn:'Pink + red'},
-  {v:'pastel', l:'Pastel',   t:'Plum darks, pale aqua lights — purple, pink, blue, yellow.'}
+  {v:'pastel', l:'Pastel',   t:'Plum darks, pale aqua lights — purple, pink, blue, yellow.'},
+  /* 29.12.26 — these jump: neighbouring tones land in different colours */
+  {v:'heat',   l:'Heat',     t:'Black into red into amber, then bare paper — ink, red, amber.'},
+  {v:'ice',    l:'Ice',      t:'Deep violet, clear blue, white — ink, purple, blue.'},
+  {v:'taxi',   l:'Taxi',     t:'Black on solid yellow — ink, yellow.'},
+  {v:'duel',   l:'Duel',     t:'Blue darks against hot pink — two inks, blue and pink.'},
+  {v:'candy',  l:'Candy',    t:'Four flat colours in turn: blue, pink, yellow, pale blue — purple, blue, pink, yellow.'},
+  {v:'jungle', l:'Jungle',   t:'Green shadows, yellow light — ink, blue, green, yellow.'},
+  {v:'negative', l:'Negative', t:'Turned over: amber shadows, violet-black light — ink, purple, pink, amber.'},
+  {v:'golden', l:'Golden',   t:'Violet darks into orange and amber — purple, red, amber.'}
 ];
 const VOICE_NAMES = { news:'Newsprint', dotline:'Dot + line', cut:'Cut' };
 const vnum = (v,d)=> v!=null ? v : d;
@@ -225,14 +234,15 @@ function rampCss(key, paperHex){
   return 'linear-gradient(90deg,'+stops.join(',')+')';
 }
 
+/* a ramp's strip of colour in front of its name */
+function RampChip({ k, l, paperHex }){
+  return <React.Fragment><span style={{ display:'inline-block', width:24, height:12, marginRight:5, verticalAlign:'-2px', background:rampCss(k, paperHex)||'#888', boxShadow:'inset 0 0 0 1px rgba(0,0,0,.18)' }} />{l}</React.Fragment>;
+}
 function ColourRow({ el, update, plates, paperHex }){
   const cur = el.ramp && el.ramp!=='photo' ? el.ramp : 'photo';
-  const opts = VOICE_COLOURS.map(o=>({ v:o.v, t:o.t, l:<React.Fragment>
-    {o.v==='photo'
-      ? <span style={{ display:'inline-flex', marginRight:5, verticalAlign:'-2px' }}>{(plates||[]).slice(0,4).map((k,i)=>
-          <span key={i} style={{ width:6, height:12, background:PALETTE[k]||'#888' }} />)}</span>
-      : <span style={{ display:'inline-block', width:24, height:12, marginRight:5, verticalAlign:'-2px', background:rampCss(o.v, paperHex)||'#888', boxShadow:'inset 0 0 0 1px rgba(0,0,0,.18)' }} />}
-    {o.l}</React.Fragment> }));
+  const opts = VOICE_COLOURS.map(o=>({ v:o.v, t:o.t, l: o.v!=='photo' ? <RampChip k={o.v} l={o.l} paperHex={paperHex} />
+    : <React.Fragment><span style={{ display:'inline-flex', marginRight:5, verticalAlign:'-2px' }}>{(plates||[]).slice(0,4).map((k,i)=>
+        <span key={i} style={{ width:6, height:12, background:PALETTE[k]||'#888' }} />)}</span>{o.l}</React.Fragment> }));
   const def = VOICE_COLOURS.find(x=>x.v===cur);
   return <React.Fragment>
     <RUI.Chips label="Colour" options={opts} value={cur} onChange={v=>update({ ramp:v })} />
@@ -269,6 +279,101 @@ function PlatesRow({ el, update, plates }){
   </React.Fragment>;
 }
 
+/* ---- THE VOICE AT PLAY (29.12.26) --------------------------------------
+   Swing, a second colour, the big moves and the seeded graphics
+   (riso-press.js PLAY_DEFAULTS), and Deal, which picks the lot from one
+   number. All of it works on a tone ramp: on Photo colour the engine
+   stands these down, so the panel says so instead of showing dead dials. */
+const PLAY_KEYS = ['swing','ramp2','duet','duetAngle','duetAt','gfx','gfxSeed','gfxAct','jump','massFlat','massInk','stepRepeat','plateOff','plateAngle'];
+/* how many of them are on — the hosts' "changed" badges */
+function playCount(el){
+  if(!VOICE_NAMES[el.treatment] || !el.ramp || el.ramp==='photo') return 0;
+  return [el.swing>0, el.duet && el.duet!=='none', el.gfx && el.gfx!=='none', bigMoveOf(el)!=='none'].filter(Boolean).length;
+}
+const GFX_NAMES = { window:'Window', columns:'Columns', sun:'Sun', rings:'Rings', horizon:'Horizon', blocks:'Blocks', curtain:'Curtain' };
+const ACT_OPTS = [{v:'auto',l:'Mixed',t:'Each shape does its own thing, dealt with the layout'},{v:'ramp2',l:'Other colour',t:'The second colour inside every shape'},
+  {v:'turn',l:'Turned over',t:'Light for dark'},{v:'big',l:'Big dots'},{v:'grey',l:'Grey photo'},{v:'one',l:'One ink'}];
+/* the big moves are one choice: each changes the whole print */
+const BIG_MOVES = [{v:'none',l:'None'},{v:'jump',l:'Enormous dots',t:'The ground behind goes to enormous dots'},{v:'flat',l:'Flat light',t:'The lightest area prints as one solid ink'},
+  {v:'repeat',l:'Repeat ×4',t:'The picture four times, each in the next colour'},{v:'plate',l:'Plate off',t:'One ink printed a long way out of register'}];
+const BIG_PATCH = { none:{}, jump:{ jump:48 }, flat:{ massFlat:'light' }, repeat:{ stepRepeat:4 }, plate:{ plateOff:0.07 } };
+function bigMoveOf(el){ return el.stepRepeat>1 ? 'repeat' : el.jump>0 ? 'jump' : (el.massFlat && el.massFlat!=='none') ? 'flat' : el.plateOff>0 ? 'plate' : 'none'; }
+const rampInks = k=>{ const RP=press(), r=RP && RP.RAMPS[k]; return r ? r.inks : []; };
+
+function PlayPanel({ el, update, paperHex }){
+  const RP = press(); if(!RP || !RP.mateOf) return null;
+  if(!el.ramp || el.ramp==='photo') return <H>Swing, a second colour and the graphics need one of the colour ramps above; Photo prints plain.</H>;
+  const duet = el.duet||'none', gfx = el.gfx||'none', big = bigMoveOf(el), two = duet!=='none' || gfx!=='none' || big==='repeat';
+  const auto = RP.mateOf(el.ramp, 0), r2 = el.ramp2 && RP.RAMPS[el.ramp2] ? el.ramp2 : auto;
+  const inks = rampInks(el.ramp).concat(rampInks(r2));
+  /* a ramp that is itself pink + red already says so on its own row */
+  const clash = two && inks.indexOf('pink')>=0 && inks.indexOf('red')>=0 && !RP.RAMPS[el.ramp].pair;
+  const S = (k,l,min,max,step,def,suffix)=>
+    <RUI.Slider label={l} val={vnum(el[k],def)} min={min} max={max} step={step} suffix={suffix} onChange={v=>update({[k]:v})} />;
+  return <React.Fragment>
+    <RUI.Chips label="Second colour" options={[{v:'none',l:'None'},{v:'cut',l:'Hard cut',t:'The second colour takes over across a straight cut'},{v:'mass',l:'Behind',t:'One colour behind, one in front, split by the picture'}]}
+      value={duet} onChange={v=>update({ duet:v })} />
+    {two && <RUI.Chips label="In" value={el.ramp2 && RP.RAMPS[el.ramp2] ? el.ramp2 : null} onChange={v=>update({ ramp2:v })}
+      options={[{v:null, l:'Auto', t:(VOICE_COLOURS.find(o=>o.v===auto)||{}).l}].concat(VOICE_COLOURS.filter(o=>o.v!=='photo' && o.v!==el.ramp).map(o=>({ v:o.v, t:o.t, l:<RampChip k={o.v} l={o.l} paperHex={paperHex} /> })))} />}
+    {clash && <H>⚠ <b>Pink + red</b> meet across these two colours, a pair the guidance advises against — use it knowingly.</H>}
+    {duet==='cut' && S('duetAngle','Cut angle',-90,90,5,90,'°')}
+    {duet==='cut' && S('duetAt','Cut at',0.1,0.9,0.02,0.5)}
+    <div className={cls('sech')}>Swing</div>
+    {S('swing','Swing',0,1,0.05,0)}
+    <RUI.Chips label="Big move" options={BIG_MOVES} value={big}
+      onChange={v=>update(Object.assign({ jump:0, massFlat:'none', stepRepeat:1, plateOff:0 }, BIG_PATCH[v]))} />
+    {big==='jump' && S('jump','Dots',30,90,2,48,'px')}
+    {big==='plate' && S('plateOff','How far',0.02,0.15,0.01,0.07)}
+    {big==='plate' && S('plateAngle','Which way',0,350,10,20,'°')}
+    <div className={cls('sech')}>Graphics</div>
+    <RUI.Chips label="Layout" options={[{v:'none',l:'None'}].concat(RP.GFX_LAYOUTS.map(k=>({ v:k, l:GFX_NAMES[k]||k })))} value={gfx} onChange={v=>update({ gfx:v })} />
+    {gfx!=='none' && <React.Fragment>
+      <RUI.Chips label="Inside" options={ACT_OPTS} value={el.gfxAct||'auto'} onChange={v=>update({ gfxAct:v })} />
+      <button type="button" className={cls('addrow')} style={{marginBottom:14}} onClick={()=>update({ gfxSeed:1+Math.floor(Math.random()*9999) })}>Shuffle the shapes</button>
+    </React.Fragment>}
+    {playCount(el)>0 && <React.Fragment>
+      <RUI.Chips label="Calm under text" options={[{v:true,l:'On'},{v:false,l:'Off'}]} value={el.textZone!==false} onChange={v=>update({ textZone:v })} />
+      <H>Where bare type sits over the photo, the picture under it prints in its darkest inks (its palest, under dark type) so the words read.</H>
+    </React.Fragment>}
+  </React.Fragment>;
+}
+
+/* DEAL — one number picks a whole look: treatment, colours, swing and
+   graphics. `presets`: the host's treatment baselines, applied when the deal
+   changes the treatment, as clicking it would. What's kept (`dealKeep`) and
+   the number live on the photo, so a deal can be typed back in. */
+const DEAL_KEEP = [{v:'print',l:'Treatment'},{v:'colour',l:'Colour'},{v:'swing',l:'Swing'},{v:'graphics',l:'Graphics'}];
+function dealPatch(el, seed, presets){
+  const RP = press(), keep = el.dealKeep||[], has = k=>keep.indexOf(k)>=0;
+  const voice = !!VOICE_NAMES[el.treatment], ramp = voice && el.ramp && !!RP.RAMPS[el.ramp];
+  const cur = Object.assign({ treatment:el.treatment, ramp:el.ramp }, RP.PLAY_DEFAULTS);
+  PLAY_KEYS.forEach(k=>{ if(el[k]!=null) cur[k]=el[k]; });
+  /* there is nothing to keep from a treatment or a colour the voice hasn't got */
+  const got = RP.deal(seed, { print:has('print')&&voice, colour:has('colour')&&ramp, swing:has('swing')&&voice, graphics:has('graphics')&&voice }, cur);
+  return Object.assign({}, got.treatment!==el.treatment ? (presets||{})[got.treatment] : null, got, { look:null, dealSeed:seed });
+}
+/* the number, typed whole: a deal goes out on Enter or on leaving the field,
+   not on every digit */
+function DealNo({ value, onGo }){
+  const [txt, setTxt] = React.useState(null);
+  const done = ()=>{ const n = Math.round(parseFloat(txt)); setTxt(null); if(txt!=null && n>0 && n!==value) onGo(n); };
+  return <label className={cls('num')}><span>Deal no.</span>
+    <input type="number" min={1} step={1} placeholder="type one" value={txt!=null ? txt : (value||'')} onChange={e=>setTxt(e.target.value)} onBlur={done}
+      onKeyDown={e=>{ if(e.key==='Enter'){ e.preventDefault(); done(); } }} /></label>;
+}
+function DealRow({ el, update, presets }){
+  const RP = press(); if(!RP || !RP.deal) return null;
+  const go = seed=>update(dealPatch(el, seed, presets));
+  return <React.Fragment>
+    <Sech>Deal</Sech>
+    <button type="button" className={cls('addrow')} style={{marginBottom:12}} onClick={()=>go(1+Math.floor(Math.random()*9999))}>Deal a look</button>
+    <RUI.Chips multi label="Keep" options={DEAL_KEEP} value={el.dealKeep||[]} onChange={v=>update({ dealKeep:v })} />
+    <DealNo value={el.dealSeed} onGo={go} />
+    {playCount(el)>0 && <button type="button" className={cls('addrow')} style={{marginTop:12}} onClick={()=>update(Object.assign({}, RP.PLAY_DEFAULTS, { dealSeed:null }))}>Take it all off</button>}
+    <H>Each deal is a whole look from one number: treatment, colours, swing and graphics. <b>Keep</b> holds a part while the rest changes. Undo brings the last one back.</H>
+  </React.Fragment>;
+}
+
 function VoicePanel({ el, update, t, plates, paperHex, note }){
   const S = (k,l,min,max,step,def,suffix)=>
     <RUI.Slider label={l} val={vnum(el[k],def)} min={min} max={max} step={step} suffix={suffix} onChange={v=>update({[k]:v})} />;
@@ -276,6 +381,7 @@ function VoicePanel({ el, update, t, plates, paperHex, note }){
   return <React.Fragment>
     <ColourRow el={el} update={update} plates={plates} paperHex={paperHex} />
     {photo && <PlatesRow el={el} update={update} plates={plates} />}
+    <PlayPanel el={el} update={update} paperHex={paperHex} />
     <div className={cls('sech')}>{VOICE_NAMES[t]||t}</div>
     {t==='news' && <React.Fragment>
       {S('nwCell','Dot size',4,28,0.5,8)}
@@ -313,4 +419,5 @@ export {
   PressPanels, STOCK_LABEL, SEP_SCREENS, PRESS_DIALS, PRESS_DIRTY_KEYS,
   PressStock, PressDial, PressFold, ProofFold, InkRow,
   VoicePanel, VOICE_COLOURS, VOICE_NAMES, rampCss,
+  PLAY_KEYS, playCount, DealRow, dealPatch,
 };

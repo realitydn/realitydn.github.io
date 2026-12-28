@@ -1341,6 +1341,8 @@
       sep:{ paper:o.paper, sepGCR:o.sepGCR, sepBoost:o.sepBoost, tac:o.tac, solidity:o.solidity },
       contrast:o.contrast, brightness:o.brightness, levelsSrc:lv };
     for(const k in RP.VOICE_DEFAULTS) if(k!=='ramp' && o[k]!=null) vo[k]=o[k];
+    /* rev 6: swing, the second ramp, seeded graphics, the bigger moves */
+    for(const k in RP.PLAY_DEFAULTS) if(o[k]!=null) vo[k]=o[k];
     const out=cx.createImageData(w,h);
     RP.voiceRender(src.data, w, h, vo, out.data);
     if(o.transparent){ const s=src.data, d=out.data; for(let i=3;i<d.length;i+=4) d[i]=s[i]; }
@@ -2662,6 +2664,9 @@
     ramp:null, nwCell:8, nwSoft:7, nwUnder:0.4, nwSplit:0, nwDots:'follow', nwKey:'sharp', nwUnderSrc:'ink',
     dlCell:14, dlSoft:9, dlLine:1.3, dlDetail:14, dlClean:5, dlShadow:0.2, dlDots:'tone',
     ctFlat:7, ctSteps:2, ctEdges:0.45, ctCell:6, ctBetween:'dot',
+    /* the voice at play, 29.12.26 (riso-press.js PLAY_DEFAULTS) — all off */
+    swing:0, ramp2:null, duet:'none', duetAngle:90, duetAt:0.5, gfx:'none', gfxSeed:1, gfxAct:'auto', gfxText:null,
+    jump:0, massFlat:'none', massInk:null, stepRepeat:1, plateOff:0, plateAngle:20,
     moveColour:'auto', stripeCount:26, stripeLevel:0.4, insetX:0.03, insetY:-0.08, insetSize:0.34, insetZoom:1.35,
     /* 13.10.26 — every one off by default (see each move) */
     composeMix:1, composeRegion:'none', cmpRegX:0, cmpRegY:0, cmpRegSize:0.6, cmpRegSoft:0.5, cmpRegAngle:0, cmpRegInvert:false,
@@ -2799,7 +2804,7 @@
                   PRINT_MOVES: Object.keys(PRINT_MOVES),
                   /* the riso voice: which treatments, their ramps, and a move's
                      colour pairs for a host's swatches (Auto resolved per move) */
-                  VOICE: Object.keys(VOICE), RAMPS: RP.RAMPS,
+                  VOICE: Object.keys(VOICE), RAMPS: RP.RAMPS, GFX_LAYOUTS: RP.GFX_LAYOUTS, GFX_ACTS: RP.GFX_ACTS, deal: RP.deal,
                   moveColours(name, opts){ const o=Object.assign({}, RENDER_DEFAULTS, opts||{});
                     for(const kk in RENDER_DEFAULTS){ if(o[kk]==null && RENDER_DEFAULTS[kk]!=null) o[kk]=RENDER_DEFAULTS[kk]; }
                     o._stock=stockOf(name,o); o._dark=RP.isDark(o._stock); o._name=name; return moveScheme(name,o); },

@@ -12,7 +12,7 @@ import {
 } from './print-paper.js';
 import {
   dotFieldLayout as peDots, stripeLayout as peStripes, arcTextLayout as peArc, fitTextSize as peFit,
-  blendCss as peBlend, risoOpts as peRiso, borderDash, listRowFont, listSplit, punchLayout, couponLayout, qrLayout,
+  blendCss as peBlend, risoOpts as peRiso, printZones, borderDash, listRowFont, listSplit, punchLayout, couponLayout, qrLayout,
 } from './print-layout.js';
 import {
   PALETTE as PE_PAL, ACCENTS as PE_ACC, partnerOf as pePartner, contrastInk,
@@ -25,6 +25,7 @@ import {
 import { buildQR as peQR, qrGeometry as peGeom } from '../studio-shared/qr.js';
 import { WordmarkSVG } from '../studio-shared/wordmark.jsx';
 import { EM } from '../studio-shared/util.js';
+import { useSettled } from '../studio-shared/text-zones.js';
 import { titleFx, FxTitle, fxPad } from '../studio-shared/title-fx.jsx';
 
 const FAM_CSS = { mont:MONT, grot:GROT, alt:ALT };
@@ -181,20 +182,26 @@ function TextBlock({ el, textCol, justify, hidden, accentHex, plateHex }){
    PrintImg (in-memory cache → IndexedDB). No image yet → dashed prompt; one
    that couldn't be opened, or isn't there, says so in its frame, and one that
    couldn't be opened is drawn when storage answers again. */
-function ImageEl({ el, docAccent, lift }){
+function ImageEl({ el, docAccent, lift, els }){
   const ref = React.useRef(null);
   const [, bump] = React.useState(0);
   const [bad, setBad] = React.useState(null);     // { id, say }
+  const zone = useSettled(els ? printZones(els, el, docAccent) : null, false);
   React.useEffect(()=>PrintImg.onHealth(w=>{ if(w==='back') bump(v=>v+1); }), []);
   React.useEffect(()=>{
     const cv=ref.current; if(!cv) return; let alive=true;
+    const opts=peRiso(el, docAccent, zone);
+    /* this effect runs on every render of the sheet; the print only needs
+       making again when something it's made from changed */
+    const sig=JSON.stringify([el.w,el.h,el.imgId,el.treatment,el.imgScale,el.imgX,el.imgY,el.imgRot,opts]);
+    if(cv._sig===sig) return;
+    cv._sig=null;
     const W=Math.min(Math.max(8,Math.round(el.w)),900), H=Math.max(1,Math.round(W*(el.h/Math.max(1,el.w))));
     cv.width=W; cv.height=H;
     if(!el.imgId || !window.RISO || !PrintImg){ cv.getContext('2d').clearRect(0,0,W,H); return; }
-    const opts=peRiso(el, docAccent);
     const draw=(src)=>{ if(!alive||!src) return; window.RISO.setSource(src);
       if(window.RISO.setTransform) window.RISO.setTransform({ scale:el.imgScale, x:el.imgX, y:el.imgY, rot:el.imgRot });
-      window.RISO.render(cv, el.treatment||'none', opts); };
+      window.RISO.render(cv, el.treatment||'none', opts); cv._sig=sig; };
     const cached=PrintImg.peek(el.imgId);
     if(cached) draw(cached);
     else { const id=el.imgId, tell=(say)=>{ if(alive) setBad(b=> b && b.id===id && b.say===say ? b : { id, say }); };
@@ -230,7 +237,7 @@ function borderOverlay(W, H, bw, color, pattern, radius){
     </svg>
   );
 }
-function PrintElement({ el, docAccentHex, docAccent, selected, dragging, editing, onElPointerDown }){
+function PrintElement({ el, els, docAccentHex, docAccent, selected, dragging, editing, onElPointerDown }){
   el = Object.assign({}, el, { _docAccent:docAccent });
   const accentHex = peFill(el.fill!=null?el.fill:'pink', docAccentHex);
   const surf = peSurf(el.surface||'none', accentHex);
@@ -410,7 +417,7 @@ function PrintElement({ el, docAccentHex, docAccent, selected, dragging, editing
     </div>;
   }
   else if(t==='image'){
-    inner = <ImageEl el={el} docAccent={docAccent} lift={lift} />;
+    inner = <ImageEl el={el} els={els} docAccent={docAccent} lift={lift} />;
   }
   else if(t==='slab'){
     /* SVG polygon (NOT clip-path + drop-shadow): a filtered/clipped layer

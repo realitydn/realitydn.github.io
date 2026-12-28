@@ -254,6 +254,14 @@ drop it — the same never-destructive pattern RStore's first migration used.
   header, so a blob turns back into exactly the data URL it came in as. `at` = last stored (a
   re-paste refreshes it). `owners` lets another Studio share an image later; a sweep only drops
   its own claim.
+- **When the browser doesn't answer (28.12.26):** a lock on `images` that is never let go (another
+  tab, or the browser itself; seen in Zen) used to hang a new photo and every save after it, without
+  a word. Every operation in `blobs.js` now has a limit (2.5 s with nothing moving), after which the
+  store counts as stalled: `adopt` answers with the data URL, reads reject with an error `isStall`
+  knows, and a probe on a fresh connection puts it right when it gets through. `has` rejects too:
+  "can't say" is not "isn't there". A photo that can't be opened says so in its frame, and nothing is
+  exported, sent or pushed to the cloud without it. Print Studio keeps its photos in its own store
+  (`print-store.js`) and does NOT have this yet.
 - **Poster's library moved, v1 left alone:** `reality-studio` v1 (the old build's) is only ever
   READ; this build writes `reality-studio-v2` v1 (same stores, keys and shapes — `doc:working`,
   `bin:`, `thumb:` — photos as references). `RStore.migrate()` runs every load: the first run copies

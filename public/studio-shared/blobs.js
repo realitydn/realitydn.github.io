@@ -42,7 +42,25 @@
      .toDataUrl(ref)   → Promise<string> — the original data URL
      .gc(keep, { minAgeMs }) → Promise<{ deleted, released, kept }>
      .stats()          → Promise<{ count, bytes }> (this owner's)
-   isRef(s), isInline(s), REF_PREFIX
+     .onHealth(fn)     → fn('stalled' | 'back'); returns its own undo
+     .stalled()        → true while photos can't be read
+
+   WHEN THE BROWSER DOESN'T ANSWER (28.12.26). A transaction another tab, or
+   the browser itself, never finishes leaves every later one on this store
+   waiting: no error, no event. A new photo waited with it, and so did every
+   save of the poster it was on. So nothing here waits without a limit:
+     • an operation that has seen nothing move for LIMIT_MS is called off (its
+       transaction aborted, so nothing of ours stays in the queue) and the
+       store counts as stalled;
+     • while it is stalled every call answers at once: adopt() with the data
+       URL, the reads with an error isStall() knows ("can't say", which is not
+       "isn't there");
+     • a probe looks again every few seconds, on a fresh connection, and the
+       first one that gets through puts everything back to normal.
+   Reads and writes stall separately: a long read elsewhere holds up only the
+   writes. A write called off too late, that lands anyway, is harmless: a record
+   is its bytes under their own hash, and one nothing refers to is swept.
+   isStall(e), isRef(s), isInline(s), REF_PREFIX
    ============================================================ */
 import { openDB } from './store.js';
 
@@ -53,6 +71,10 @@ function isInline(s){ return typeof s==='string' && s.indexOf('data:')===0; }
 function hashOf(ref){ return ref.slice(REF_PREFIX.length); }
 
 const DB_NAME = 'reality-blobs', DB_VER = 1, STORE = 'images';
+const LIMIT_MS = 2500, TICK_MS = 250;            // nothing moved for this long = not answering
+const PROBE_MS = 1200, PROBE_EVERY_MS = 3000;    // how long a probe waits, and how often one goes
+const GC_STEP = 40;                              // records the sweep looks at in one go
+const RECENT = 12;                               // photos stored this session, kept in memory too
 let _db = null;
 function db(){
   if(!_db) _db = openDB({
@@ -60,6 +82,65 @@ function db(){
     upgrade(d){ if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath:'hash' }); },
   });
   return _db;
+}
+
+/* ---- one transaction, never waited on without a limit (see the header) ---- */
+const _stalled = { readonly:false, readwrite:false };
+let _moved = 0;                                  // when anything here last got an answer
+function moved(){ _moved = performance.now(); }
+function isStall(e){ return !!e && e.name==='PhotoStoreStalled'; }
+function stallError(){ const e = new Error('the photo store is not answering'); e.name = 'PhotoStoreStalled'; return e; }
+
+function attempt(mode, fn, limit){
+  return new Promise((res, rej)=>{
+    let t = null, over = false, waited = 0, last = performance.now(), seen = _moved;
+    /* only the time this page was running counts: a laptop that slept, a long
+       render or a question box left open is not the store being slow */
+    const iv = setInterval(()=>{
+      const now = performance.now(), gap = Math.min(now - last, TICK_MS*2); last = now;
+      if(_moved!==seen){ seen = _moved; waited = 0; return; }
+      waited += gap;
+      if(waited < limit) return;
+      end(); if(t){ try{ t.abort(); }catch(e){} }
+      rej(stallError());
+    }, TICK_MS);
+    const end = ()=>{ over = true; clearInterval(iv); };
+    db().tx(STORE, mode, s=>{
+      t = s.transaction;
+      if(over){ t.abort(); return; }
+      return fn(s);
+    }).then(v=>{ if(over) return; end(); moved(); res(v); }, e=>{ if(over) return; end(); rej(e); });
+  });
+}
+function run(mode, fn){
+  if(_stalled[mode]) return Promise.reject(stallError());
+  return attempt(mode, fn, LIMIT_MS).catch(e=>{ if(isStall(e)) stall(mode); throw e; });
+}
+
+const _health = new Set();
+let _said = false, _probing = false;
+function tell(what){ _health.forEach(fn=>{ try{ fn(what); }catch(e){} }); }
+function onHealth(fn){ _health.add(fn); if(_said) fn('stalled'); return ()=>{ _health.delete(fn); }; }
+function stall(mode){
+  _stalled[mode] = true;
+  if(mode==='readonly') _stalled.readwrite = true;   // whatever holds up a read holds up a write
+  if(!_probing){ _probing = true; probe(); }
+}
+async function probe(){
+  for(;;){
+    db().reset();   // this page's own connection may be the thing that is stuck
+    try{
+      await attempt('readonly', s=>{ s.count(); }, PROBE_MS);
+      if(_stalled.readonly){ _stalled.readonly = false; if(_said) tell('back'); }
+      await attempt('readwrite', s=>{ s.count(); }, PROBE_MS);
+      _stalled.readwrite = false; _probing = false;
+      if(_said){ _said = false; tell('back'); console.info('[blobs] the photo store is answering again.'); }
+      return;
+    }catch(e){}
+    /* said only once a probe has failed too: a hiccup nobody needs to hear about */
+    if(!_said){ _said = true; tell('stalled'); console.info('[blobs] the photo store is not answering; new photos stay on the poster itself.'); }
+    await new Promise(r=>setTimeout(r, PROBE_EVERY_MS));
+  }
 }
 
 function hex(buf){
@@ -95,25 +176,32 @@ function blobToBase64(blob){
 function makeBlobStore({ owner, urlCap }){
   const CAP = urlCap || 40;
 
+  const _recent = new Map();
+
   /* ---- write: one record per distinct image ---- */
   async function putBytes(bytes, type, head){
     const hash = hex(await window.crypto.subtle.digest('SHA-256', bytes));
-    const now = Date.now();
-    await db().tx(STORE, 'readwrite', s=>{
+    const now = Date.now(), blob = new Blob([bytes], { type });
+    head = head || ('data:'+type+';base64');
+    await run('readwrite', s=>{
       const rq = s.get(hash);
       rq.onsuccess = ()=>{
         const have = rq.result;
         if(have && have.blob instanceof Blob){
           /* already stored — claim it and refresh its age; the bytes are the same by definition */
+          if(have.head) head = have.head;
           const owners = Array.isArray(have.owners) ? have.owners.slice() : [];
           if(owners.indexOf(owner)<0) owners.push(owner);
           s.put(Object.assign({}, have, { owners, at: now }));
         } else {
-          s.put({ hash, blob: new Blob([bytes], { type }), head: head || ('data:'+type+';base64'),
+          s.put({ hash, blob, head,
                   size: bytes.byteLength, at: now, created: now, owners: [owner] });
         }
       };
     });
+    /* in memory as well, so a photo just added draws without reading it back */
+    _recent.delete(hash); _recent.set(hash, { hash, blob, head });
+    while(_recent.size > RECENT) _recent.delete(_recent.keys().next().value);
     return REF_PREFIX + hash;
   }
   async function put(blob, head){
@@ -132,16 +220,26 @@ function makeBlobStore({ owner, urlCap }){
   }
 
   /* inline data URL → ref, remembered by the string itself (a doc interned on
-     every save re-hashes nothing it has seen this session) */
+     every save re-hashes nothing it has seen this session).
+     opts.waitMs: answer within this, whatever the store is busy with — with the
+     data URL if the photo isn't in yet. It still goes in, and the next save
+     finds it there. */
   const _adopted = new Map();
-  function adopt(dataUrl){
+  function adopt(dataUrl, opts){
     if(!isInline(dataUrl) || !canHash()) return Promise.resolve(dataUrl);
-    if(_adopted.has(dataUrl)) return _adopted.get(dataUrl);
+    const p = _adopted.get(dataUrl) || (_stalled.readwrite ? Promise.resolve(dataUrl) : adoptNow(dataUrl));
+    if(!(opts && opts.waitMs)) return p;
+    return new Promise(res=>{
+      const t = setTimeout(()=>res(dataUrl), opts.waitMs);
+      p.then(v=>{ clearTimeout(t); res(v); });
+    });
+  }
+  function adoptNow(dataUrl){
     const p = (async ()=>{
       const d = parseDataUrl(dataUrl);
       if(!d) return dataUrl;
       return putBytes(d.bytes, d.type, d.head);
-    })().catch(e=>{ _adopted.delete(dataUrl); console.warn('[blobs] kept a photo inline — the image store refused it', e); return dataUrl; });
+    })().catch(e=>{ _adopted.delete(dataUrl); if(!isStall(e)) console.warn('[blobs] kept a photo inline — the image store refused it', e); return dataUrl; });
     _adopted.set(dataUrl, p);
     while(_adopted.size > 64) _adopted.delete(_adopted.keys().next().value);
     return p;
@@ -150,11 +248,15 @@ function makeBlobStore({ owner, urlCap }){
   /* ---- read ---- */
   async function getRec(ref){
     if(!isRef(ref)) return null;
-    const r = await db().get(STORE, hashOf(ref));
+    const have = _recent.get(hashOf(ref)); if(have) return have;
+    let rq; await run('readonly', s=>{ rq = s.get(hashOf(ref)); });
+    const r = rq.result;
     return (r && r.blob instanceof Blob) ? r : null;
   }
   async function get(ref){ const r = await getRec(ref); return r ? r.blob : null; }
-  async function has(ref){ try{ return !!(await getRec(ref)); }catch(e){ return false; } }
+  /* rejects when the store isn't answering: "no" would send the caller off to
+     fetch a photo that is most likely right here */
+  async function has(ref){ try{ return !!(await getRec(ref)); }catch(e){ if(isStall(e)) throw e; return false; } }
 
   /* ref → objectURL. Small LRU; the evicted URL is revoked. Whatever already
      decoded from it keeps its pixels — revoking only stops NEW loads, and the
@@ -198,43 +300,56 @@ function makeBlobStore({ owner, urlCap }){
      Lets go of this owner's claim on every image NOT in `keep` (a Set of refs
      or hashes) that nothing has stored for minAgeMs, and deletes the records
      nobody claims any more. The caller decides when it is safe (everything
-     that holds refs read cleanly, no other tab open) — see the Studio. */
+     that holds refs read cleanly, no other tab open) — see the Studio.
+     In small steps, each its own short transaction. It was one cursor over the
+     whole store, which needs this page's scripts for every record: a tab left
+     on an open question box ("Load it?") stopped halfway and kept the store
+     from every other tab until somebody answered it (Chrome; 28.12.26). The
+     looking is finished off with commit(), so it needs no script to end; the
+     deleting looks at each record again first, in case a tab has just stored
+     that photo anew. */
   async function gc(keep, opts){
     const minAge = (opts && opts.minAgeMs) || 0;
     const keepH = new Set(); (keep||[]).forEach(r=>{ if(isRef(r)) keepH.add(hashOf(r)); else if(r) keepH.add(r); });
-    const out = await db().tx(STORE, 'readwrite', s=>{
-      const now = Date.now(), res = { deleted:0, released:0, kept:0 };
-      const rq = s.openCursor();
-      rq.onsuccess = ()=>{
-        const c = rq.result; if(!c) return;
-        const v = c.value || {};
-        const owners = Array.isArray(v.owners) ? v.owners : [];
-        const mine = owners.indexOf(owner)>=0;
-        const young = (now - (v.at||0)) < minAge;
-        if(mine && !keepH.has(c.key) && !young){
-          const rest = owners.filter(o=>o!==owner);
-          if(rest.length){ c.update(Object.assign({}, v, { owners: rest })); res.released++; }
-          else { c.delete(); res.deleted++; }
-          _forget(REF_PREFIX + c.key);
-        } else if(mine) res.kept++;
-        c.continue();
-      };
-      return res;
-    });
-    return out;
+    const now = Date.now(), res = { deleted:0, released:0, kept:0 };
+    const ownersOf = (v)=> v && Array.isArray(v.owners) ? v.owners : [];
+    const mine = (v)=> ownersOf(v).indexOf(owner)>=0;
+    const goes = (v)=> mine(v) && !keepH.has(v.hash) && (now - (v.at||0)) >= minAge;
+    const look = async (ask)=>{ let rq; await run('readonly', s=>{ rq = ask(s); if(s.transaction.commit) s.transaction.commit(); }); return rq.result; };
+
+    const keys = await look(s=>s.getAllKeys());
+    const drop = [];
+    for(let i=0;i<keys.length;i+=GC_STEP){
+      const last = Math.min(i+GC_STEP, keys.length)-1;
+      (await look(s=>s.getAll(IDBKeyRange.bound(keys[i], keys[last])))).forEach(v=>{ if(goes(v)) drop.push(v.hash); else if(mine(v)) res.kept++; });
+    }
+    for(let i=0;i<drop.length;i+=GC_STEP){
+      await run('readwrite', s=>{ drop.slice(i, i+GC_STEP).forEach(h=>{
+        const rq = s.get(h);
+        rq.onsuccess = ()=>{
+          const v = rq.result;
+          if(!goes(v)){ if(mine(v)) res.kept++; return; }
+          const rest = ownersOf(v).filter(o=>o!==owner);
+          if(rest.length){ s.put(Object.assign({}, v, { owners: rest })); res.released++; }
+          else { s.delete(h); res.deleted++; }
+          _forget(REF_PREFIX + h);
+        };
+      }); });
+    }
+    return res;
   }
   function _forget(ref){
     const u = _urls.get(ref); if(u){ _urls.delete(ref); try{ URL.revokeObjectURL(u); }catch(e){} }
-    _inline.delete(ref);
+    _inline.delete(ref); _recent.delete(hashOf(ref));
   }
 
   async function stats(){
-    const all = await db().getAll(STORE);
-    const mine = (all||[]).filter(v=>v && Array.isArray(v.owners) && v.owners.indexOf(owner)>=0);
+    let rq; await run('readonly', s=>{ rq = s.getAll(); });
+    const mine = (rq.result||[]).filter(v=>v && Array.isArray(v.owners) && v.owners.indexOf(owner)>=0);
     return { count: mine.length, bytes: mine.reduce((n, v)=>n + (v.size||0), 0) };
   }
 
-  return { owner, adopt, put, putChecked, get, has, url, toDataUrl, gc, stats, open: ()=>db().open() };
+  return { owner, adopt, put, putChecked, get, has, url, toDataUrl, gc, stats, onHealth, stalled: ()=>_stalled.readonly, open: ()=>db().open() };
 }
 
-export { makeBlobStore, isRef, isInline, REF_PREFIX, parseDataUrl };
+export { makeBlobStore, isStall, isRef, isInline, REF_PREFIX, parseDataUrl };

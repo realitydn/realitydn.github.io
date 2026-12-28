@@ -28,6 +28,8 @@
        .tx(stores, mode, fn)        → fn(objectStore | {name: store}) runs
                                       inside one transaction; resolves with
                                       fn's return value once it COMMITS
+       .reset()                     → drop this page's connection; the next
+                                      call opens a fresh one
        .report(kind, message)       → dispatches `errorEvent` (if the Studio
                                       named one) so the chrome can show it
 
@@ -60,22 +62,33 @@ function openDB(schema){
   function open(){
     if(_db) return Promise.resolve(_db);
     if(_opening) return _opening;
-    _opening = new Promise((res, rej)=>{
+    const mine = _opening = new Promise((res, rej)=>{
       let rq;
       try{ rq = indexedDB.open(name, version); }catch(e){ rej(e); return; }
       rq.onupgradeneeded = (ev)=>{ if(upgrade) upgrade(rq.result, ev.oldVersion); };
       rq.onsuccess = ()=>{
-        _db = rq.result;
+        const d = rq.result;
+        /* reset() while this was opening: nobody is waiting for it any more */
+        if(_opening!==mine){ d.close(); rej(new Error('connection dropped')); return; }
+        _db = d;
+        const drop = ()=>{ if(_db===d) _db = null; };
         /* a newer tab wants to upgrade — step aside rather than block it */
-        _db.onversionchange = ()=>{ try{ _db.close(); }catch(e){} _db = null; };
-        res(_db);
+        d.onversionchange = ()=>{ d.close(); drop(); };
+        /* the browser closed it (storage cleared, its storage process restarted):
+           kept, every later call would fail until a reload */
+        d.onclose = drop;
+        res(d);
       };
       rq.onerror   = ()=>rej(rq.error);
       /* an older tab still holds the previous version open — the upgrade waits on it */
       rq.onblocked = ()=>rej(new Error(blockedMessage));
     });
-    _opening.catch(()=>{}).then(()=>{ _opening = null; });
-    return _opening;
+    mine.catch(()=>{}).then(()=>{ if(_opening===mine) _opening = null; });
+    return mine;
+  }
+  function reset(){
+    const d = _db; _db = null; _opening = null;
+    if(d){ try{ d.close(); }catch(e){} }   // lets what it is already doing finish
   }
 
   function objectStore(store, mode){ return _db.transaction(store, mode).objectStore(store); }
@@ -117,7 +130,7 @@ function openDB(schema){
     try{ window.dispatchEvent(new CustomEvent(schema.errorEvent, { detail:{ kind, message } })); }catch(e){}
   }
 
-  return { name, open, get, getAll, getAllKeys, put, putMany, delete: del, tx, report };
+  return { name, open, reset, get, getAll, getAllKeys, put, putMany, delete: del, tx, report };
 }
 
 /* ---- a failed write, in words a person can act on (the topbar badges) ---- */

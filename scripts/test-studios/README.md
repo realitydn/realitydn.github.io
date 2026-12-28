@@ -5,10 +5,10 @@ Phase 0 of `docs/REFACTOR-PLAN.md`. Three suites that pin what the studios do
 
 ```
 npm run test:studios                 # everything (~2½ min)
-npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | exports | auto (comma-separate for more)
+npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | stall | exports | auto (comma-separate for more)
 npm run test:studios -- --grep halftone  # only cases whose name matches
 npm run test:studios:update          # re-render goldens that moved (see below — look first)
-npm run test:studios:ci              # engine + smoke + queue + send + paste, what CI runs
+npm run test:studios:ci              # engine + smoke + queue + send + paste + stall, what CI runs
 ```
 
 Other flags: `-v` prints every case with its match stats; `--loose` uses the
@@ -92,6 +92,19 @@ Poster Studio, Ctrl-V with an image: with the cursor in Poster name, a logo
 selected, no photo, several photos, a dialog open, an export running. Text stays
 the field's, with or without an image beside it, and undo brings the old photo
 back without taking the poster name. No goldens, so it runs in CI.
+
+### stall — `stall.mjs` (~30 s)
+
+Poster Studio when the browser's photo store stops answering. A second page takes
+a write lock on it and never lets go; then an upload, a paste, a drop, a second
+exposure, a template save and a reload all have to finish, the user is told once,
+nothing is exported or sent with a photo missing, and everything goes back to
+normal when the lock is released. Also the photo clean-up: what it removes, and
+that a question box left open can't leave it holding the store. No goldens, so it
+runs in CI. It is the one suite that also runs in Firefox or a browser built on
+it, headless and on a throwaway profile (`lib/firefox.mjs`):
+
+    npm run test:studios -- --only stall --firefox "C:/Program Files/Zen Browser/zen.exe"
 
 ### exports — `exports.mjs` (~2 min, local only)
 

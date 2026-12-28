@@ -76,18 +76,21 @@ function thumbFontCss(node){
    The warm-up goes through the element renderer's own image cache
    (loadCachedImage). This comment used to claim RISO.loadImage was cached; it
    isn't, so every card decoded each photo twice — once here, once again in
-   the press. Now the press finds the decode waiting for it. */
+   the press. Now the press finds the decode waiting for it.
+   → false if a photo wouldn't open: that is no picture to keep. */
 async function settleThumb(doc){
+  let whole = true;
   try{
     const srcs = [];
     (doc.elements||[]).forEach(el=>{ if(el && el.src) srcs.push(el.src); if(el && el.src2) srcs.push(el.src2); });
     const load = loadCachedImage || (window.RISO && window.RISO.loadImage);
     if(srcs.length && load)
-      await Promise.all(srcs.map(s=>load(s).catch(()=>null)));
+      await Promise.all(srcs.map(s=>load(s).catch(()=>{ whole = false; })));
   }catch(e){}
   await new Promise(r=>{ let done=false; const fin=()=>{ if(!done){ done=true; r(); } };
     requestAnimationFrame(()=>requestAnimationFrame(fin)); setTimeout(fin, 400); });
   await new Promise(r=>setTimeout(r, 180));
+  return whole;
 }
 
 /* A template drawn at ~1/12 scale by the SAME element renderer the canvas
@@ -115,7 +118,7 @@ function TplThumb({ doc, w, thumb, onCapture }){
     let alive = true;
     queueThumb(async ()=>{
       if(!alive || !inner.current) return;
-      await settleThumb(doc);
+      if(!await settleThumb(doc)) return;
       const node = inner.current;
       if(!alive || !node) return;
       /* Captured at the tile's own scale (pixelRatio sc*2 over the poster's real

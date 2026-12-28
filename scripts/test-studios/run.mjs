@@ -2,10 +2,11 @@
 // The studio safety net — one entry for every suite.
 //
 //   node scripts/test-studios/run.mjs                 run everything
-//   node scripts/test-studios/run.mjs --only engine   one suite (engine | smoke | queue | send | paste | exports | auto)
+//   node scripts/test-studios/run.mjs --only engine   one suite (engine | smoke | queue | send | paste | stall | exports | auto)
 //   node scripts/test-studios/run.mjs --update        re-render goldens that moved
 //   node scripts/test-studios/run.mjs --grep halftone only cases whose name matches
 //   node scripts/test-studios/run.mjs --record-fonts  fill tests/fixtures/fonts from Google (network)
+//   node scripts/test-studios/run.mjs --only stall --firefox <exe>  that suite in Firefox or Zen
 //   node scripts/test-studios/run.mjs --loose         engine: cross-platform tolerance even here
 //
 // Exit code 0 = all green. On a failure the offending renders land in
@@ -27,6 +28,7 @@ const grep = opt('--grep');
 const filter = grep ? new RegExp(grep, 'i') : null;
 const verbose = flag('--verbose') || flag('-v');
 const loose = flag('--loose');
+const gecko = opt('--firefox');
 
 const SUITES = {
   engine: () => import('./engine.mjs'),
@@ -34,6 +36,7 @@ const SUITES = {
   queue: () => import('./queue.mjs'),
   send: () => import('./send.mjs'),
   paste: () => import('./paste.mjs'),
+  stall: () => import('./stall.mjs'),
   exports: () => import('./exports.mjs'),
   auto: () => import('./auto.mjs'),
 };
@@ -44,17 +47,19 @@ for (const s of pick) if (!SUITES[s]) { console.error(`unknown suite "${s}" — 
 fs.rmSync(OUT, { recursive: true, force: true });
 
 const t0 = Date.now();
-const browser = await launchBrowser();
+const browser = gecko ? await (await import('./lib/firefox.mjs')).launchFirefox(gecko) : await launchBrowser();
+if (gecko) console.log('in ' + await browser.version());
 let failed = 0;
 const summary = [];
 try {
   for (const name of pick) {
     const t = Date.now();
     const mod = await SUITES[name]();
+    if (gecko && !mod.firefox) { console.error(`the ${name} suite only runs in Chrome`); failed++; continue; }
     console.log(`\n── ${name} ${'─'.repeat(60 - name.length)}`);
     let results;
     try {
-      results = await mod.run({ browser, update, filter, recordFonts, verbose, loose });
+      results = await mod.run({ browser, update, filter, recordFonts, verbose, loose, gecko });
     } catch (e) {
       results = [{ name: name + ' (crashed)', status: 'fail', pass: false, note: String((e && e.stack) || e) }];
     }

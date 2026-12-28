@@ -72,7 +72,8 @@ function useLibrary({ docRef, setDoc, setSelectedIds, userTpls, persistTpls, vie
     if(docRef.current.elements.length && !window.confirm('Replace the current sheet with “'+t.name+'”?')) return;
     const snap=JSON.parse(JSON.stringify(t.doc)); snap.elements = apMigrate(snap.elements); snap.elements.forEach(e=>{ e.id=apUid(); });
     const floods = apPastTrim(snap.elements, apDims(snap.size, snap.orient)).length>0;   // same rule as applyTemplate
-    setDoc(d=>({ ...d, size:snap.size, orient:snap.orient, accent:snap.accent, elements:snap.elements, withBleed: floods ? true : d.withBleed })); setSelectedIds([]); view.fit();
+    /* one put aside by print-docs.js is a whole sheet: its name and settings come back too */
+    setDoc(d=>({ ...d, ...snap, withBleed: floods ? true : (snap.withBleed!=null ? snap.withBleed : d.withBleed) })); setSelectedIds([]); view.fit();
   }
   function delUserTpl(id){ persistTpls(userTpls.filter(x=>x.id!==id)); }
 

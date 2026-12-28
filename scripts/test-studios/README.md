@@ -5,10 +5,10 @@ Phase 0 of `docs/REFACTOR-PLAN.md`. Three suites that pin what the studios do
 
 ```
 npm run test:studios                 # everything (~2½ min)
-npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | stall | exports | auto (comma-separate for more)
+npm run test:studios -- --only engine    # one suite: engine | smoke | queue | send | paste | stall | stall-print | exports | auto (comma-separate for more)
 npm run test:studios -- --grep halftone  # only cases whose name matches
 npm run test:studios:update          # re-render goldens that moved (see below — look first)
-npm run test:studios:ci              # engine + smoke + queue + send + paste + stall, what CI runs
+npm run test:studios:ci              # engine + smoke + queue + send + paste + stall + stall-print, what CI runs
 ```
 
 Other flags: `-v` prints every case with its match stats; `--loose` uses the
@@ -105,6 +105,15 @@ runs in CI. It is the one suite that also runs in Firefox or a browser built on
 it, headless and on a throwaway profile (`lib/firefox.mjs`):
 
     npm run test:studios -- --only stall --firefox "C:/Program Files/Zen Browser/zen.exe"
+
+### stall-print — `stall-print.mjs` (~30 s)
+
+The same for Print Studio, whose sheet, templates and photos share one database:
+storage stuck at the start, while a photo goes in and while the sheet saves, then
+back, now or on a later load. Checks that the stored sheet, the stored templates
+and the work done meanwhile all survive, that no PDF is made while a photo can't
+be opened, and the ordinary upload, paste and drop. Runs in Chrome (CI), Firefox
+and Zen (`--firefox`, as above; in Firefox split it with `--grep`, it is slower).
 
 ### exports — `exports.mjs` (~2 min, local only)
 

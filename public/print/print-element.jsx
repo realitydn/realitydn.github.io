@@ -178,10 +178,14 @@ function TextBlock({ el, textCol, justify, hidden, accentHex, plateHex }){
 
 /* raster photo + riso effects — the only non-vector element. Renders the RISO
    engine to a <canvas> (mirrors Poster Studio's PhotoEl). Pixels resolve from
-   PrintImg (in-memory cache → IndexedDB). No image yet → dashed prompt. */
+   PrintImg (in-memory cache → IndexedDB). No image yet → dashed prompt; one
+   that couldn't be opened, or isn't there, says so in its frame, and one that
+   couldn't be opened is drawn when storage answers again. */
 function ImageEl({ el, docAccent, lift }){
   const ref = React.useRef(null);
   const [, bump] = React.useState(0);
+  const [bad, setBad] = React.useState(null);     // { id, say }
+  React.useEffect(()=>PrintImg.onHealth(w=>{ if(w==='back') bump(v=>v+1); }), []);
   React.useEffect(()=>{
     const cv=ref.current; if(!cv) return; let alive=true;
     const W=Math.min(Math.max(8,Math.round(el.w)),900), H=Math.max(1,Math.round(W*(el.h/Math.max(1,el.w))));
@@ -193,13 +197,16 @@ function ImageEl({ el, docAccent, lift }){
       window.RISO.render(cv, el.treatment||'none', opts); };
     const cached=PrintImg.peek(el.imgId);
     if(cached) draw(cached);
-    else PrintImg.load(el.imgId).then(im=>{ if(im&&alive){ draw(im); bump(v=>v+1); } }).catch(()=>{});
+    else { const id=el.imgId, tell=(say)=>{ if(alive) setBad(b=> b && b.id===id && b.say===say ? b : { id, say }); };
+      PrintImg.load(id).then(im=>{ if(!im) tell('This photo is missing. Upload it again.'); else if(alive){ draw(im); setBad(null); bump(v=>v+1); } },
+        ()=>tell('This photo didn’t load')); }
     return ()=>{ alive=false; };
   });
   const frame = el.frame ? `${el.frameW||3}px solid ${PE_INK.rgb}` : 'none';
   return (
     <div style={{ position:'relative', width:'100%', height:'100%', overflow:'hidden', background:PE_WHITE.rgb, boxShadow:lift, border:frame, boxSizing:'border-box' }}>
       <canvas ref={ref} style={{ position:'absolute', inset:0, width:'100%', height:'100%', display:'block' }} />
+      {bad && bad.id===el.imgId && !PrintImg.peek(el.imgId) && <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'flex-start', justifyContent:'center', textAlign:'center', padding:10, color:PE_INK.rgb, fontFamily:FAM_CSS.grot, fontSize:13, lineHeight:1.3, border:'1.5px dashed #b9b1a0', boxSizing:'border-box' }}>{bad.say}</div>}
       {!el.imgId && <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:4, color:'#b9b1a0', fontFamily:FAM_CSS.mont, fontWeight:700, fontSize:11, letterSpacing:EM(TRACK.label), textTransform:'uppercase', border:'1.5px dashed #d9d2c2', boxSizing:'border-box' }}>
         <div style={{ fontSize:22, lineHeight:1 }}>⬆</div>Upload an image
       </div>}

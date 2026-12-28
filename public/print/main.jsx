@@ -24,6 +24,7 @@
      test hooks — below
    ============================================================ */
 import './print-store.js';
+import './print-docs.js';
 import '../studio-shared/print-icons.js';
 import '../studio-shared/studio-ui.jsx';
 import './print-paper.js';

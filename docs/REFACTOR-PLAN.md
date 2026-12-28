@@ -260,8 +260,12 @@ drop it — the same never-destructive pattern RStore's first migration used.
   store counts as stalled: `adopt` answers with the data URL, reads reject with an error `isStall`
   knows, and a probe on a fresh connection puts it right when it gets through. `has` rejects too:
   "can't say" is not "isn't there". A photo that can't be opened says so in its frame, and nothing is
-  exported, sent or pushed to the cloud without it. Print Studio keeps its photos in its own store
-  (`print-store.js`) and does NOT have this yet.
+  exported, sent or pushed to the cloud without it. The limit and the probe are
+  `studio-shared/store-guard.js`, which Print uses too: a photo there waits in memory and goes in
+  by itself; the sheet and templates go to a per-tab localStorage journal (`print-docs.js`) and are
+  merged back in one transaction (`print-held.js`), a sheet that isn't the one the journal follows
+  on from going to My templates first. Firefox and Zen let one write into a database at a time, so
+  there a lock on Print's photos stops the sheet saving as well.
 - **Poster's library moved, v1 left alone:** `reality-studio` v1 (the old build's) is only ever
   READ; this build writes `reality-studio-v2` v1 (same stores, keys and shapes — `doc:working`,
   `bin:`, `thumb:` — photos as references). `RStore.migrate()` runs every load: the first run copies

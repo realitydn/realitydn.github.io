@@ -3,16 +3,14 @@
    ------------------------------------------------------------
    Window-level keys (undo / redo through history.js historyKey,
    select all, duplicate, delete, nudge, Esc) — ignored while typing
-   in a field — and pasted images: onto the selected photo frame, or
-   as a new image part centred on the sheet.
+   in a field — and pasted images, wherever the cursor is: onto the
+   selected photo frame, or as a new image part centred on the sheet.
    (Split out of print-app.jsx, Phase 3.)
    ============================================================ */
 import { historyKey } from '../studio-shared/history.js';
-import { processImageFile, imageFromClipboard } from '../studio-shared/image-intake.jsx';
+import { processImageFile, imageFromClipboard, isTextField } from '../studio-shared/image-intake.jsx';
 import { uid as apUid } from '../studio-shared/util.js';
-import { PrintImg } from './print-store.js';
-import { sizeDims as apDims } from './print-paper.js';
-import { DEFAULTS as AP_DEF, makeElement as apMake } from './print-data.jsx';
+import { placePhoto } from './place-photo.js';
 
 /* ---- keyboard: delete, undo/redo, duplicate, select-all, nudge, esc ---- */
 function useKeys({ docRef, selIdsRef, setDoc, setSelectedIds, undo, redo }){
@@ -52,23 +50,28 @@ function useKeys({ docRef, selIdsRef, setDoc, setSelectedIds, undo, redo }){
   }, [undo, redo]);
 }
 
-/* ---- pasted images ---- */
-function usePaste({ docRef, selIdsRef, setDoc, setSelectedIds, updateEl }){
+/* ---- pasted images ----
+   Taken wherever the cursor is: with it still in File name, a paste used to do
+   nothing, without a word. A text field keeps its own paste whenever the
+   clipboard has text in it. The same rules as Poster (studio/hooks/useKeys.js). */
+function usePaste({ docRef, selIdsRef, setDoc, setSelectedIds, updateEl, say }){
   React.useEffect(()=>{
     function onPaste(e){
-      const file = imageFromClipboard(e.clipboardData); if(!file) return;
-      const ae=document.activeElement; if(ae && (ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.isContentEditable)) return;
+      if(document.querySelector('.ps-palwrap')) return;   // a dialog is open
+      const cd=e.clipboardData, ae=document.activeElement;
+      if(!cd || (isTextField(ae) && cd.getData('text/plain'))) return;
+      const file=imageFromClipboard(cd);
+      if(!file){
+        if(cd.files && cd.files.length){ e.preventDefault(); say('That isn’t an image. JPEG, PNG and WebP work.'); }
+        return;
+      }
       e.preventDefault();
-      processImageFile(file, ({data,w,h})=>{
-        if(!PrintImg) return;
-        PrintImg.add(data,w,h).then(id=>{
-          const cur=docRef.current, ids=selIdsRef.current, selEl=cur.elements.find(x=>x.id===ids[ids.length-1]);
-          if(selEl && selEl.type==='image'){ updateEl(selEl.id, { imgId:id, h: selEl.imgId?selEl.h:Math.max(20,Math.round(selEl.w*h/w)) }); return; }
-          const dd=apDims(cur.size,cur.orient), elw=Math.min(AP_DEF.image.w, Math.round(dd.wpt-40)), elh=Math.max(20,Math.round(elw*h/w));
-          const ne=apMake('image', Math.round((dd.wpt-elw)/2), 60); ne.w=elw; ne.h=elh; ne.imgId=id;
-          setDoc(x=>({ ...x, elements:[...x.elements, ne] })); setSelectedIds([ne.id]);
-        });
-      });
+      const ids=selIdsRef.current, target=docRef.current.elements.find(x=>x.id===ids[ids.length-1] && x.type==='image');
+      /* out of the field, so Ctrl-Z is the sheet's own undo; leaving it commits
+         what was typed there, which waits to be filed as an undo step of its own */
+      let ready=null;
+      if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ ae.blur(); ready=new Promise(r=>setTimeout(r, 400)); }
+      processImageFile(file, (pic)=>placePhoto(pic, { target, ready, docRef, setDoc, setSelectedIds, updateEl }));
     }
     window.addEventListener('paste', onPaste); return ()=>window.removeEventListener('paste', onPaste);
   }, []);

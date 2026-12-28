@@ -52,7 +52,8 @@ function dataURLtoBytes(u){ const b=atob((u.split(',')[1])||''); const a=new Uin
 async function rasterizeImage(pdf, el, accentName, report){
   if(typeof document==='undefined' || !window.RISO) return null;
   let img=null;
-  if(el.imgId && PrintImg){ img = PrintImg.peek(el.imgId) || await PrintImg.load(el.imgId).catch(()=>null); }
+  /* a photo that couldn't be read stops the PDF (print-imposition.js): only one that isn't there may print blank */
+  if(el.imgId && PrintImg){ img = PrintImg.peek(el.imgId) || await PrintImg.load(el.imgId).catch(e=>{ throw Object.assign(new Error('a photo hasn’t loaded'), { photoUnread:true, cause:e }); }); }
   const longMM=Math.max(el.w,el.h)/PT_PER_MM;
   const dpi = longMM<=210 ? 300 : longMM<=420 ? 200 : 150;
   let pxW=Math.round(el.w/72*dpi), pxH=Math.round(el.h/72*dpi);

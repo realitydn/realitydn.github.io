@@ -93,7 +93,7 @@ function elStrings(el){
 
 /* THE PREFLIGHT. Non-blocking: a list of what will go wrong on press, each
    naming the part so a click can select it. ctx carries what only the app can
-   know — { images: id → {w,h} | null (null = gone from storage),
+   know — { images: id → {w,h} | null (null = gone from storage) | 'unread' (couldn't be opened),
             hasGlyph(fam, weight, codePoint) → bool | null (null = not yet known) }.
    level 'err' = the PDF will be visibly wrong; 'warn' = worth a look. */
 const SAFE_MM = 3;
@@ -111,6 +111,8 @@ function preflight(doc, dims, ctx){
       out.push({ level:'warn', kind:'edge', ids:[el.id], text:name+' stops exactly on the trim — run it 12pt past the edge (and export with bleed) or the cut shows a white sliver.' });
     if(el.type==='image'){
       if(!el.imgId) out.push({ level:'err', kind:'img', ids:[el.id], text:'Image frame is empty — it prints as a white box.' });
+      else if(ctx.images && ctx.images[el.imgId]==='unread')
+        out.push({ level:'err', kind:'img', ids:[el.id], text:'This photo hasn’t loaded. No PDF can be made until it does.' });
       else if(ctx.images && ctx.images[el.imgId]===null)
         out.push({ level:'err', kind:'img', ids:[el.id], text:'Image is missing from storage — it prints as a white box. Re-upload it.' });
       else if(ctx.images && ctx.images[el.imgId]){

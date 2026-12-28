@@ -3,15 +3,11 @@
    The keyboard, and Ctrl/⌘-V with an image.
    ============================================================ */
 import { historyKey } from '../../studio-shared/history.js';
-import { imageFromClipboard } from '../../studio-shared/image-intake.jsx';
+import { imageFromClipboard, isTextField } from '../../studio-shared/image-intake.jsx';
 import { takePhoto } from '../photos.js';
 import { newPhoto } from '../place-photo.js';
 import { FORMATS as AP_FMT, STEP, uid } from '../studio-data.jsx';
 import { NUDGE } from '../doc.js';
-
-/* A field that takes typed text (a slider or a checkbox has focus too, but has no use for a paste). */
-const NOT_TEXT = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
-const isTextField = n => !!n && (n.isContentEditable || n.tagName==='TEXTAREA' || (n.tagName==='INPUT' && !NOT_TEXT.test(n.type)));
 
 function useKeys({ undo, redo, say, docRef, setDoc, setSelectedIds, selIdsRef, selRef, updateElRef, resolvedRef, actionsRef, exportingRef }){
   /* Keyboard. Nothing here fires while you're typing in an inspector field

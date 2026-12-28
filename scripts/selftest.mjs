@@ -1294,6 +1294,38 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   check('fix 12: the card is put back where the old height held it', /const was = secs\[i\]\.getBoundingClientRect\(\)\.top;[\s\S]{0,120}st\.measure\(\);\s*st\.read\(\);\s*const by = st\.top\[i\] - was;/.test(stage));
 }
 
+// ── Print Studio: work kept while storage was stuck, put back (print-held.js), 28.12.26 ──
+{
+  const { reconcile, sig } = await import('../public/print/print-held.js');
+  const D = (t, n = 1) => ({ title: t, size: 'a5', orient: 'portrait', accent: 'pink', withBleed: true, elements: Array.from({ length: n }, (_, i) => ({ id: 'e' + i, text: t })) });
+  const T = (id, t) => ({ id, name: t, savedAt: 1, doc: D(t) });
+  const H = (doc, base, more) => Object.assign({ at: 1, doc, base: base.map(sig), tpls: null, tplBase: [] }, more);
+  const day = +new Date(2026, 11, 28);
+  let r = reconcile({ doc: D('A'), tpls: [T('1', 'one')] }, [H(D('B'), [D('A')])], null, day);
+  check('held: follows on from the stored sheet → replaces it, nothing put aside', r.doc.title === 'B' && r.tpls.length === 1 && !r.kept.length);
+  r = reconcile({ doc: D('A'), tpls: [T('1', 'one')] }, [H(D('B'), [])], null, day);
+  check('held: never saw the stored sheet → that one goes to My templates, whole', r.doc.title === 'B' && r.tpls.length === 2 && sig(r.tpls[0].doc) === sig(D('A')) && r.kept[0] === 'A · 28.12.26');
+  r = reconcile({ doc: D('B'), tpls: null }, [H(D('B'), [D('A')])], null, day);
+  check('held: already in → no change', r.doc.title === 'B' && r.tpls === null && !r.kept.length);
+  r = reconcile({ doc: null, tpls: null }, [], { doc: D('L'), tpls: [T('1', 'one')] }, day);
+  check('held: the old localStorage copies move in when nothing is stored', r.doc.title === 'L' && r.tpls.length === 1);
+  r = reconcile({ doc: D('A'), tpls: [T('1', 'one'), T('2', 'two'), T('3', 'theirs')] }, [H(null, [], { tpls: [T('1', 'one'), T('9', 'new')], tplBase: ['1', '2'] })], null, day);
+  check('held: templates merge by id; deleted here stays deleted, unseen stays', r.tpls.map((t) => t.name).join() === 'one,new,theirs');
+  r = reconcile({ doc: null, tpls: [T('1', 'theirs')] }, [H(null, [], { tpls: [T('1', 'mine')] })], null, day);
+  check('held: two templates under one id both stay', r.tpls.map((t) => t.name).join() === 'mine,theirs' && r.tpls[0].id !== r.tpls[1].id);
+  // whatever is stored and held, in any order: every sheet nobody carried on from is still somewhere
+  let seed = 7, lost = 0; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  for (let i = 0; i < 4000; i++) {
+    const docs = Array.from({ length: 5 }, (_, k) => D('S' + k)), stored = rnd(4) ? docs[rnd(5)] : null, legacy = rnd(3) ? null : { doc: docs[rnd(5)], tpls: null };
+    const helds = Array.from({ length: rnd(4) }, () => H(docs[rnd(5)], rnd(2) ? [docs[rnd(5)]] : [], { at: rnd(9) }));
+    const out = reconcile({ doc: stored, tpls: rnd(2) ? [T('x', 'X')] : null }, helds, legacy, day);
+    const have = [out.doc].concat((out.tpls || []).map((t) => t.doc)).filter(Boolean).map((d) => d.title);
+    const followed = helds.flatMap((h) => h.base);
+    [stored, legacy && legacy.doc, ...helds.map((h) => h.doc)].filter(Boolean).forEach((d) => { if (!have.includes(d.title) && !followed.includes(sig(d))) lost++; });
+  }
+  check('held: 4000 mixes of stored, held and old copies lose nothing', lost === 0);
+}
+
 // ── summary ──────────────────────────────────────────────────────────────────
 if (failures.length) {
   console.error(`\nselftest: ${failures.length} FAILED, ${passed} passed`);

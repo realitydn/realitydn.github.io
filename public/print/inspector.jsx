@@ -142,7 +142,6 @@ function Inspector({ el, doc, dims, update, dup, del, layer, clearAll, setDoc, s
 
   const isText = ['headline','body','kicker','bignum','numeral'].indexOf(el.type)>=0;
   const onPickImage = (file)=> processImageFile(file, ({data,w,h})=>{
-    if(!PrintImg) return;
     PrintImg.add(data, w, h).then(id=>{
       const patch={ imgId:id };
       if(!el.imgId && w && h) patch.h = Math.max(20, Math.round(el.w * h/w));

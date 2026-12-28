@@ -614,6 +614,9 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     t = mk({ getBlob: async () => null });
     r = await S.syncPhotosUp([R(H2)], t.deps);
     check('photos up: a photo this disk lacks is not invented (the ref goes up, as before)', r.ok && r.lost === 1 && t.calls.upload.length === 0);
+    t = mk({ getBlob: async () => { throw Object.assign(new Error('x'), { name: 'PhotoStoreStalled' }); } });
+    r = await S.syncPhotosUp([R(H2)], t.deps);
+    check('photos up: a photo this disk has but can\'t open → not sent as lost', !r.ok && r.why === 'storage' && !t.deps.known.has(H2));
     check('photos up: no refs → nothing asked', (await S.syncPhotosUp(['data:x'], mk().deps)).ok);
     t = mk({ check: async () => { throw new Error('x'); } });
     check('photos up: never throws', (await S.syncPhotosUp([R(H2)], t.deps)).ok === false);

@@ -133,7 +133,7 @@ async function bootDoc(){
   /* the localStorage copy is an old build's (inline photos) or this one's
      fallback (references) — either way it comes in referenced */
   let legacyIn = legacy;
-  try{ legacyIn = await internDoc(legacy); }catch(e){}
+  try{ legacyIn = await internDoc(legacy, { waitMs:1000 }); }catch(e){}
   const d = normalizeDoc(legacyIn);
   if(d){
     bootState.at = legacyAt;

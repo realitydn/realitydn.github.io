@@ -240,6 +240,8 @@ const PHOTO_ABSENT_MS = 10 * 60000;
    with its ref anyway, as the old way did (nothing better exists to send).
    → { ok:true, uploaded, lost }  — send the doc with refs
    | { ok:false, why, status, absent? } — send it the old way, inline
+     (why 'storage': the photo is here but this browser won't hand it over
+     right now — send nothing, or the doc would arrive without it)
    deps: { known, check(hashes) → RCloud.checkPhotos, getBlob(ref),
            upload(hash, blob) → RCloud.putPhoto }. Never throws. */
 async function syncPhotosUp(refs, deps){
@@ -257,7 +259,8 @@ async function syncPhotosUp(refs, deps){
     for(const h of ask){
       if(!missing.has(h)) continue;
       let blob = null;
-      try{ blob = await deps.getBlob('ref:sha256:'+h); }catch(e){ blob = null; }
+      try{ blob = await deps.getBlob('ref:sha256:'+h); }
+      catch(e){ if(e && e.name==='PhotoStoreStalled') return { ok:false, why:'storage', status:0 }; blob = null; }
       if(!blob){ lost++; continue; }
       const r = await deps.upload(h, blob);
       if(!r || !r.ok) return { ok:false, why:'upload', status: (r && r.status) || 0, absent: !!(r && r.absent) };
@@ -313,7 +316,8 @@ function listNames(arr){
   return n.length<=3 ? n.join(', ') : n.slice(0,3).join(', ')+' and '+(n.length-3)+' more';
 }
 const WHY_TEXT = { timeout:'it timed out', offline:'no connection', signedOut:'the hub refused the sign-in', server:'hub error',
-                   unreadable:'the cloud copy couldn’t be read', photos:'its photos couldn’t be fetched' };
+                   unreadable:'the cloud copy couldn’t be read', photos:'its photos couldn’t be fetched',
+                   storage:'its photos couldn’t be opened' };
 const whyList = (arr)=> Array.from(new Set(arr.map(f=>WHY_TEXT[f.why]||f.why))).join(', ');
 /* issues.pullFailed: templates the last pull wanted and couldn't bring down
    (cloudPull used to skip those in silence — the other machine's edit just

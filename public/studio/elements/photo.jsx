@@ -131,12 +131,23 @@ function risoSig(el){ let s=''; for(let i=0;i<OPT_KEYS.length;i++) s += '|'+el[O
 /* The decoded sources a photo element prints from, out of the same cache the
    poster uses — so the Inspector's treatment thumbnails and the photo on the
    canvas are never two different decodes of the same file. Resolves
-   [main, second]; a logo with no file resolves [null, …] and stays blank. */
+   [main, second, out]; a logo with no file resolves [null, …] and stays blank.
+   `out` says which image couldn't be opened ('src' | 'src2' | null). It used to
+   print the sample picture instead, which looks like a poster that is fine. */
 function photoSources(el){
-  const p1 = el.src ? loadCachedImage(el.src).catch(()=>getSample(el.sample))
+  let out = null;
+  const p1 = el.src ? loadCachedImage(el.src).catch(()=>{ out = 'src'; return null; })
                     : Promise.resolve(el.type==='logo'? null : getSample(el.sample));
-  const p2 = el.src2 ? loadCachedImage(el.src2).catch(()=>null) : Promise.resolve(null);
-  return Promise.all([p1,p2]);
+  const p2 = el.src2 ? loadCachedImage(el.src2).catch(()=>{ out = out || 'src2'; return null; }) : Promise.resolve(null);
+  return Promise.all([p1,p2]).then(([a,b])=>[a,b,out]);
+}
+/* Does every picture these elements show open? Asked before anything is
+   exported or sent. */
+async function photosOpen(els){
+  const srcs = new Set();
+  (els||[]).forEach(el=>{ if(el && !el.hidden && (el.type==='photo' || el.type==='logo')) [el.src, el.src2].forEach(s=>{ if(s) srcs.add(s); }); });
+  const got = await Promise.all(Array.from(srcs).map(s=>loadCachedImage(s).then(()=>true, ()=>false)));
+  return got.every(Boolean);
 }
 
 /* Put an element's press onto `cv` at whatever size the caller sized it.
@@ -177,6 +188,11 @@ function drawPhotoPress(cv, el, inkKey, theme, src, src2, patch){
 function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
   const ref = React.useRef(null);
   const bleedRef = React.useRef(null);
+  /* an image that wouldn't open says so in the frame, and is tried again when
+     the photo store comes back */
+  const [out, setOut] = React.useState(null);
+  const [again, setAgain] = React.useState(0);
+  React.useEffect(()=> out ? Photos.onHealth(w=>{ if(w==='back') setAgain(n=>n+1); }) : undefined, [out]);
 
   /* main riso canvas — the kept, in-frame region (clipped).
      While editing, the render is capped at 900px wide for responsiveness; the
@@ -195,7 +211,8 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
     const W = Math.max(1, exporting ? Math.min(Math.round(el.w)*xr, xr>2?3840:2400) : Math.min(Math.round(el.w),900));
     const H=Math.max(1,Math.round(W*(el.h/el.w)));
     cv.width=W; cv.height=H;
-    photoSources(el).then(([s1,s2])=>{ if(!alive) return;
+    photoSources(el).then(([s1,s2,bad])=>{ if(!alive) return;
+      setOut(bad);
       if(!s1){ cv.getContext('2d').clearRect(0,0,cv.width,cv.height); return; }   // empty logo stays transparent
       drawPhotoPress(cv, el, inkKey, theme, s1, s2, inkDensity!=null ? { inkDensity } : undefined); });
     return ()=>{ alive=false; };
@@ -209,7 +226,7 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
      URLs, and hashing those each render would just move the cost. */
   }, [el.w, el.h, el.type, el.src, el.src2, el.sample, el.treatment, el.ink2, el.paperFill,
       el.imgScale, el.imgX, el.imgY, el.imgRot, el.img2Scale, el.img2X, el.img2Y, el.img2Rot,
-      inkKey, inkDensity, theme, exporting, risoSig(el),
+      inkKey, inkDensity, theme, exporting, again, risoSig(el),
       /* a move snapped to the poster grid depends on where the box sits */
       el.composeSnap && el.compose && el.compose!=='none' ? el.x+','+el.y : '']);
 
@@ -235,13 +252,13 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
       cx.restore();
     };
     if(el.src){ const c=imgCacheGet(el.src); if(c) drawSrc(c);
-      else loadCachedImage(el.src).then(drawSrc).catch(()=>drawSrc(getSample(el.sample))); }
+      else loadCachedImage(el.src).then(drawSrc).catch(()=>{}); }
     else drawSrc(getSample(el.sample));
     return ()=>{ alive=false; };
   /* Same story as the press above: undeclared deps meant this redrew on every
      render, i.e. every frame of dragging the very photo it belongs to. It only
      depends on the crop, not the position. */
-  }, [selected, el.src, el.sample, el.w, el.h, el.imgScale, el.imgX, el.imgY, el.imgRot]);
+  }, [selected, again, el.src, el.sample, el.w, el.h, el.imgScale, el.imgX, el.imgY, el.imgRot]);
 
   const t=seTheme(theme);
   const off=`${-(BLEED_K-1)/2*100}%`, span=`${BLEED_K*100}%`;
@@ -269,6 +286,11 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
         : (el.frame? `0 10px 2px ${t.shadow(theme==='night'?0.2:0.16)}` : (lsh && !el.transparent ? lsh.css : 'none')), boxSizing:'border-box' }}>
       <canvas ref={ref} style={{ position:'absolute', inset:0, width:'100%', height:'100%', display:'block' }} />
     </div>
+    {out && <div style={{ position:'absolute', left:0, right:0, bottom:0, top: out==='src' ? 0 : 'auto', zIndex:3, pointerEvents:'none',
+      /* at the top: a headline usually sits over the middle */
+      display:'flex', alignItems:'flex-start', justifyContent:'center', textAlign:'center', boxSizing:'border-box', padding:12,
+      background:t.bg, color:t.fg, border:'3px dashed '+t.fg, fontFamily:'"Space Grotesk",system-ui,sans-serif', fontWeight:500, lineHeight:1.25,
+      fontSize:Math.max(16, Math.min(40, Math.round(el.w*0.07))) }}>{out==='src' ? 'This photo didn’t load' : 'The second photo didn’t load'}</div>}
     {maskClip && el.frame && <svg viewBox={`0 0 ${el.w} ${el.h}`} preserveAspectRatio="none" aria-hidden="true"
       style={{ position:'absolute', inset:0, width:'100%', height:'100%', zIndex:2, pointerEvents:'none', display:'block' }}>
       {maskPath
@@ -279,6 +301,6 @@ function PhotoEl({ el, theme, inkKey, inkDensity, selected, exporting }){
 }
 
 export {
-  imgCacheGet, loadCachedImage, getSample, BLEED_K, OPT_KEYS, SE_DAY_INK, posterDayOf, risoSig, photoSources,
+  imgCacheGet, loadCachedImage, getSample, BLEED_K, OPT_KEYS, SE_DAY_INK, posterDayOf, risoSig, photoSources, photosOpen,
   drawPhotoPress, photoOpts, PhotoEl,
 };

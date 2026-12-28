@@ -47,8 +47,9 @@ async function mapPhotos(doc, fn){
   return changed ? Object.assign({}, doc, { elements: els }) : doc;
 }
 
-/* inline photos → references. Never throws; a photo the store refuses stays inline. */
-function internDoc(doc){ return mapPhotos(doc, v=> isInline(v) ? Photos.adopt(v) : v); }
+/* inline photos → references. Never throws; a photo the store refuses, or
+   doesn't answer about, stays inline. opts.waitMs: don't wait longer than that. */
+function internDoc(doc, opts){ return mapPhotos(doc, v=> isInline(v) ? Photos.adopt(v, opts) : v); }
 async function internTpl(t){
   if(!t || !t.doc) return t;
   const d = await internDoc(t.doc);
@@ -76,9 +77,11 @@ function refsOf(doc, into){
 }
 
 /* An intake result ({ data, w, h } from processImageFile) with its data URL
-   stored and swapped for a reference. */
+   stored and swapped for a reference — or left as it is, if the store is slow
+   to take it: a photo someone just added shows up either way. */
+const TAKE_MS = 3500;
 function adoptResult(r){
-  return Photos.adopt(r.data).then(src=>Object.assign({}, r, { data: src }));
+  return Photos.adopt(r.data, { waitMs: TAKE_MS }).then(src=>Object.assign({}, r, { data: src }));
 }
 /* processImageFile, landing as a reference: every way a photo comes in
    (upload, paste, drop) goes through here. */

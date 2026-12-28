@@ -4,7 +4,8 @@
    ============================================================ */
 import { RCloud } from '../../studio-shared/cloud.js';
 import { slugify } from '../../studio-shared/util.js';
-import { FORMATS as AP_FMT, OUTPUT_FORMATS as AP_OUT } from '../studio-data.jsx';
+import { FORMATS as AP_FMT, OUTPUT_FORMATS as AP_OUT, resolveElements as apResolve } from '../studio-data.jsx';
+import { photosOpen } from '../elements/photo.jsx';
 import { storyStem } from '../doc.js';
 import { queueKey, fetchFeedRetry, seriesDates, leftOutDates, nameDates } from '../feed.js';
 function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQuiet, queueFeed, setQueueSent, cloudSignIn, say }){
@@ -38,6 +39,14 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
     await new Promise(r=>setTimeout(r, floorMs));
   }
 
+  /* Nothing leaves with a photo missing from it. True = stop, and it has said so. */
+  async function photoMissing(fmts, done){
+    if(await photosOpen([].concat(...fmts.map(f=>apResolve(docRef.current, f))))) return false;
+    setExporting(false); setExportMsg('');
+    window.alert('A photo on this poster hasn’t loaded, so nothing was '+done+'. Try again once it shows, or replace it.');
+    return true;
+  }
+
   async function doExport(titleArg){
     if(exporting || !window.htmlToImage) return;
     const kind = doc.exportFormat || 'png';
@@ -51,6 +60,7 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
     const printDef = (AP_FMT[doc.activeFormat]||{}).print;
     const printRatio = printDef ? Math.round(printDef.wmm/25.4*printDef.dpi) / AP_FMT[doc.activeFormat].w : 0;
     setSelectedIds([]); setExporting(printRatio || true); setExportMsg('Rendering…');
+    if(await photoMissing(doc.activeFormat==='master' ? AP_OUT : [viewFormat], 'saved')) return;
     const bg = doc.theme==='night' ? '#0a0703' : '#fffbf1';
     const capture = (f, type, ratio)=>{
       const node=canvasRef.current;
@@ -190,6 +200,8 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
      landed carried forward so the report and the queue judge the whole set. */
   async function exportToEvent(eventId, scope, include, retry){
     if(exporting || !window.htmlToImage || !RCloud) return;
+    setExporting(true);
+    if(await photoMissing(EVENT_SLOTS.map(m=>m.fmt), 'sent')) return;
     /* grab the picker's feed rows before closing it — the post-send message needs
        to know whether the target belongs to a series, and the fan-out fallback
        needs the sibling dates */

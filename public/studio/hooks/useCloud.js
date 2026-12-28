@@ -149,7 +149,9 @@ function useCloud({ session, doc, docRef, setDoc, setSelectedIds, setUserTpls, f
         const d = stampEngine(docRef.current), at = gate.at || Date.now();
         /* photos by hash first (once each), then a draft holding refs — or, if
            the hub can't take photos, the old inline draft (RStore.docForCloud) */
-        const sd = RStore && RStore.docForCloud ? (await RStore.docForCloud(d)).doc
+        const out = RStore && RStore.docForCloud ? await RStore.docForCloud(d) : null;
+        if(out && out.mode==='held'){ setDraftIssue({ why:'storage', status:0 }); return; }   // finally marks it unsent
+        const sd = out ? out.doc
           : RStore && RStore.slimDocForCloud ? await RStore.slimDocForCloud(d) : d;
         const r = await RCloud.putDoc('poster','working', d.title||'', Object.assign({}, sd, { savedAt: at }), at, { detail:true });
         const f = classifyPush(r); ok = !f; setDraftIssue(f);

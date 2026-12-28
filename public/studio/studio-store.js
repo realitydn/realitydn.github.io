@@ -48,6 +48,7 @@
    Phase 5.
    ============================================================ */
 import { openDB } from '../studio-shared/store.js';
+import { isStall } from '../studio-shared/blobs.js';
 import { Photos, isRef, internDoc, internTpl, inlineDoc, refsOf } from './photos.js';
 import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPush,
          PHOTO_ABSENT_MS, syncPhotosUp, fetchPhotosDown, takeCopy } from './cloud-sync.js';
@@ -104,7 +105,7 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
   function slimSrc(src){
     if(isRef(src)){
       if(_slim.has(src)) return _slim.get(src);
-      const p = Photos.toDataUrl(src).then(slimInline, ()=>src);
+      const p = Photos.toDataUrl(src).then(slimInline, ()=>{ _slim.delete(src); return src; });   // ask again next time
       _slim.set(src, p);
       if(_slim.size > 32) _slim.delete(_slim.keys().next().value);
       return p;
@@ -177,8 +178,16 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
     photoChain = p.then(()=>{}, ()=>{});
     return p;
   }
-  /* → { doc, mode:'refs'|'inline', why? } — what to send for `doc`. Never throws. */
+  /* → { doc, mode:'refs'|'inline'|'held', why? } — what to send for `doc`.
+     'held' (doc null): this browser isn't opening its photos right now, so the
+     hub would get a poster with holes in it. Send nothing; try again later.
+     Never throws. */
   async function docForCloud(doc){
+    const out = await docForCloudNow(doc);
+    return out.why==='storage' || (out.mode==='inline' && Photos.stalled() && refsOf(out.doc).size)
+      ? { doc:null, mode:'held', why:'storage' } : out;
+  }
+  async function docForCloudNow(doc){
     try{
       const refs = Array.from(refsOf(doc));
       const rc = _rc();
@@ -194,6 +203,7 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
         if(up.uploaded) console.info('[studio] '+up.uploaded+' photo'+(up.uploaded===1?'':'s')+' sent to the hub (once; by hash).');
         return { doc: await slimDocForCloud(doc, { keepRefs:true }), mode:'refs' };
       }
+      if(up.why==='storage') return { doc:null, mode:'held', why:'storage' };
       if(up.absent && up.why==='absent'){
         photosAbsentUntil = Date.now() + PHOTO_ABSENT_MS;
         console.info('[studio] the hub has no photo endpoint yet; sending photos inline, as before.');
@@ -379,9 +389,10 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
       return Promise.resolve()
         .then(()=>{ hadRefs = refsOf(t.doc).size > 0; return docForCloud(t.doc); })
         .then(out=>{ mode = out.mode; const d = out.doc;
+          if(mode==='held') return null;
           return rc.putDoc('poster', 'tpl:'+t.id, t.name||'', d===t.doc ? t : Object.assign({}, t, { doc:d }), stamp||Date.now(), { detail:true }); })
         .then(async r=>{
-          const f = classifyPush(r);
+          const f = mode==='held' ? { why:'storage', status:0 } : classifyPush(r);
           if(f) return pushFailed(t, f, stamp);
           await pushLanded(t.id, r);
           try{
@@ -806,6 +817,9 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
      disk's rather than 5MB. Stored as { at, doc } so a reader can tell which of
      two copies is newer. Rejects on failure — the caller shows it. */
   const DOC_PREFIX = 'doc:';
+  /* The Studio opens on this read, and gives up on it after 4s (app.jsx Boot):
+     a photo still inline goes on screen as it is rather than hold that up. */
+  const BOOT_WAIT = { waitMs: 1000 };
   const isDocRec = (v)=> !!(v && v.doc && Array.isArray(v.doc.elements));
   /* The v2 copy — unless an old-build tab has saved the working doc since
      (its 'at' is newer), in which case that one is taken, interned and filed
@@ -816,13 +830,13 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
     let v1 = null;
     try{ const r = await V1.get(M_STORE, key); v1 = r ? r.v : null; }catch(e){ v1 = null; }
     if(isDocRec(v1) && (!isDocRec(v2) || (v1.at||0) > (v2.at||0))){
-      const doc = await internDoc(v1.doc);
+      const doc = await internDoc(v1.doc, BOOT_WAIT);
       const rec = { at: v1.at || Date.now(), doc };
       try{ await metaPut(key, rec); }catch(e){ console.warn('[studio] could not file the older build’s working doc in v2', e); }
       return Object.assign({ from:'v1' }, rec);
     }
     if(!isDocRec(v2)) return null;
-    const doc = await internDoc(v2.doc);
+    const doc = await internDoc(v2.doc, BOOT_WAIT);
     return { at: v2.at, doc };
   }
   async function docPut(k, doc){ return metaPut(DOC_PREFIX + (k||'working'), { at: Date.now(), doc: await internDoc(doc) }); }
@@ -906,7 +920,9 @@ import { tplStamp, listedAt, planPull, isNewerCopy, keepLocalPhotos, classifyPus
      export file, which any build (and any machine) can import. */
   async function tplInline(t){
     if(!t || !t.doc) return t;
-    const d = await inlineDoc(t.doc);
+    let e1 = null;
+    const d = await inlineDoc(t.doc, ref=>Photos.toDataUrl(ref).catch(e=>{ e1 = e1 || (isStall(e) ? e : null); throw e; }));
+    if(e1) throw e1;   // the photo is here but can't be read now: no file, rather than one with a hole in it
     return d===t.doc ? t : Object.assign({}, t, { doc: d });
   }
 

@@ -523,14 +523,15 @@ function createCloud() {
 
   /* ---- poster write-back ------------------------------------------------- */
   // putPoster(eventId, slot, blob, contentType, opts)
-  //   → { ok:true, slot, url, seriesWide, seriesForced }
+  //   → { ok:true, slot, url, seriesWide, seriesForced, skipped:[{ id, title, date }] }
   //   | { ok:false, status, timedOut?, signedOut?, error? } — never null, so the
   //     Studio can say which image failed and why (status 0 = never answered).
   // slot ∈ { feed, poster4x5, square1x1, story }.
   // opts.scope === 'series' asks the hub to stamp the whole series — the series
-  // default plus EVERY date, hand-edited ones included. The field is omitted
-  // entirely for a normal send, and a hub that predates it simply ignores the
-  // extra form part and answers seriesForced: undefined.
+  // default plus every date, hand-edited ones included, except the special dates
+  // (a name of their own), which it leaves alone unless their ids are in
+  // opts.include. `skipped` names the ones it left. Both fields are omitted for a
+  // normal send; a hub that predates scope answers seriesForced: undefined.
   function putPoster(eventId, slot, blob, contentType, opts) {
     if (!isSignedIn()) { return Promise.resolve({ ok: false, status: 401, signedOut: true }); }
     if (!eventId || !slot || !blob) { return Promise.resolve({ ok: false, status: 0, error: 'nothing to send' }); }
@@ -543,6 +544,7 @@ function createCloud() {
         : (ct.indexOf('jpeg') >= 0 || ct.indexOf('jpg') >= 0 ? 'jpg' : 'png');
       fd.append('file', blob, slot + '.' + ext);
       if (opts && opts.scope) fd.append('scope', String(opts.scope));
+      ((opts && opts.include) || []).forEach(function (id) { fd.append('include', String(id)); });
     } catch (e) {
       console.info(LOG, 'putPoster: could not build form data; skipping');
       return Promise.resolve({ ok: false, status: 0, error: 'could not build the upload' });

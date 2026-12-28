@@ -6,8 +6,8 @@ import { RCloud } from '../../studio-shared/cloud.js';
 import { slugify } from '../../studio-shared/util.js';
 import { FORMATS as AP_FMT, OUTPUT_FORMATS as AP_OUT } from '../studio-data.jsx';
 import { storyStem } from '../doc.js';
-import { queueKey, fetchFeedRetry } from '../feed.js';
-function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQuiet, queueFeed, setQueueSent, cloudSignIn }){
+import { queueKey, fetchFeedRetry, seriesDates, leftOutDates, nameDates } from '../feed.js';
+function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQuiet, queueFeed, setQueueSent, cloudSignIn, say }){
   const [exporting, setExporting] = React.useState(false);
   const exportingRef = React.useRef(false); exportingRef.current = exporting;   // for window-level handlers
   const [exportMsg, setExportMsg] = React.useState('');
@@ -144,7 +144,7 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
   ];
   const [eventPicker, setEventPicker] = React.useState(null);   // null | { open, loading, events, err }
   /* The last send, when anything in it didn't land:
-     null | { eventId, scope, title, rows, results:[{ slot, label, ok, why }] }.
+     null | { eventId, scope, include, title, rows, results:[{ slot, label, ok, why }] }.
      It stays on screen until dismissed. A partial send used to flash
      "· 3 failed" for 1.6s and take the event off the queue anyway — which is how
      an event came to show a strip instead of its poster with nobody noticing. */
@@ -182,12 +182,13 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
      hiccup. A refusal (bad file, signed out) would only fail the same way again. */
   const retryable = res => !!res && !res.ok && !res.signedOut &&
     (res.timedOut || res.status===0 || res.status===408 || res.status===429 || res.status>=500);
-  /* scope: 'one' (this date) | 'series' (every upcoming date of the series).
-     The picker only offers the choice when the target actually repeats.
+  /* scope: 'one' (this date) | 'series' (the dates of the series, bar the special
+     ones). The picker only offers the choice when the target actually repeats.
+     include: ids of the special dates ticked to take the poster too.
      retry: { slots, rows, carried } — "Retry the missing ones" from the send
      report: just those slots, the same feed rows, and the slots that already
      landed carried forward so the report and the queue judge the whole set. */
-  async function exportToEvent(eventId, scope, retry){
+  async function exportToEvent(eventId, scope, include, retry){
     if(exporting || !window.htmlToImage || !RCloud) return;
     /* grab the picker's feed rows before closing it — the post-send message needs
        to know whether the target belongs to a series, and the fan-out fallback
@@ -199,17 +200,17 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
     const target = feedRows.find(e=>e.id===eventId) || null;
     const title = (target && (target.title_en || target.title_vi)) || doc.title || 'this event';
     const wantSeries = scope==='series' && !!(target && target.seriesId);
-    /* The other upcoming dates of this series, soonest first. Only walked on the
-       FALLBACK path: a hub that understands scope=series answers seriesForced,
-       having already stamped the series default and every date in one write. */
-    const siblings = wantSeries
-      ? feedRows.filter(e=>e.seriesId===target.seriesId && e.id!==eventId)
-          .sort((a,b)=>String(a.startsAt||'').localeCompare(String(b.startsAt||'')))
-      : [];
+    const dates = seriesDates(feedRows, target && target.seriesId);
+    const leftOut = wantSeries ? leftOutDates(dates, eventId, include) : [];
+    /* The other dates this poster is for. Only walked on the FALLBACK path: a hub
+       that understands scope=series answers seriesForced, having already stamped
+       the series default and those dates in one write. */
+    const siblings = wantSeries ? dates.filter(e=>e.id!==eventId && leftOut.indexOf(e)<0) : [];
+    const sendOpts = wantSeries ? { scope:'series', include:include||[] } : undefined;
     const slots = retry ? EVENT_SLOTS.filter(m=>retry.slots.indexOf(m.slot)>=0) : EVENT_SLOTS;
     const results = retry ? retry.carried.slice() : [];
     /* Every slot, in send order — what didn't get a result was never reached. */
-    const report = (fallbackWhy)=>({ eventId, scope, title, rows: feedRows,
+    const report = (fallbackWhy)=>({ eventId, scope, include, title, rows: feedRows,
       results: EVENT_SLOTS.map(m=>results.find(r=>r.slot===m.slot)
         || { slot:m.slot, label:AP_FMT[m.fmt].label, ok:false, why:fallbackWhy }) });
     const prev = doc.activeFormat;
@@ -223,6 +224,7 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
     };
     let ok = 0, wideHits = 0, forcedHits = 0, fanFailed = 0;
     const fanned = {};   // sibling ids that took at least one slot on the fallback path
+    let skipped = null;  // the dates the hub says it left alone — null until one says
     try{
       for(const m of slots){
         const label = AP_FMT[m.fmt].label;
@@ -254,11 +256,12 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
         for(let attempt=1; attempt<=2; attempt++){
           setExportMsg((attempt>1 ? 'Retrying ' : 'Uploading ')+label+' ('+kb+' KB)…');
           res = await RCloud.putPoster(eventId, m.slot, up.blob, up.type,
-            wantSeries ? { scope:'series' } : undefined);
+            sendOpts);
           if((res && res.ok) || !retryable(res)) break;
         }
         if(!(res && res.ok)){ results.push({ slot:m.slot, label, ok:false, why:whyFailed(res) }); continue; }
         ok++; if(res.seriesWide) wideHits++; if(res.seriesForced) forcedHits++;
+        if(Array.isArray(res.skipped)) skipped = res.skipped;
         results.push({ slot:m.slot, label, ok:true });
         /* Fallback for a hub deployed before scope=series: it stamped at most the
            non-detached dates, so push the same bytes onto each sibling by hand.
@@ -267,7 +270,7 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
         if(wantSeries && !res.seriesForced){
           for(let i=0;i<siblings.length;i++){
             setExportMsg(label+' — date '+(i+2)+' of '+(siblings.length+1)+'…');
-            const r2 = await RCloud.putPoster(siblings[i].id, m.slot, up.blob, up.type, { scope:'series' });
+            const r2 = await RCloud.putPoster(siblings[i].id, m.slot, up.blob, up.type, sendOpts);
             if(r2 && r2.ok) fanned[siblings[i].id] = 1; else fanFailed++;
           }
         }
@@ -293,14 +296,23 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
          inferred from the canvas, so silence here is what made this confusing. */
       const isSeries = !!(target && target.seriesId);
       const seriesRun = wantSeries && ok>0;
-      const dates = forcedHits ? (siblings.length+1) : (Object.keys(fanned).length+1);
       const oneDateOnly = ok>0 && !wantSeries && isSeries && wideHits===0;
       const wentWide    = ok>0 && !wantSeries && isSeries && wideHits>0;
-      setExportMsg(seriesRun ? ('Sent to '+dates+' date'+(dates===1?'':'s')+' in the series'+(fanFailed?(' · '+fanFailed+' failed'):''))
-        : oneDateOnly ? 'Sent to THIS DATE only — the rest of the series keeps its old poster'
-        : wentWide    ? 'Sent to the event — this series shares one poster, so every date took it'
-        : ('Sent all '+EVENT_SLOTS.length+' images to the event'));
-      await new Promise(r=>setTimeout(r, (oneDateOnly||wentWide||seriesRun)?3400:1600));
+      if(seriesRun || wentWide){
+        /* Counted from the hub's own answer, not from what was asked for: which
+           dates took it, and which ones it left alone, by name. A toast, because
+           the names don't fit the toolbar. */
+        const byHand = seriesRun && !forcedHits;   // the fallback path
+        const kept = byHand ? leftOut.map(e=>({ id:e.id, title:e.title_en||e.title_vi, date:e.startsAt })) : (skipped||[]);
+        const n = byHand ? Object.keys(fanned).length+1 : dates.filter(e=>!kept.some(k=>k.id===e.id)).length;
+        say((wentWide ? 'This series shares one poster. ' : '')+'Sent to '+n+' date'+(n===1?'':'s')+'.'
+          + (fanFailed ? ' '+fanFailed+' failed.' : '')
+          + (kept.length ? ' Not changed: '+nameDates(kept)+'.' : ''), kept.length ? 9000 : 5000);
+      } else {
+        setExportMsg(oneDateOnly ? 'Sent to THIS DATE only — the rest of the series keeps its old poster'
+          : ('Sent all '+EVENT_SLOTS.length+' images to the event'));
+        await new Promise(r=>setTimeout(r, oneDateOnly?3400:1600));
+      }
     }catch(err){
       console.error('export-to-event failed', err);
       setDocQuiet(d=>({ ...d, activeFormat:prev }));
@@ -311,7 +323,7 @@ function useExport({ doc, docRef, viewFormat, canvasRef, setSelectedIds, setDocQ
   /* "Retry the missing ones" — only what didn't land, same event, same scope. */
   function retrySend(){
     const r = sendReport; if(!r) return;
-    exportToEvent(r.eventId, r.scope, {
+    exportToEvent(r.eventId, r.scope, r.include, {
       slots: r.results.filter(x=>!x.ok).map(x=>x.slot),
       rows: r.rows,
       carried: r.results.filter(x=>x.ok),

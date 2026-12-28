@@ -2,7 +2,7 @@
 // The studio safety net — one entry for every suite.
 //
 //   node scripts/test-studios/run.mjs                 run everything
-//   node scripts/test-studios/run.mjs --only engine   one suite (engine | smoke | queue | exports | auto)
+//   node scripts/test-studios/run.mjs --only engine   one suite (engine | smoke | queue | send | paste | exports | auto)
 //   node scripts/test-studios/run.mjs --update        re-render goldens that moved
 //   node scripts/test-studios/run.mjs --grep halftone only cases whose name matches
 //   node scripts/test-studios/run.mjs --record-fonts  fill tests/fixtures/fonts from Google (network)
@@ -32,6 +32,8 @@ const SUITES = {
   engine: () => import('./engine.mjs'),
   smoke: () => import('./smoke.mjs'),
   queue: () => import('./queue.mjs'),
+  send: () => import('./send.mjs'),
+  paste: () => import('./paste.mjs'),
   exports: () => import('./exports.mjs'),
   auto: () => import('./auto.mjs'),
 };

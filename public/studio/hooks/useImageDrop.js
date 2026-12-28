@@ -3,7 +3,7 @@
    ============================================================ */
 import { looksLikeImage } from '../../studio-shared/image-intake.jsx';
 import { takePhoto } from '../photos.js';
-import { DEFAULTS as AP_DEF, STEP, pointToMaster as apToMaster, makeElement as apMake } from '../studio-data.jsx';
+import { newPhoto } from '../place-photo.js';
 function useImageDrop({ stageRef, canvasRef, scaleRef, docRef, setDoc, setSelectedIds, resolvedRef, updateElRef, exportingRef, say }){
   /* ---- drag-and-drop images ----
      The empty canvas has always said "DROP YOUR PHOTO", and nothing listened:
@@ -49,18 +49,12 @@ function useImageDrop({ stageRef, canvasRef, scaleRef, docRef, setDoc, setSelect
           setSelectedIds([target.id]); }, m=>window.alert(m));
         return;
       }
-      /* A new photo, its box centred on the drop point — mapped from the view
-         you're in back to Master, exactly like dragging a part in. */
+      /* A new photo, its box centred on the drop point. */
       const cv = canvasRef.current; if(!cv) return;
-      const cr = cv.getBoundingClientRect(), sc = scaleRef.current, d = AP_DEF.photo;
-      const px = (e.clientX-cr.left)/sc, py = (e.clientY-cr.top)/sc;
+      const cr = cv.getBoundingClientRect(), sc = scaleRef.current;
+      const at = { x:(e.clientX-cr.left)/sc, y:(e.clientY-cr.top)/sc };
       takePhoto(file, ({ data:src })=>{
-        const dd = docRef.current;
-        let vx = px - d.w/2, vy = py - d.h/2;
-        if(dd.snap){ vx=Math.round(vx/STEP)*STEP; vy=Math.round(vy/STEP)*STEP; }
-        const vf = dd.activeFormat==='master'?dd.masterFormat:dd.activeFormat;
-        const m = apToMaster('photo', vx, vy, dd.masterFormat, vf);
-        const el = Object.assign(apMake('photo', Math.round(m.x), Math.round(m.y)), { src });
+        const el = newPhoto(docRef.current, src, at);
         setDoc(x=>({ ...x, elements:[...x.elements, el] }));
         setSelectedIds([el.id]);
       }, m=>window.alert(m));

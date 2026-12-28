@@ -405,6 +405,10 @@ body{ background:var(--st-bg); overflow:hidden; }
 :is(.rs-pick,.ps-pick,.ss-pick) .pm{ font-size:var(--st-fs-small); color:var(--st-dim); margin-top:2px; }
 :is(.rs-pick,.ps-pick,.ss-pick).hero{ border-color:var(--st-accent); background:var(--st-accent-bg); padding:10px 12px; margin-bottom:10px; }
 :is(.rs-pick,.ps-pick,.ss-pick).hero .pm + .pm{ color:var(--st-soft); margin-top:3px; }
+/* a row you tick rather than press */
+:is(.rs-pick,.ps-pick,.ss-pick).tick{ display:flex; align-items:center; gap:10px; }
+:is(.rs-pick,.ps-pick,.ss-pick).tick input{ flex:none; width:16px; height:16px; margin:0; accent-color:var(--st-accent); }
+:is(.rs-pick,.ps-pick,.ss-pick).tick :is(.pt,.pm){ display:block; }
 :is(.rs-pickhead,.ps-pickhead,.ss-pickhead){ font-family:var(--st-mont); font-weight:700; text-transform:uppercase; letter-spacing:.09em;
   font-size:var(--st-fs-label); color:var(--st-faint); margin:2px 0 6px; }
 

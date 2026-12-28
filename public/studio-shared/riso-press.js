@@ -80,8 +80,10 @@
      separation. 3 = the FM grain read between its cells (rounded dots).
      4 = flat inks re-separated onto their own plates (`snap`).
      5 = the riso voice: Newsprint, Dot + line, Cut, the tone ramps and the
-     print-stage moves (19.12.26). Everything rev 4 printed prints the same. */
-  const REV = 5;
+     print-stage moves (19.12.26). Everything rev 4 printed prints the same.
+     6 = the voice at play: more ramps, Swing, two ramps, the seeded graphics
+     and Deal (29.12.26). With those options off, rev 5 prints the same. */
+  const REV = 6;
 
   /* ---- the locked palette (mirror of public/tokens/day-colours.json) ----
      Seven accents + the two neutrals. Both neutrals are pickable PLATES:
@@ -1046,7 +1048,33 @@
       [.69, { pink: .88, red: .65 }], [.81, { pink: .6, red: .57, ink: .12 }], [.94, { red: .6, pink: .08 }], [1, { red: .42 }]] },
     pastel: { l: 'Pastel', inks: ['purple', 'pink', 'blue', 'yellow'], stops: [
       [0, { purple: .7, pink: 1, blue: .5 }], [.19, { purple: .37, pink: .92, blue: .24, yellow: .13 }], [.31, { pink: .24, blue: .51 }], [.44, { blue: .42, yellow: .11 }],
-      [.62, { blue: .37, yellow: .07 }], [.81, { blue: .28, yellow: .12 }], [1, { blue: .15, yellow: .22 }]] }
+      [.62, { blue: .37, yellow: .07 }], [.81, { blue: .28, yellow: .12 }], [1, { blue: .15, yellow: .22 }]] },
+    /* rev 6, 29.12.26 — green and amber get a home, and the ramps learn to
+       JUMP: two stops .01 apart are a hard cut, so neighbouring tones land in
+       different colours. */
+    jungle: { l: 'Jungle', inks: ['ink', 'blue', 'green', 'yellow'], stops: [
+      [0, { ink: .9, blue: 1, green: .5 }], [.16, { ink: .35, blue: 1, green: .8 }], [.17, { green: 1, blue: .3 }], [.42, { green: 1, yellow: .35 }], [.43, { green: .55, yellow: 1 }],
+      [.66, { green: .2, yellow: 1 }], [.67, { green: .12, yellow: .55 }], [1, { yellow: .22 }]] },
+    heat: { l: 'Heat', inks: ['ink', 'red', 'amber'], stops: [
+      [0, { ink: 1, red: 1 }], [.18, { ink: .55, red: 1 }], [.19, { red: 1, amber: .6 }], [.4, { red: .72, amber: 1 }], [.41, { red: .12, amber: 1 }], [.72, { amber: .92 }], [.73, { amber: .5 }], [.9, { amber: .28 }], [1, {}]] },
+    ice: { l: 'Ice', inks: ['ink', 'purple', 'blue'], stops: [
+      [0, { ink: .6, purple: 1, blue: 1 }], [.2, { purple: 1, blue: 1 }], [.38, { purple: .6, blue: 1 }], [.39, { blue: 1 }], [.6, { blue: .72 }], [.61, { blue: .34 }], [.82, { blue: .16 }], [1, {}]] },
+    taxi: { l: 'Taxi', inks: ['ink', 'yellow'], stops: [
+      [0, { ink: 1, yellow: 1 }], [.36, { ink: .92, yellow: 1 }], [.37, { yellow: 1 }], [.76, { yellow: .95 }], [.77, { yellow: .12 }], [1, {}]] },
+    duel: { l: 'Duel', inks: ['blue', 'pink'], stops: [
+      [0, { blue: 1, pink: 1 }], [.26, { blue: 1, pink: .85 }], [.27, { blue: 1 }], [.48, { blue: .85 }], [.49, { pink: 1 }], [.74, { pink: .8 }], [.75, { pink: .2 }], [1, {}]] },
+    quiet: { l: 'Quiet', inks: ['purple', 'amber', 'green'], stops: [
+      [0, { purple: 1 }], [.17, { purple: .9 }], [.18, { purple: .42, green: .3 }], [.34, { purple: .24, green: .2 }], [.35, { purple: .16, amber: .5 }], [.5, { amber: .34 }], [.51, { amber: .14 }], [.66, {}], [1, {}]] },
+    negative: { l: 'Negative', inks: ['ink', 'purple', 'pink', 'amber'], stops: [
+      [0, { amber: .12 }], [.16, { amber: .5 }], [.17, { amber: 1 }], [.36, { amber: 1, pink: .3 }], [.37, { pink: 1, amber: .4 }], [.6, { pink: 1 }], [.61, { purple: 1, pink: .5 }], [.8, { purple: 1, ink: .3 }], [1, { purple: 1, ink: .92 }]] },
+    acid: { l: 'Acid', inks: ['ink', 'green', 'pink', 'yellow'], stops: [
+      [0, { ink: 1, green: .6 }], [.13, { ink: .8, green: 1 }], [.14, { green: 1 }], [.3, { green: .95, yellow: .4 }], [.31, { yellow: .9 }], [.45, { yellow: 1 }], [.46, { pink: 1 }], [.68, { pink: .85 }], [.69, { yellow: 1, pink: .1 }], [.86, { yellow: .6 }], [1, { yellow: .1 }]] },
+    golden: { l: 'Golden', inks: ['purple', 'red', 'amber'], stops: [
+      [0, { purple: 1, red: .7 }], [.14, { purple: 1, red: .3 }], [.32, { purple: .85 }], [.33, { red: .5, amber: 1 }], [.52, { amber: 1, red: .15 }], [.53, { amber: .95 }], [.74, { amber: .7 }], [.75, { purple: .22 }], [.88, { purple: .1 }], [1, {}]] },
+    lagoon: { l: 'Lagoon', inks: ['ink', 'purple', 'blue', 'green'], stops: [
+      [0, { ink: .7, purple: 1, blue: 1 }], [.18, { ink: .2, purple: .9, blue: 1 }], [.19, { blue: 1, green: .75 }], [.38, { blue: .8, green: .6 }], [.39, { green: .85 }], [.58, { green: .55, blue: .1 }], [.59, { blue: .4 }], [.8, { blue: .2 }], [1, {}]] },
+    candy: { l: 'Candy', inks: ['purple', 'blue', 'pink', 'yellow'], stops: [
+      [0, { purple: 1, blue: 1 }], [.17, { purple: .6, blue: 1 }], [.18, { blue: .95 }], [.34, { blue: .7 }], [.35, { pink: 1 }], [.55, { pink: .9, yellow: .2 }], [.56, { yellow: 1 }], [.76, { yellow: .85 }], [.77, { blue: .3 }], [.9, { blue: .14 }], [1, {}]] }
   };
   function rampAt(r, t) {
     const st = r.stops; let i = 0; while (i < st.length - 2 && t > st[i + 1][0]) i++;
@@ -1455,6 +1483,7 @@
   function voiceRender(src, w, h, opts, out) {
     const o = Object.assign({}, VOICE_DEFAULTS, opts || {});
     for (const k in VOICE_DEFAULTS) if (o[k] == null && VOICE_DEFAULTS[k] != null) o[k] = VOICE_DEFAULTS[k];
+    if (playOn(o)) return voicePlay(src, w, h, o, out);              // rev 6: swing, split, graphics, the bigger moves
     const K = w / VOICE_W;
     const paperHex = o.paperHex && !isDark(o.paperHex) ? o.paperHex : PAPER.day;   // option D
     const img = planesFrom(src, w, h, paperHex, o.contrast, o.brightness);
@@ -1575,6 +1604,464 @@
     return voiceSheet(masks, keys.map(hexOf), paperHex, w, h, { ln: ln, lnHex: lnHex, under: under, uamt: uamt }, out);
   }
 
+  /* ============================================================
+     THE VOICE AT PLAY (rev 6, 29.12.26)
+     ============================================================
+     Donald: "more gradient/color options, and bigger and bolder swings —
+     maybe procedural graphical elements like lines or boxes blended in by
+     seed to the image". One pass, many schemes: every pixel looks up the
+     STYLE that covers it — which ramp, which way up, what size of dot, or
+     no print at all — so a box, a bar or the picture's own dark mass
+     prints differently from its neighbour, in register, for the price of
+     one print. Every shape is an ACT on the print, never a sticker over it.
+
+       gfxText   where type sits: the picture there prints in the scheme's
+                 darkest inks, so cream type reads and nothing is hidden
+       swing     one dial: tone contrast, harder jumps, dots further apart
+       duet      the second ramp takes over: fade · cut (across the frame)
+                 or mass (one scheme behind, one in front)
+       gfx       a layout of 2–5 shapes dealt by seed; each does one act
+       jump      the ground behind prints in enormous dots
+       massFlat  the darkest or lightest mass goes flat, one solid ink
+       stepRepeat the print stepped 2–4 times, each in the next ramp
+       plateOff  one ink's plate moved a long way, on purpose
+
+     All off by default: voiceRender only comes here when one is on, so an
+     older photo prints through the path above, untouched. Lengths are
+     design px at VOICE_W; seeds never read the pixel size. ---- */
+  const PLAY_DEFAULTS = {
+    swing: 0, ramp2: null, duet: 'none', duetAngle: 90, duetAt: 0.5,
+    gfx: 'none', gfxSeed: 1, gfxAct: 'auto', gfxGrid: null, gfxText: null,
+    jump: 0, massFlat: 'none', massInk: null,
+    stepRepeat: 1, plateOff: 0, plateAngle: 20
+  };
+  const GFX_LAYOUTS = ['blocks', 'columns', 'sun', 'curtain', 'cross', 'grid', 'horizon', 'rings', 'window'];
+  const GFX_ACTS = ['turn', 'ramp2', 'big', 'one', 'bare', 'grey', 'solid', 'line', 'zoom'];
+  /* second ramps that read as a different scheme beside the first */
+  const RAMP_MATES = {
+    dusk: ['lagoon', 'ice', 'taxi'], infra: ['jungle', 'ice', 'taxi'], neon: ['taxi', 'lagoon', 'ice'], pastel: ['taxi', 'jungle', 'lagoon'],
+    jungle: ['infra', 'heat', 'duel'], heat: ['ice', 'lagoon', 'jungle'], ice: ['heat', 'infra', 'golden'], taxi: ['infra', 'duel', 'ice'],
+    duel: ['taxi', 'jungle', 'lagoon'], quiet: ['heat', 'infra', 'golden'], negative: ['lagoon', 'jungle', 'ice'], acid: ['ice', 'lagoon', 'taxi'],
+    golden: ['ice', 'lagoon', 'jungle'], lagoon: ['heat', 'infra', 'golden'], candy: ['taxi', 'jungle', 'ice']
+  };
+  function mateOf(k, i) { const m = (RAMP_MATES[k] || ['infra', 'jungle', 'ice']).filter(q => RAMPS[q]); return m[(i || 0) % m.length]; }
+  function playOn(o) {
+    return o.swing > 0 || (o.duet && o.duet !== 'none') || (o.gfx && o.gfx !== 'none') || !!(o.gfxText && o.gfxText.length) || o.jump > 0 || (o.massFlat && o.massFlat !== 'none') || o.stepRepeat > 1 || o.plateOff > 0;
+  }
+  const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+
+  /* ---- the shapes: composed, not scattered. A module is a twelfth of the
+     width (or the poster's own grid); every layout has one big thing, one
+     medium, one small, off centre, and something running off the sheet.
+     Units: modules, origin top left. ---- */
+  function gfxLayout(name, seed, W, H, grid, act) {
+    const rnd = mulberry32(0x6F7A + (seed | 0) * 7919), m = grid && grid.step > 0 ? grid.step : W / 12;
+    const ox = grid ? grid.ox || 0 : 0, oy = grid ? grid.oy || 0 : 0;
+    const C = W / m, R = H / m, S = [];
+    const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+    const fx = rnd() < 0.5, fy = rnd() < 0.5;
+    /* acts by size: the big shape changes the scheme, the medium one the
+       texture or an ink, the small one is a full stop */
+    const big = pick(['turn', 'ramp2', 'turn', 'ramp2', 'big', 'one']);
+    const med = pick(['solid', 'big', 'line', 'turn', 'zoom', 'solid'].filter(a => a !== big));
+    const sml = pick(['flat', 'bare', 'grey', 'flat', 'zoom'].filter(a => a !== med)), hide = rnd() < 0.5;
+    const add = (role, s) => { s.act = act && act !== 'auto' ? act : (s.act || (role === 'big' ? big : role === 'med' ? med : sml)); s.role = role; if (s.t === 'box' && s.act === 'flat' && !s.dark) s.act = 'solid'; S.push(s); };
+    const box = (x0, y0, x1, y1, p) => Object.assign({ t: 'box', x0: x0, y0: y0, x1: x1, y1: y1 }, p);
+    if (name === 'blocks') {
+      const x1 = ri(6, 8), y1 = Math.round(R * 0.6) + ri(-1, 1);
+      add('big', box(-1, -1, x1, y1));
+      add('med', box(x1 - ri(3, 5), y1 - 1, C + 1, y1 + ri(1, 2)));
+      add('sml', rnd() < 0.5 ? { t: 'disc', x: x1 + 2, y: y1 - 4, r: ri(2, 3) / 2 } : { t: 'plus', x: C - 2.5, y: R - 2.5, a: 1.5, b: 0.5 });
+    } else if (name === 'columns') {
+      const a = ri(1, 2), aw = ri(1, 2), b = ri(6, 8), bw = ri(2, 3);
+      add('big', box(a, -1, a + aw, R + 1, { act: 'turn' })); add('big', box(b, -1, b + bw, R + 1, { act: pick(['turn', 'ramp2']) }));
+      const s = ri(3, 4), y = Math.round(R * 0.38) + ri(-2, 1);
+      add('sml', box(b - s + 1, y, b + 1, y + s, { act: pick(['grey', 'grey', 'zoom']) }));
+    } else if (name === 'sun') {
+      const r = ri(8, 11) / 2, x = ri(7, 9), y = Math.round(R * 0.32) + ri(-1, 1);
+      add('big', { t: 'disc', x: x, y: y, r: r, behind: hide });
+      const p = pick([0.5, 1]); add('med', { t: 'bars', x0: -1, y0: Math.round(R * 0.62), x1: C + 1, y1: R + 1, p: p, d: 0.5, dir: 'h', act: pick(['turn', 'solid', 'ramp2']) });
+      add('sml', box(1, 1, ri(2, 3), ri(2, 4)));
+    } else if (name === 'curtain') {
+      add('big', { t: 'bars', x0: 0, y0: 0, x1: C, y1: R, p: pick([0.5, 0.75, 1]), d: 0.5, dir: 'v', behind: true, act: pick(['wash', 'wash', 'bare', 'ramp2', 'turn']) });
+      const y = Math.round(R * 0.66) + ri(0, 2); add('med', box(ri(3, 6), y, C + 1, y + ri(1, 2)));
+      add('sml', { t: 'disc', x: ri(2, 4), y: ri(3, 5), r: ri(2, 4) / 2 });
+    } else if (name === 'cross') {
+      const b = ri(1, 2), x = ri(4, 5), y = Math.round(R * 0.4) + ri(-1, 1);
+      add('big', { t: 'plus', x: x, y: y, a: 20, b: b });
+      add('sml', { t: 'disc', x: x + b + 3, y: y - b - 2.5, r: ri(3, 4) / 2 });
+    } else if (name === 'grid') {
+      const q = pick([3, 3, 4]); add('big', { t: 'cells', q: q, seed: seed | 0, thr: 0.35 + rnd() * 0.12 });
+    } else if (name === 'horizon') {
+      const y = Math.round(R * 0.56) + ri(-1, 2);
+      add('big', box(-1, y, C + 1, R + 1, { act: act && act !== 'auto' ? act : pick(['turn', 'turn', 'ramp2']) }));
+      add('big', { t: 'disc', x: ri(7, 9), y: y + pick([-1, 0, 1]), r: ri(6, 8) / 2, act: 'turn' });
+      add('sml', box(1, y - 1, ri(3, 5), y));
+    } else if (name === 'rings') {
+      add('big', { t: 'rings', x: ri(7, 10), y: Math.round(R * 0.35) + ri(-1, 2), r: ri(6, 9), p: pick([1, 1.5, 2]), d: 0.5, act: pick(['turn', 'ramp2']), behind: hide });
+      const y = Math.round(R * 0.74); add('med', box(-1, y, ri(5, 8), y + ri(1, 3)));
+    } else {                                                          // window
+      add('big', { t: 'frame', m: 0.5, act: 'blur' });
+      const s = ri(4, 5), x = ri(3, 4), y = Math.round(R * 0.36) + ri(-1, 2), c = ri(8, 9);
+      add('big', box(c, 0.5, c + ri(1, 2), R - 0.5, { act: 'turn' }));
+      add('sml', box(x - 0.15, y - 0.15, x + s + 0.15, y + s + 0.15, { act: 'flat', dark: true })); add('sml', box(x, y, x + s, y + s, { act: 'grey' }));
+    }
+    /* turned round by the seed (a curtain always hangs; a window's frame is a frame) */
+    const flipX = fx, flipY = fy && name !== 'curtain' && name !== 'horizon';
+    for (const s of S) {
+      if (s.t === 'frame' || s.t === 'cells') { s.fx = flipX; s.fy = flipY; continue; }
+      if (s.x0 != null) {
+        if (flipX) { const a = C - s.x1; s.x1 = C - s.x0; s.x0 = a; }
+        if (flipY) { const a = R - s.y1; s.y1 = R - s.y0; s.y0 = a; }
+      } else { if (flipX) s.x = C - s.x; if (flipY) s.y = R - s.y; }
+    }
+    return { m: m, ox: ox, oy: oy, C: C, R: R, shapes: S, rnd: rnd };
+  }
+
+  /* one shape → its coverage, handed to put(p, a), a in 0..1 (antialiased) */
+  function drawShape(s, G, w, h, K, ends, put) {
+    const m = G.m * K, ox = G.ox * K, oy = G.oy * K, X = v => Math.round(v * m + ox), Y = v => Math.round(v * m + oy);
+    const rect = (x0, y0, x1, y1) => { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(w, x1); y1 = Math.min(h, y1); for (let y = y0; y < y1; y++) for (let x = x0, p = y * w + x0; x < x1; x++, p++) put(p, 1); };
+    if (s.t === 'box') rect(X(s.x0), Y(s.y0), X(s.x1), Y(s.y1));
+    else if (s.t === 'plus') {
+      const x = X(s.x), y = Y(s.y), a = Math.round(s.a * m), b = Math.round(s.b * m);
+      rect(x - a, y - b, x + a, y + b); rect(x - b, y - a, x + b, y - b); rect(x - b, y + b, x + b, y + a);
+    } else if (s.t === 'disc' || s.t === 'rings') {
+      const cx = X(s.x), cy = Y(s.y), r = s.r * m, x0 = Math.max(0, Math.floor(cx - r - 1)), x1 = Math.min(w, Math.ceil(cx + r + 1)), pt = (s.p || 1) * m;
+      for (let y = Math.max(0, Math.floor(cy - r - 1)); y < Math.min(h, cy + r + 1); y++) for (let x = x0; x < x1; x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); let a = c01(r - d + 0.5);
+        if (a > 0 && s.t === 'rings') { const f = d / pt - Math.floor(d / pt); a *= c01(s.d * pt * 0.5 - Math.abs(f - 0.5) * pt + 0.5); }
+        if (a > 0) put(y * w + x, a);
+      }
+    } else if (s.t === 'bars') {
+      const v = s.dir === 'v', a0 = v ? s.x0 : s.y0, a1 = v ? s.x1 : s.y1, n = Math.round((a1 - a0) / s.p);
+      for (let i = 0; i < n; i++) {
+        const q0 = a0 + (i + (1 - s.d) / 2) * s.p, q1 = q0 + s.d * s.p;
+        if (v) { let yb = Y(s.y1); if (s.hang && ends) { const e = ends((q0 + q1) / 2 * m / w); if (e < 0.1) continue; yb = Math.min(yb, Math.round(e * h)); } rect(X(q0), Y(s.y0), X(q1), yb); }
+        else rect(X(s.x0), Y(q0), X(s.x1), Y(q1));
+      }
+    } else if (s.t === 'cells') {
+      /* a grid with cells missing: dense at one corner, dissolving away */
+      const nx = Math.ceil(G.C / s.q), ny = Math.ceil(G.R / s.q), rn = mulberry32(0xCE11 + s.seed * 131);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const u = nx > 1 ? i / (nx - 1) : 0, v = ny > 1 ? j / (ny - 1) : 0, e = ((s.fx ? 1 - u : u) + (s.fy ? 1 - v : v)) / 2;
+        if (rn() * 0.5 + e * 0.75 < s.thr + 0.12) rect(X(i * s.q), Y(j * s.q), X((i + 1) * s.q), Y((j + 1) * s.q));
+      }
+    } else if (s.t === 'frame') {
+      const f = Math.round(s.m * m); rect(0, 0, w, f); rect(0, h - f, w, h); rect(0, f, f, h - f); rect(w - f, f, w, h - f);
+    }
+  }
+
+  const TN = 1024;
+  function voicePlay(src, w, h, o, out) {
+    for (const k in PLAY_DEFAULTS) if (o[k] == null) o[k] = PLAY_DEFAULTS[k];
+    const N = w * h, K = w / VOICE_W, H0 = VOICE_W * h / w, sw = c01(o.swing), tr = o.treatment || 'news';
+    const paperHex = o.paperHex && !isDark(o.paperHex) ? o.paperHex : PAPER.day;
+    const P = rgb01(paperHex), PL = P.map(linF), lossOf = k => inkLoss(inkHex(k, PAL), PL);
+    const img = planesFrom(src, w, h, paperHex, o.contrast, o.brightness), Ls = lumaPlane(img);
+    let L0 = o.levelsSrc ? lumaPlane(planesFrom(o.levelsSrc, w, h, paperHex, o.contrast, o.brightness)) : Ls;
+    if (w > 200) L0 = downPlane(L0, w, h, 200, Math.max(1, Math.round(200 * h / w)));
+    const lv = voiceLevels(L0), LO = lv.lo, HI = lv.hi, cdf = lv.cdf, span = Math.max(1e-6, HI - LO);
+
+    /* the ramps in play. Photo colour prints as Infrared here for now */
+    const R1 = o.ramp && RAMPS[o.ramp] ? o.ramp : 'infra';
+    const R2 = o.ramp2 && RAMPS[o.ramp2] ? o.ramp2 : mateOf(R1, 0);
+    const n = Math.max(1, Math.min(4, o.stepRepeat | 0)), seq = [R1, R2, mateOf(R2, 1) === R1 ? mateOf(R2, 2) : mateOf(R2, 1), mateOf(R1, 2)];
+
+    /* luma → tone: levels, the equalisation, and Swing's contrast */
+    const EQ = new Float32Array(4098);
+    for (let i = 0; i <= 4096; i++) { const y = i / 4096; let l = c01((y - LO) / span); l += (tex256(cdf, y, 1, 0) - l) * 0.75; EQ[i] = c01(l + (smooth(0.06, 0.94, l) - l) * sw * 0.7); }
+    EQ[4097] = EQ[4096];
+    const tone = pl => { const t = new Float32Array(N); for (let p = 0; p < N; p++) { const f = c01(pl[p]) * 4096, i = f | 0; t[p] = EQ[i] + (EQ[i + 1] - EQ[i]) * (f - i); } return t; };
+    const TS = tone(Ls);
+    /* the treatment's own dots, line and under-print */
+    let TB, cell0, wt = 1, ln = null, fillP = null, quant = 0, between = 'dot', keyOn = false, under = 0, dropInk = false;
+    if (tr === 'dotline') {
+      TB = tone(blurPlane(Ls, w, h, o.dlSoft * K)); cell0 = o.dlCell; wt = 1.1; dropInk = true;
+      const ls = o.dlClean > 0 ? kuwahara(img, w, h, [o.dlClean * K], true) : Ls;
+      fillP = blurPlane(ls, w, h, o.dlLine * K);
+      ln = xdog(fillP, blurPlane(ls, w, h, o.dlLine * 1.6 * K), o.dlDetail, 0, LO, HI);
+    } else if (tr === 'cut') {
+      const lk = kuwahara(img, w, h, [o.ctFlat * K, o.ctFlat * 0.6 * K], true);
+      TB = tone(lk); cell0 = o.ctCell; quant = Math.max(1, Math.round(o.ctSteps)); between = o.ctBetween;
+      if (o.ctEdges > 0) ln = xdog(blurPlane(lk, w, h, K), blurPlane(lk, w, h, 1.6 * K), o.ctEdges * 30, 0, 0, 1);
+    } else { TB = tone(blurPlane(Ls, w, h, o.nwSoft * K)); cell0 = o.nwCell; keyOn = o.nwKey !== 'dots'; under = o.nwUnderSrc === 'paper' ? 0 : o.nwUnder; }
+
+    /* the picture small — 250 across at every size, so masses, hanging bars
+       and enormous dots land the same in a thumbnail and an export */
+    const ws = Math.min(w, 250), hs = Math.max(1, Math.round(ws * h / w));
+    const small = downPlane(Ls, w, h, ws, hs), lev = small.map(v => c01((v - LO) / span));
+    const blurS = sig => { let b = blurPlane(small, ws, hs, sig * ws / VOICE_W); const t = new Float32Array(b.length); for (let i = 0; i < t.length; i++) { const f = c01(b[i]) * 4096; t[i] = EQ[f | 0]; } return t; };
+    let edgeL = null;
+    /* a mass of the picture as a mask with real edges: thresholded soft,
+       specks dropped, then pulled back onto the photo by a guided filter */
+    function massMask(kind) {
+      const tight = kind !== 'back', B = blurPlane(lev, ws, hs, (tight ? 2.2 : 6) * ws / 250), Q = Float32Array.from(B).sort(), M = new Float32Array(B.length);
+      let thr, dark;
+      if (kind === 'dark') { thr = Q[(Q.length * 0.27) | 0]; dark = true; }
+      else if (kind === 'light') { thr = Q[(Q.length * 0.74) | 0]; dark = false; }
+      else {                                                          // back: the side of the tone split the top edge belongs to, unless one side is plainly calmer
+        const hst = new Float64Array(64); for (const v of B) hst[Math.min(63, (v * 64) | 0)]++;
+        let best = -1, wB = 0, sB = 0, sT = 0; for (let i = 0; i < 64; i++) sT += i * hst[i];
+        thr = 0.5; for (let i = 0; i < 63; i++) { wB += hst[i]; sB += i * hst[i]; const wF = B.length - wB; if (!wB || !wF) continue; const d = sB / wB - (sT - sB) / wF, v = wB * wF * d * d; if (v > best) { best = v; thr = (i + 1) / 64; } }
+        let a = 0, q = Math.max(1, Math.round(hs * 0.16)) * ws; for (let i = 0; i < q; i++) a += B[i] < thr ? 1 : 0;
+        dark = a > q / 2;
+        let gD = 0, nD = 0, gL = 0, nL = 0;
+        for (let y = 1; y < hs; y++) for (let x = 1; x < ws; x++) { const i = y * ws + x, g = Math.min(0.12, Math.abs(lev[i] - lev[i - 1]) + Math.abs(lev[i] - lev[i - ws])); if (B[i] < thr) { gD += g; nD++; } else { gL += g; nL++; } }
+        const rD = gD / Math.max(1, nD), rL = gL / Math.max(1, nL); if (rD > rL * 1.2) dark = false; else if (rL > rD * 1.2 && nD > nL * 0.6) dark = true;
+      }
+      for (let i = 0; i < M.length; i++) { const v = smooth(thr - 0.04, thr + 0.04, B[i]); M[i] = dark ? 1 - v : v; }
+      const M2 = blurPlane(M, ws, hs, (tight ? 1.8 : 4) * ws / 250); for (let i = 0; i < M2.length; i++) M2[i] = smooth(0.35, 0.65, M2[i]);
+      if (tight) { const seen = new Uint8Array(M2.length), min = M2.length * 0.008, st = []; for (let i = 0; i < M2.length; i++) { if (seen[i] || M2[i] < 0.5) continue; const comp = [i]; seen[i] = 1; st.push(i); while (st.length) { const q = st.pop(), x = q % ws; for (const v of [x > 0 ? q - 1 : -1, x < ws - 1 ? q + 1 : -1, q - ws, q + ws]) if (v >= 0 && v < M2.length && !seen[v] && M2[v] >= 0.5) { seen[v] = 1; st.push(v); comp.push(v); } } if (comp.length < min) for (const v of comp) M2[v] = 0; } }
+      const r = Math.max(2, Math.round((tight ? 4 : 7) * ws / 250)), t = new Float32Array(M2.length), bx = a => { const z = new Float32Array(a.length); boxH(a, t, ws, hs, r); boxV(t, z, ws, hs, r); return z; };
+      const mul = (a, b) => { const z = new Float32Array(a.length); for (let i = 0; i < z.length; i++) z[i] = a[i] * b[i]; return z; };
+      const mI = bx(lev), mP = bx(M2), cIP = bx(mul(lev, M2)), cII = bx(mul(lev, lev)), a = new Float32Array(M2.length), b = new Float32Array(M2.length);
+      for (let i = 0; i < a.length; i++) { a[i] = (cIP[i] - mI[i] * mP[i]) / (cII[i] - mI[i] * mI[i] + (tight ? 0.0015 : 0.004)); b[i] = mP[i] - a[i] * mI[i]; }
+      const A = upPlane(bx(a), ws, hs, w, h), Bb = upPlane(bx(b), ws, hs, w, h);
+      if (!edgeL) edgeL = blurPlane(Ls, w, h, 2 * K);
+      const D = new Float32Array(N), z = new Float32Array(N);
+      for (let p = 0; p < N; p++) D[p] = A[p] * c01((edgeL[p] - LO) / span) + Bb[p] - 0.5;
+      for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) z[p] = c01(D[p] / Math.max(fwAt(D, w, h, x, y, p), 1e-3) + 0.5);
+      return z;
+    }
+
+    /* ---- the layers, bottom to top: each a mask and an act ---- */
+    const layers = [], key = new Uint16Array(N), eb = new Uint16Array(N), ew = new Float32Array(N);
+    const put = bit => (p, a) => { if (a <= 0.02) return; if (a >= 0.5) key[p] |= bit; if (a < 0.98 && (!eb[p] || Math.abs(a - 0.5) < Math.abs(ew[p] - 0.5))) { eb[p] = bit; ew[p] = a; } };
+    const layer = (act, extra) => { layers.push(Object.assign({ act: act }, extra)); return put(1 << (layers.length - 1)); };
+    const fill = (mask, f) => { for (let p = 0; p < N; p++) f(p, mask[p]); };
+    let back = null; const backM = () => back || (back = massMask('back'));
+    if (o.duet === 'mass') fill(backM(), layer('ramp2'));
+    else if (o.duet === 'cut') {
+      const f = layer('ramp2'), a = o.duetAngle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), at = (Math.abs(ca) * w + Math.abs(sa) * h) * (o.duetAt - 0.5);
+      for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) f(p, c01((x + 0.5 - w / 2) * ca + (y + 0.5 - h / 2) * sa - at + 0.5));
+    }
+    if (o.jump > 0) fill(backM(), layer('big', { size: o.jump }));
+    else if (sw > 0.05) fill(backM(), layer('swell', { mul: 1 + 2.2 * sw }));
+    const rampInks = Array.from(new Set(RAMPS[R1].inks.concat(RAMPS[R2].inks))).filter(k => k !== 'ink');
+    const hotOrder = rampInks.slice().sort((a, b) => chroma01(inkHex(b)) - chroma01(inkHex(a)));
+    if (o.massFlat !== 'none') fill(massMask(o.massFlat), layer('flat', { ink: o.massInk || (o.massFlat === 'dark' ? hotOrder.find(k => k !== 'yellow' && k !== 'amber') || 'ink' : hotOrder.find(k => k === 'yellow' || k === 'amber' || k === 'pink') || hotOrder[0]) }));
+    if (o.gfx !== 'none') {
+      const G = gfxLayout(o.gfx, o.gfxSeed, VOICE_W, H0, o.gfxGrid, o.gfxAct);
+      const Lh = blurPlane(lev, ws, hs, 3 * ws / 100);
+      const ends = u => { const x = Math.min(ws - 1, Math.max(0, Math.floor(u * ws))); let y = 0; while (y < hs && Lh[y * ws + x] > 0.4) y++; return y / hs - 0.02; };
+      for (const s of G.shapes) {
+        const inks = s.dark ? ['ink'] : hotOrder, f = layer(s.act, { ink: inks[Math.floor(G.rnd() * Math.min(3, inks.length))], shape: s, size: 40 + Math.round(G.rnd() * 3) * 8,
+          cx: s.x != null ? s.x * G.m + G.ox : (s.x0 + s.x1) / 2 * G.m + G.ox, cy: s.y != null ? s.y * G.m + G.oy : (s.y0 + s.y1) / 2 * G.m + G.oy });
+        const bk = s.behind ? backM() : null;
+        drawShape(s, G, w, h, K, ends, bk ? (p, a) => f(p, a * bk[p]) : f);
+      }
+    }
+    if (o.gfxText) { const f = layer('deep'); for (const c of o.gfxText) for (let y = Math.max(0, Math.round(c[1] * h)); y < Math.min(h, Math.round(c[3] * h)); y++) for (let x = Math.max(0, Math.round(c[0] * w)), p = y * w + x; x < Math.min(w, Math.round(c[2] * w)); x++, p++) f(p, 1); }
+
+    /* ---- styles: what a stack of acts prints ---- */
+    const luts = new Map();
+    /* a ramp under Swing: the blend between stops steepens to a jump, and
+       each ink is pushed toward solid or nothing */
+    function rampPush(r, t) {
+      const st = r.stops; let i = 0; while (i < st.length - 2 && t > st[i + 1][0]) i++;
+      let f = c01((t - st[i][0]) / Math.max(1e-6, st[i + 1][0] - st[i][0])); f = c01((f - 0.5) * (1 + 7 * sw * sw) + 0.5);
+      const o2 = {}; for (const k of r.inks) { const a = (st[i][1][k] || 0) * (1 - f) + (st[i + 1][1][k] || 0) * f; o2[k] = k === 'ink' ? a * (1 - sw * 0.55 * (1 - smooth(0.6, 0.85, a))) : a < 0.3 ? a * (1 + 0.5 * sw) : a + (1 - a) * smooth(0.3, 0.6, a) * sw * 0.8; }
+      return o2;
+    }
+    function lut(d) {
+      const id = [d.ramp, d.inv, d.one, d.fade, d.deep].join(); let L = luts.get(id); if (L) return L;
+      const r = RAMPS[d.ramp], r2 = d.fade ? RAMPS[d.fade] : null;
+      let keys = d.one ? [d.one] : byLuma(Array.from(new Set(r.inks.concat(r2 ? r2.inks : []))));
+      const dark = keys[0], lnInk = d.one ? d.one : keys.indexOf('ink') >= 0 ? 'ink' : dark;
+      if (dropInk && keys.length > 1) keys = keys.filter(k => k !== 'ink');
+      const nn = keys.length, mk = rr => {
+        const cov = new Float32Array((TN + 2) * nn);
+        /* deep: the 14 % of the ramp that prints darkest, stretched over every tone */
+        let lo = 0; if (d.deep) { let best = 9; for (let q = 0; q <= 43; q++) { let l = 0; for (let e = 0; e < 5; e++) { const c = rampPush(rr, q / 50 + e * 0.035), T = [1, 1, 1]; for (const k in c) { const x = lossOf(k); for (let j = 0; j < 3; j++) T[j] *= 1 - c[k] * x[j]; } l += 0.2126 * T[0] + 0.7152 * T[1] + 0.0722 * T[2]; } if (l < best) { best = l; lo = q / 50; } } }
+        for (let i = 0; i <= TN + 1; i++) {
+          let t = Math.min(1, i / TN); if (d.inv) t = 1 - t; if (d.deep) t = lo + t * 0.14;
+          const c = d.one ? { [d.one]: smooth(0.02, 0.98, 1 - t) } : rampPush(rr, t);
+          for (let j = 0; j < nn; j++) { let a = c[keys[j]] || 0; if (quant) a = Math.round(a * quant) / quant; if (wt !== 1) a = Math.pow(a, wt); cov[i * nn + j] = a; }
+        }
+        return cov;
+      };
+      L = { keys: keys, n: nn, a: mk(r), b: r2 ? mk(r2) : null, loss: keys.map(lossOf), ang: angleSet(keys.map(k => inkHex(k))), dk: 0, lnLoss: lossOf(lnInk) };
+      luts.set(id, L); return L;
+    }
+    function underOf(L, cov, ua, skip) {
+      const U = new Float32Array((TN + 2) * 3);
+      for (let i = 0; i <= TN + 1; i++) for (let c = 0; c < 3; c++) { let T = 1; for (let j = 0; j < L.n; j++) if (j !== skip) T *= 1 - cov[i * L.n + j] * L.loss[j][c]; U[i * 3 + c] = linF(P[c] + (srgbF(PL[c] * T) - P[c]) * ua); }
+      return U;
+    }
+    const softs = new Map(), softTone = s => { const q = Math.round(s); if (!softs.has(q)) softs.set(q, blurS(q)); return softs.get(q); };
+    const styles = new Map();
+    function styleOf(id) {
+      let st = styles.get(id); if (st) return st;
+      const pn = id >> 12, bits = id & 4095;
+      const d = { kind: 0, ramp: seq[pn % seq.length], other: n > 1 ? seq[(pn + 1) % seq.length] : R2, inv: !!o.inv, one: null, cell: cell0 * (1 + 0.45 * sw), big: 0, deep: false, line: between === 'line', ua: under * (1 - 0.35 * sw), key: keyOn, ex: null, z: 1, cx: 0, cy: 0, col: null, col2: null };
+      for (let i = 0; i < layers.length; i++) if (bits & (1 << i)) {
+        const a = layers[i], act = a.act;
+        if (act === 'turn' || act === 'ramp2' || act === 'big' || act === 'one' || act === 'line' || act === 'zoom' || act === 'deep') { if (d.kind) { d.kind = 0; d.one = null; d.ex = null; } }
+        if (act === 'turn') d.inv = !d.inv;
+        else if (act === 'ramp2') { const q = d.ramp; d.ramp = d.other; d.other = q; }
+        else if (act === 'big') { d.big = a.size; }
+        else if (act === 'swell') { d.cell *= a.mul; }
+        else if (act === 'one') { d.one = a.ink; }
+        else if (act === 'line') { d.line = true; d.big = 0; d.cell = Math.max(14, d.cell * 1.6); }
+        else if (act === 'zoom') { d.z = 2.4; d.cx = a.cx; d.cy = a.cy; }
+        else if (act === 'deep') { d.deep = true; d.one = null; d.ex = null; d.big = 0; d.line = between === 'line'; d.z = 1; d.cell = cell0; }
+        else if (act === 'bare') d.kind = 1;
+        else if (act === 'grey') { d.kind = 2; d.ex = null; }
+        else if (act === 'flat') { d.kind = 3; d.ex = null; d.col = lossOf(a.ink).map((l, c) => PL[c] * (1 - l)); }
+        else if (act === 'wash') { d.kind = 4; const sc = moveColours(d.ramp, null, paperHex).light; d.col = rgb01(sc[0]).map(linF); d.col2 = rgb01(sc[1]).map(linF); }
+        else if (act === 'blur') { d.kind = 5; d.ex = null; }
+        else if (act === 'solid') d.ex = lossOf(a.ink);
+      }
+      const L = lut({ ramp: d.ramp, inv: d.inv, one: d.one, deep: d.deep, fade: o.duet === 'fade' && !d.one ? d.other : null });
+      const cell = (d.big || d.cell) * K, key1 = d.key && !d.big && L.n > 1;
+      /* the plate that walks: the most colourful ink that carries weight */
+      let pk = -1; if (o.plateOff > 0 && L.n > 1) { let bs = -1; for (let j = 0; j < L.n; j++) { if (L.keys[j] === 'ink') continue; let s = 0; for (let i = 0; i <= TN; i += 8) s += L.a[i * L.n + j]; s *= 0.2 + chroma01(inkHex(L.keys[j])); if (s > bs) { bs = s; pk = j; } } }
+      const ua = d.big ? d.ua * 0.35 : d.ua;
+      st = { kind: d.kind, n: L.n, a: L.a, b: L.b, l0: Float64Array.from(L.loss.map(l => l[0])), l1: Float64Array.from(L.loss.map(l => l[1])), l2: Float64Array.from(L.loss.map(l => l[2])),
+        c: Float64Array.from(L.ang.map(a => Math.cos(a * Math.PI / 180) / cell)), s: Float64Array.from(L.ang.map(a => Math.sin(a * Math.PI / 180) / cell)), cell: cell,
+        line: d.line, big: d.big > 0, soft: d.big ? softTone(d.big * 0.3) : null, tint: between === 'flat' && !d.big && !d.line,
+        key: key1 ? L.dk : -1, kc: Math.SQRT1_2 / (Math.max(2.5, o.nwCell * 0.35) * K), kcell: Math.max(2.5, o.nwCell * 0.35) * K,
+        ua: ua > 0, ud: ua > 0 ? underOf(L, L.a, ua, pk) : null, udb: ua > 0 && L.b ? underOf(L, L.b, ua, pk) : null,
+        ln: !!ln && !d.big, ll: L.lnLoss, inv: d.inv, ex: d.ex, z: d.z, cx: d.cx * K, cy: d.cy * K, col: d.col, col2: d.col2, pk: pk, pn: pn };
+      styles.set(id, st); return st;
+    }
+
+    /* ---- the panels of Repeat: strips of the busiest part, or the whole
+       picture four times ---- */
+    let pcx = 0.5;
+    if (n > 1) { let s = 0, sx = 0; for (let y = 1; y < hs; y++) for (let x = 1; x < ws; x++) { const i = y * ws + x, g = Math.abs(lev[i] - lev[i - 1]) + Math.abs(lev[i] - lev[i - ws]); s += g; sx += g * x; } const hw = 0.5 / Math.max(1, n === 4 ? 1 : n); pcx = Math.min(1 - hw, Math.max(hw, sx / s / ws)); }
+    const pw = n === 4 ? w / 2 : w / n, ph = n === 4 ? h / 2 : h;
+    const pz = n === 4 ? 2 : 1;
+    const offX = Math.round(o.plateOff * w * Math.cos(o.plateAngle * Math.PI / 180)), offY = Math.round(o.plateOff * w * Math.sin(o.plateAngle * Math.PI / 180));
+    const fa = o.duetAngle * Math.PI / 180, fca = Math.cos(fa), fsa = Math.sin(fa), fext = Math.abs(fca) * w + Math.abs(fsa) * h, fade = o.duet === 'fade';
+    const RK = rankLUT(), aaK = ln || quant || sw > 0;
+    const blurRGB = layers.some(l => l.act === 'blur') ? img.map(pl => blurPlane(downPlane(pl, w, h, ws, hs), ws, hs, 18 * ws / VOICE_W)) : null;
+    let oR = 0, oG = 0, oB = 0;
+
+    /* round-dot rank → antialiased ink, for one screen */
+    function dot(a, u, v, ic, is, cell) {
+      const du = u - Math.floor(u) - 0.5, dv = v - Math.floor(v) - 0.5, dd = Math.sqrt(du * du + dv * dv);
+      const vv = 1 - dd * Math.SQRT2, f = (vv < 0 ? 0 : vv) * 1023, k = f > 1022 ? 1022 : f | 0, g = RK[k + 1] - RK[k], R = RK[k] + g * (f - k);
+      let fw = 1e-4;
+      if (dd > 1e-6) { const gx = (du * ic + dv * is) / dd, gy = (dv * ic - du * is) / dd; fw = Math.abs(g) * 1446.7 * ((gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy)); if (fw < 1e-4) fw = 1e-4; }
+      let s = (a - R) / fw + 0.5; s = s < 0 ? 0 : s > 1 ? 1 : s;
+      return cell < 2.5 ? a + (s - a) * c01(cell - 1.5) : s;
+    }
+    function px(st, x, y, p) {
+      if (st.kind === 3) { oR = st.col[0]; oG = st.col[1]; oB = st.col[2]; if (st.ex) { oR *= 1 - st.ex[0]; oG *= 1 - st.ex[1]; oB *= 1 - st.ex[2]; } return; }
+      if (st.kind === 1 || st.kind === 4) {
+        if (st.kind === 1) { oR = PL[0]; oG = PL[1]; oB = PL[2]; } else { const t = y / h; oR = st.col[0] + (st.col2[0] - st.col[0]) * t; oG = st.col[1] + (st.col2[1] - st.col[1]) * t; oB = st.col[2] + (st.col2[2] - st.col[2]) * t; }
+        if (st.ex) { oR *= 1 - st.ex[0]; oG *= 1 - st.ex[1]; oB *= 1 - st.ex[2]; } return;
+      }
+      /* where in the picture this pixel looks */
+      let X = x, Y = y, q = p;
+      if (n > 1) { const c = Math.floor(x / pw), r = n === 4 ? Math.floor(y / ph) : 0; X = n === 4 ? (x - c * pw) * 2 : pcx * w + (x - (c + 0.5) * pw) * pz; Y = n === 4 ? (y - r * ph) * 2 : h / 2 + (y - h / 2) * pz; }
+      if (st.z !== 1) { X = st.cx + (X - st.cx) / st.z; Y = st.cy + (Y - st.cy) / st.z; }
+      if (n > 1 || st.z !== 1) { X = X | 0; Y = Y | 0; if (n > 1 && n < 4) { if (Y < 0) Y = -Y; if (Y >= h) Y = 2 * h - 2 - Y; } X = X < 0 ? 0 : X >= w ? w - 1 : X; Y = Y < 0 ? 0 : Y >= h ? h - 1 : Y; q = Y * w + X; }
+      if (st.kind === 2) { let v = c01((Ls[q] - LO) / span); v = c01((v - 0.5) * 1.12 + 0.5) * 0.94 + 0.02; v = linF(v); oR = oG = oB = v; if (st.ex) { oR *= 1 - st.ex[0]; oG *= 1 - st.ex[1]; oB *= 1 - st.ex[2]; } return; }
+      if (st.kind === 5) {
+        const fx = (x + 0.5) * ws / w - 0.5, fy = (y + 0.5) * hs / h - 0.5, r = bilinear(blurRGB[0], ws, hs, fx, fy), g = bilinear(blurRGB[1], ws, hs, fx, fy), b = bilinear(blurRGB[2], ws, hs, fx, fy), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        oR = linF(l + (r - l) * 2.2); oG = linF(l + (g - l) * 2.2); oB = linF(l + (b - l) * 2.2); return;
+      }
+      let m = 0; if (fade && st.b) m = smooth(0.3, 0.7, ((x - w / 2) * fca + (y - h / 2) * fsa) / fext + 1 - o.duetAt);
+      const nn = st.n, A = st.a, B = st.b, py = h - y - 0.5, xx = x + 0.5;
+      let ti = (TB[q] * TN) | 0, te = ti, tf = ti;
+      if (quant) {                                                    // a cut edge, antialiased: the coverage either side of it
+        const g = (Math.abs(TB[q] - TB[X + 1 < w ? q + 1 : q]) + Math.abs(TB[q] - TB[Y + 1 < h ? q + w : q])) * TN * 0.5; if (g > 1) { te = ti - g < 0 ? 0 : (ti - g) | 0; tf = ti + g > TN ? TN : (ti + g) | 0; }
+      }
+      let T0 = 1, T1 = 1, T2 = 1;
+      for (let k = 0; k < nn; k++) {
+        if (k === st.key) continue;
+        const ic = st.c[k], is = st.s[k], u = ic * xx - is * py, v = is * xx + ic * py; let a, i = ti;
+        if (st.big) {                                                 // enormous dots: one tone a dot, so each stays round
+          const fu = Math.floor(u) + 0.5, fv = Math.floor(v) + 0.5, c2 = st.cell * st.cell;
+          let sx = (ic * fu + is * fv) * c2, sy = h - (ic * fv - is * fu) * c2;
+          if (n > 1 || st.z !== 1) { sx = X + (sx - x) * (n > 1 ? pz : 1 / st.z); sy = Y + (sy - y) * (n > 1 ? pz : 1 / st.z); }
+          if (k === st.pk) { sx -= offX; sy -= offY; }
+          i = (bilinear(st.soft, ws, hs, sx * ws / w - 0.5, sy * hs / h - 0.5) * TN) | 0;
+          a = A[i * nn + k]; if (m > 0) a += (B[i * nn + k] - a) * m;
+          if (a > 0.7) a = 0.7;
+        } else {
+          if (k === st.pk) { const x2 = X - offX, y2 = Y - offY; i = x2 < 0 || y2 < 0 || x2 >= w || y2 >= h ? TN : (TB[y2 * w + x2] * TN) | 0; if (x2 < 0 || y2 < 0 || x2 >= w || y2 >= h) continue; a = A[i * nn + k]; }
+          else a = te !== tf ? (A[te * nn + k] + A[ti * nn + k] + A[tf * nn + k]) / 3 : A[i * nn + k];
+          if (m > 0) a += (B[i * nn + k] - a) * m;
+        }
+        if (a <= 0.004) continue;
+        let s;
+        if (st.tint) s = a;
+        else if (st.line) { const R = Math.abs(v - Math.floor(v) - 0.5) * 2, fw = 2 * ((is < 0 ? -is : is) + (ic < 0 ? -ic : ic)); s = (a - R) / fw + 0.5; s = s < 0 ? 0 : s > 1 ? 1 : s; }
+        else s = dot(a, u, v, ic, is, st.cell);
+        T0 *= 1 - s * st.l0[k]; T1 *= 1 - s * st.l1[k]; T2 *= 1 - s * st.l2[k];
+      }
+      const tq = TS[q], t0 = (tq * TN) | 0;
+      if (st.key >= 0) {
+        const k = st.key; let a = A[t0 * nn + k]; if (m > 0) a += (B[t0 * nn + k] - a) * m;
+        if (a > 0.004) { const c = st.kc, s = dot(a, c * (xx - py), c * (xx + py), c, c, st.kcell); T0 *= 1 - s * st.l0[k]; T1 *= 1 - s * st.l1[k]; T2 *= 1 - s * st.l2[k]; }
+      }
+      if (st.ln) {
+        let a = ln[q];
+        if (fillP) { let l = c01((fillP[q] - LO) / span); if (st.inv) l = 1 - l; const f = 1 - smooth(o.dlShadow - 0.02, o.dlShadow + 0.02, l); if (f > a) a = f; }
+        if (a > 0) { T0 *= 1 - a * st.ll[0]; T1 *= 1 - a * st.ll[1]; T2 *= 1 - a * st.ll[2]; }
+      }
+      if (st.ex) { T0 *= 1 - st.ex[0]; T1 *= 1 - st.ex[1]; T2 *= 1 - st.ex[2]; }
+      if (st.ua) {
+        const U = st.ud; let u0, u1, u2, i = t0 * 3;
+        if (aaK) {                                                    // a jump in the ramp, antialiased by the picture's own slope
+          const g = (Math.abs(tq - TS[X + 1 < w ? q + 1 : q]) + Math.abs(tq - TS[Y + 1 < h ? q + w : q])) * TN * 0.5, i0 = (t0 - g < 0 ? 0 : (t0 - g) | 0) * 3, i1 = (t0 + g > TN ? TN : (t0 + g) | 0) * 3;
+          u0 = (U[i0] + U[i] + U[i1]) / 3; u1 = (U[i0 + 1] + U[i + 1] + U[i1 + 1]) / 3; u2 = (U[i0 + 2] + U[i + 2] + U[i1 + 2]) / 3;
+        } else { u0 = U[i]; u1 = U[i + 1]; u2 = U[i + 2]; }
+        if (m > 0) { const V = st.udb; u0 += (V[i] - u0) * m; u1 += (V[i + 1] - u1) * m; u2 += (V[i + 2] - u2) * m; }
+        oR = u0 * T0; oG = u1 * T1; oB = u2 * T2;
+      } else { oR = PL[0] * T0; oG = PL[1] * T1; oB = PL[2] * T2; }
+    }
+
+    const d = out || new Uint8ClampedArray(N * 4);
+    let lastId = -1, st = null;
+    for (let y = 0, p = 0, i = 0; y < h; y++) {
+      const row = n === 4 && y >= ph ? 2 : 0;
+      for (let x = 0; x < w; x++, p++, i += 4) {
+        const pn = n > 1 ? (((x / pw) | 0) + row) << 12 : 0, id = pn | key[p];
+        if (id !== lastId) { st = styleOf(id); lastId = id; }
+        px(st, x, y, p);
+        if (eb[p]) {
+          const r = oR, g = oG, b = oB, a = key[p] & eb[p] ? 1 - ew[p] : ew[p];
+          px(styleOf(pn | (key[p] ^ eb[p])), x, y, p); oR = r + (oR - r) * a; oG = g + (oG - g) * a; oB = b + (oB - b) * a;
+        }
+        d[i] = srgbF(oR) * 255; d[i + 1] = srgbF(oG) * 255; d[i + 2] = srgbF(oB) * 255; d[i + 3] = 255;
+      }
+    }
+    return d;
+  }
+
+  /* ---- DEAL: one seed, a whole look. One loud idea, one or two quiet
+     ones — never everything at once. `lock` names the parts to keep
+     ({ colour, swing, graphics, print }), `cur` what they are now. ---- */
+  function deal(seed, lock, cur) {
+    lock = lock || {}; cur = cur || {};
+    const part = salt => mulberry32(0xDEA1 + (seed | 0) * 104729 + salt * 7907), out = {};
+    const pick = (r, a) => a[Math.floor(r() * a.length)];
+    let r = part(1);
+    out.treatment = lock.print ? cur.treatment : pick(r, ['news', 'news', 'dotline', 'cut', 'cut']);
+    r = part(2);
+    const keys = Object.keys(RAMPS).filter(k => k !== 'quiet'), ramp = pick(r, keys), sp = r();
+    out.ramp = ramp; out.ramp2 = mateOf(ramp, Math.floor(r() * 3));
+    out.duet = 'none'; out.duetAngle = pick(r, [90, 90, 0, 60, -60, 30]); out.duetAt = 0.36 + r() * 0.28;
+    r = part(3); out.swing = Math.round((0.35 + r() * 0.65) * 20) / 20;
+    r = part(4);
+    const lead = r();
+    Object.assign(out, { gfx: 'none', gfxSeed: 1 + Math.floor(r() * 9999), jump: 0, massFlat: 'none', stepRepeat: 1, plateOff: 0, plateAngle: pick(r, [0, 20, 160, 90]) });
+    if (lead < 0.62) { out.gfx = pick(r, GFX_LAYOUTS); if (sp < 0.35) out.duet = 'mass'; if (out.gfx !== 'curtain' && r() < 0.2) out.jump = 40; }
+    else if (lead < 0.72) { out.stepRepeat = pick(r, [2, 3, 4]); }
+    else if (lead < 0.82) { out.massFlat = 'light'; if (sp < 0.5) out.duet = 'fade'; }
+    else if (lead < 0.92) { out.jump = pick(r, [40, 56, 72]); out.duet = pick(r, ['mass', 'cut', 'none']); }
+    else { out.plateOff = 0.05 + r() * 0.05; out.duet = sp < 0.5 ? 'cut' : 'none'; }
+    if (lock.colour) for (const k of ['ramp', 'ramp2', 'duet', 'duetAngle', 'duetAt']) out[k] = cur[k];
+    if (lock.swing) out.swing = cur.swing;
+    if (lock.graphics) for (const k of ['gfx', 'gfxSeed', 'jump', 'massFlat', 'stepRepeat', 'plateOff', 'plateAngle']) out[k] = cur[k];
+    return out;
+  }
+
   /* ---- Move colour: a pair from the print's own scheme (the ramp, or the
      ink set) on its paper, by the same linear-light multiply. The lab's
      scheme(). Auto picks per move, as in Donald's pieces. ---- */
@@ -1608,6 +2095,7 @@
     REV: REV,
     /* the riso voice (rev 5) */
     VOICE_W: VOICE_W, RAMPS: RAMPS, VOICE_DEFAULTS: VOICE_DEFAULTS, VOICE_TREATMENTS: VOICE_TREATMENTS, MOVE_AUTO: MOVE_AUTO,
+    PLAY_DEFAULTS: PLAY_DEFAULTS, GFX_LAYOUTS: GFX_LAYOUTS, GFX_ACTS: GFX_ACTS, RAMP_MATES: RAMP_MATES, deal: deal, playOn: playOn, gfxLayout: gfxLayout,
     rampAt: rampAt, voiceRender: voiceRender, voiceInks: voiceInks, voiceLevels: voiceLevels, moveColours: moveColours,
     planesFrom: planesFrom, lumaPlane: lumaPlane, blurPlane: blurPlane, blurPlanes: blurPlanes, downPlane: downPlane,
     kuwahara: kuwahara, amScreen: amScreen, quantise: quantise, xdog: xdog, voiceSheet: voiceSheet,

@@ -18,7 +18,7 @@ import { EM } from '../studio-shared/util.js';
 import { LOGO_SIZE, LOGO_GAP } from './umbrella-tag.js';
 import { seResolve, seShadowCss, sePad, seColAlign, seRowAlign, seShadow } from './elements/style.js';
 import {
-  loadCachedImage, getSample, SE_DAY_INK, posterDayOf, risoSig, photoSources, drawPhotoPress, photoOpts, PhotoEl,
+  loadCachedImage, getSample, SE_DAY_INK, posterDayOf, risoSig, photoSources, drawPhotoPress, photoOpts, PhotoEl, posterZones,
 } from './elements/photo.jsx';
 import { BlockEl, ShapeEl, IconEl, RuleEl, BurstEl, InkmarkEl, TicketInkMark } from './elements/graphics.jsx';
 import { titleFx, groundOf as fxGround, FxTitle, fxPad } from './elements/title-fx.jsx';
@@ -138,7 +138,7 @@ function renderRich(text){
 }
 
 
-function StudioElement({ el, theme, posterAccentHex, posterAccent, posterDay, selected, dragging, onElPointerDown, exporting }){
+function StudioElement({ el, theme, posterAccentHex, posterAccent, posterDay, selected, dragging, onElPointerDown, exporting, zones }){
   const t = seTheme(theme);
   // Two independent colour roles, each falling back to the legacy single
   // `color` when its own field is unset — so older docs/templates render
@@ -186,7 +186,7 @@ function StudioElement({ el, theme, posterAccentHex, posterAccent, posterDay, se
           fontFamily:MONT, fontWeight:700, textTransform:'uppercase', letterSpacing:EM(TRACK.label), fontSize:12, color:seTheme(theme).shadow(0.7), textAlign:'center' }}>
           <span>Partner logo</span><span style={{ fontWeight:600, fontSize:10, opacity:.8 }}>upload a PNG →</span>
         </div>
-      : <PhotoEl el={el} theme={theme} inkKey={inkKey} inkDensity={inkDensity} selected={selected} exporting={exporting} />;
+      : <PhotoEl el={el} theme={theme} inkKey={inkKey} inkDensity={inkDensity} selected={selected} exporting={exporting} zones={zones} />;
     return <Wrap el={el} wrap={pwrap} sel={selected} onDown={onElPointerDown}>{inner}</Wrap>;
   }
 
@@ -906,6 +906,8 @@ export {
   StudioElementMemo as StudioElement,
   /* The photo press, shared with the Inspector's treatment strip. */
   photoSources, drawPhotoPress, photoOpts, risoSig,
+  /* where bare type sits over a photo, for the print under it */
+  posterZones,
   /* One decode per photo, shared with the library's thumbnail warm-up. */
   loadCachedImage,
   /* The title's rendered line height (Vietnamese-aware) — the canvas editor and

@@ -9,7 +9,7 @@
    ============================================================ */
 import { inkTitle, INK_CHOICES, PALETTE as AP_PAL } from '../studio-shared/brand.js';
 import { ImageIntake, PhotoUpload } from '../studio-shared/image-intake.jsx';
-import { PressPanels, SEP_SCREENS, PressStock, PressFold, ProofFold, VoicePanel } from '../studio-shared/press-panels.jsx';
+import { PressPanels, SEP_SCREENS, PressStock, PressFold, ProofFold, VoicePanel, DealRow } from '../studio-shared/press-panels.jsx';
 import { risoOpts } from './print-layout.js';
 import { Slider, Chips, Fold, Hint, AccentRow } from './controls.jsx';
 
@@ -154,6 +154,7 @@ function ImageControls({ el, update, onFile, docAccent }){
 
       <Fold id="im-treat" title={'Riso treatment · '+(IMG_TREATS.find(x=>x.v===t)||{l:t}).l} open>
         <Chips options={IMG_TREATS} value={t} onChange={v=>update(Object.assign({ treatment:v }, IMG_TREAT_PRESETS[v]||{}))} />
+        <DealRow el={el} update={update} presets={IMG_TREAT_PRESETS} />
         {t!=='none' && !rampOn && <React.Fragment>
           <Chips label="Main ink" options={[{v:true,l:'Doc accent'},{v:false,l:'Custom'}]} value={el.followAccent!==false} onChange={v=>update({ followAccent:v })} />
           {el.followAccent===false && <AccentRow value={el.ink} onChange={v=>update({ ink:v })} />}

@@ -13,7 +13,7 @@
    ============================================================ */
 import { PrintImg } from './print-store.js';
 import { FACES as FACES_, faceFor, PALETTE_CMYK, PT_PER_MM } from './print-paper.js';
-import { risoOpts } from './print-layout.js';
+import { risoOpts, printZones } from './print-layout.js';
 import { ACCENTS } from '../studio-shared/brand.js';
 
 function L(){ return window.PDFLib; }
@@ -49,7 +49,7 @@ async function embedFonts(pdf){
    SOURCE actually gives at print size. */
 const RASTER_CAP = 4000;
 function dataURLtoBytes(u){ const b=atob((u.split(',')[1])||''); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
-async function rasterizeImage(pdf, el, accentName, report){
+async function rasterizeImage(pdf, el, accentName, report, els){
   if(typeof document==='undefined' || !window.RISO) return null;
   let img=null;
   /* a photo that couldn't be read stops the PDF (print-imposition.js): only one that isn't there may print blank */
@@ -61,7 +61,7 @@ async function rasterizeImage(pdf, el, accentName, report){
   const cv=document.createElement('canvas'); cv.width=Math.max(1,pxW); cv.height=Math.max(1,pxH);
   if(img){ window.RISO.setSource(img);
     if(window.RISO.setTransform) window.RISO.setTransform({ scale:el.imgScale||1, x:el.imgX||0, y:el.imgY||0, rot:el.imgRot||0 });
-    window.RISO.render(cv, el.treatment||'none', risoOpts(el, accentName)); }
+    window.RISO.render(cv, el.treatment||'none', risoOpts(el, accentName, printZones(els, el, accentName))); }
   else {
     /* no pixels — the frame prints blank. Say so: the report goes back to the
        app, which shows it, instead of a console line nobody reads. */

@@ -1063,16 +1063,10 @@
       [0, { ink: 1, yellow: 1 }], [.36, { ink: .92, yellow: 1 }], [.37, { yellow: 1 }], [.76, { yellow: .95 }], [.77, { yellow: .12 }], [1, {}]] },
     duel: { l: 'Duel', inks: ['blue', 'pink'], stops: [
       [0, { blue: 1, pink: 1 }], [.26, { blue: 1, pink: .85 }], [.27, { blue: 1 }], [.48, { blue: .85 }], [.49, { pink: 1 }], [.74, { pink: .8 }], [.75, { pink: .2 }], [1, {}]] },
-    quiet: { l: 'Quiet', inks: ['purple', 'amber', 'green'], stops: [
-      [0, { purple: 1 }], [.17, { purple: .9 }], [.18, { purple: .42, green: .3 }], [.34, { purple: .24, green: .2 }], [.35, { purple: .16, amber: .5 }], [.5, { amber: .34 }], [.51, { amber: .14 }], [.66, {}], [1, {}]] },
     negative: { l: 'Negative', inks: ['ink', 'purple', 'pink', 'amber'], stops: [
       [0, { amber: .12 }], [.16, { amber: .5 }], [.17, { amber: 1 }], [.36, { amber: 1, pink: .3 }], [.37, { pink: 1, amber: .4 }], [.6, { pink: 1 }], [.61, { purple: 1, pink: .5 }], [.8, { purple: 1, ink: .3 }], [1, { purple: 1, ink: .92 }]] },
-    acid: { l: 'Acid', inks: ['ink', 'green', 'pink', 'yellow'], stops: [
-      [0, { ink: 1, green: .6 }], [.13, { ink: .8, green: 1 }], [.14, { green: 1 }], [.3, { green: .95, yellow: .4 }], [.31, { yellow: .9 }], [.45, { yellow: 1 }], [.46, { pink: 1 }], [.68, { pink: .85 }], [.69, { yellow: 1, pink: .1 }], [.86, { yellow: .6 }], [1, { yellow: .1 }]] },
     golden: { l: 'Golden', inks: ['purple', 'red', 'amber'], stops: [
       [0, { purple: 1, red: .7 }], [.14, { purple: 1, red: .3 }], [.32, { purple: .85 }], [.33, { red: .5, amber: 1 }], [.52, { amber: 1, red: .15 }], [.53, { amber: .95 }], [.74, { amber: .7 }], [.75, { purple: .22 }], [.88, { purple: .1 }], [1, {}]] },
-    lagoon: { l: 'Lagoon', inks: ['ink', 'purple', 'blue', 'green'], stops: [
-      [0, { ink: .7, purple: 1, blue: 1 }], [.18, { ink: .2, purple: .9, blue: 1 }], [.19, { blue: 1, green: .75 }], [.38, { blue: .8, green: .6 }], [.39, { green: .85 }], [.58, { green: .55, blue: .1 }], [.59, { blue: .4 }], [.8, { blue: .2 }], [1, {}]] },
     candy: { l: 'Candy', inks: ['purple', 'blue', 'pink', 'yellow'], stops: [
       [0, { purple: 1, blue: 1 }], [.17, { purple: .6, blue: 1 }], [.18, { blue: .95 }], [.34, { blue: .7 }], [.35, { pink: 1 }], [.55, { pink: .9, yellow: .2 }], [.56, { yellow: 1 }], [.76, { yellow: .85 }], [.77, { blue: .3 }], [.9, { blue: .14 }], [1, {}]] }
   };
@@ -1616,47 +1610,48 @@
      one print. Every shape is an ACT on the print, never a sticker over it.
 
        gfxText   where type sits: the picture there prints in the scheme's
-                 darkest inks, so cream type reads and nothing is hidden
+                 darkest inks under light type, its palest under dark type,
+                 so the words read and the picture still runs behind them
        swing     one dial: tone contrast, harder jumps, dots further apart
-       duet      the second ramp takes over: fade · cut (across the frame)
-                 or mass (one scheme behind, one in front)
+       duet      the second ramp takes over: cut (across the frame, at an
+                 angle) or mass (one scheme behind, one in front)
        gfx       a layout of 2–5 shapes dealt by seed; each does one act
        jump      the ground behind prints in enormous dots
-       massFlat  the darkest or lightest mass goes flat, one solid ink
-       stepRepeat the print stepped 2–4 times, each in the next ramp
+       massFlat  the lightest mass goes flat, one solid ink
+       stepRepeat the picture four times, each in the next ramp
        plateOff  one ink's plate moved a long way, on purpose
 
      All off by default: voiceRender only comes here when one is on, so an
-     older photo prints through the path above, untouched. Lengths are
+     older photo prints through the path above, untouched. They work on a
+     ramp; Photo colour has none, so there they all stand down. Lengths are
      design px at VOICE_W; seeds never read the pixel size. ---- */
   const PLAY_DEFAULTS = {
     swing: 0, ramp2: null, duet: 'none', duetAngle: 90, duetAt: 0.5,
-    gfx: 'none', gfxSeed: 1, gfxAct: 'auto', gfxGrid: null, gfxText: null,
+    gfx: 'none', gfxSeed: 1, gfxAct: 'auto', gfxText: null,
     jump: 0, massFlat: 'none', massInk: null,
     stepRepeat: 1, plateOff: 0, plateAngle: 20
   };
-  const GFX_LAYOUTS = ['blocks', 'columns', 'sun', 'curtain', 'cross', 'grid', 'horizon', 'rings', 'window'];
-  const GFX_ACTS = ['turn', 'ramp2', 'big', 'one', 'bare', 'grey', 'solid', 'line', 'zoom'];
+  const GFX_LAYOUTS = ['window', 'columns', 'sun', 'rings', 'horizon', 'blocks', 'curtain'];
+  const GFX_ACTS = ['ramp2', 'turn', 'big', 'grey', 'one'];     // what a host offers; Auto mixes these with bare, solid, line and zoom
   /* second ramps that read as a different scheme beside the first */
   const RAMP_MATES = {
-    dusk: ['lagoon', 'ice', 'taxi'], infra: ['jungle', 'ice', 'taxi'], neon: ['taxi', 'lagoon', 'ice'], pastel: ['taxi', 'jungle', 'lagoon'],
-    jungle: ['infra', 'heat', 'duel'], heat: ['ice', 'lagoon', 'jungle'], ice: ['heat', 'infra', 'golden'], taxi: ['infra', 'duel', 'ice'],
-    duel: ['taxi', 'jungle', 'lagoon'], quiet: ['heat', 'infra', 'golden'], negative: ['lagoon', 'jungle', 'ice'], acid: ['ice', 'lagoon', 'taxi'],
-    golden: ['ice', 'lagoon', 'jungle'], lagoon: ['heat', 'infra', 'golden'], candy: ['taxi', 'jungle', 'ice']
+    dusk: ['jungle', 'ice', 'taxi'], infra: ['jungle', 'ice', 'taxi'], neon: ['taxi', 'jungle', 'ice'], pastel: ['taxi', 'jungle', 'ice'],
+    jungle: ['infra', 'heat', 'duel'], heat: ['ice', 'taxi', 'jungle'], ice: ['heat', 'infra', 'golden'], taxi: ['infra', 'duel', 'ice'],
+    duel: ['taxi', 'jungle', 'ice'], negative: ['taxi', 'jungle', 'ice'], golden: ['ice', 'taxi', 'jungle'], candy: ['taxi', 'jungle', 'ice']
   };
-  function mateOf(k, i) { const m = (RAMP_MATES[k] || ['infra', 'jungle', 'ice']).filter(q => RAMPS[q]); return m[(i || 0) % m.length]; }
+  function mateOf(k, i) { const m = RAMP_MATES[k] || RAMP_MATES.infra; return m[(i || 0) % m.length]; }
   function playOn(o) {
+    if (!o.ramp || !RAMPS[o.ramp]) return false;
     return o.swing > 0 || (o.duet && o.duet !== 'none') || (o.gfx && o.gfx !== 'none') || !!(o.gfxText && o.gfxText.length) || o.jump > 0 || (o.massFlat && o.massFlat !== 'none') || o.stepRepeat > 1 || o.plateOff > 0;
   }
   const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
   /* ---- the shapes: composed, not scattered. A module is a twelfth of the
-     width (or the poster's own grid); every layout has one big thing, one
-     medium, one small, off centre, and something running off the sheet.
+     width; every layout has one big thing, one medium, one small, off
+     centre, and something running off the sheet.
      Units: modules, origin top left. ---- */
-  function gfxLayout(name, seed, W, H, grid, act) {
-    const rnd = mulberry32(0x6F7A + (seed | 0) * 7919), m = grid && grid.step > 0 ? grid.step : W / 12;
-    const ox = grid ? grid.ox || 0 : 0, oy = grid ? grid.oy || 0 : 0;
+  function gfxLayout(name, seed, W, H, act) {
+    const rnd = mulberry32(0x6F7A + (seed | 0) * 7919), m = W / 12;
     const C = W / m, R = H / m, S = [];
     const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
     const fx = rnd() < 0.5, fy = rnd() < 0.5;
@@ -1686,12 +1681,6 @@
       add('big', { t: 'bars', x0: 0, y0: 0, x1: C, y1: R, p: pick([0.5, 0.75, 1]), d: 0.5, dir: 'v', behind: true, act: pick(['wash', 'wash', 'bare', 'ramp2', 'turn']) });
       const y = Math.round(R * 0.66) + ri(0, 2); add('med', box(ri(3, 6), y, C + 1, y + ri(1, 2)));
       add('sml', { t: 'disc', x: ri(2, 4), y: ri(3, 5), r: ri(2, 4) / 2 });
-    } else if (name === 'cross') {
-      const b = ri(1, 2), x = ri(4, 5), y = Math.round(R * 0.4) + ri(-1, 1);
-      add('big', { t: 'plus', x: x, y: y, a: 20, b: b });
-      add('sml', { t: 'disc', x: x + b + 3, y: y - b - 2.5, r: ri(3, 4) / 2 });
-    } else if (name === 'grid') {
-      const q = pick([3, 3, 4]); add('big', { t: 'cells', q: q, seed: seed | 0, thr: 0.35 + rnd() * 0.12 });
     } else if (name === 'horizon') {
       const y = Math.round(R * 0.56) + ri(-1, 2);
       add('big', box(-1, y, C + 1, R + 1, { act: act && act !== 'auto' ? act : pick(['turn', 'turn', 'ramp2']) }));
@@ -1709,18 +1698,18 @@
     /* turned round by the seed (a curtain always hangs; a window's frame is a frame) */
     const flipX = fx, flipY = fy && name !== 'curtain' && name !== 'horizon';
     for (const s of S) {
-      if (s.t === 'frame' || s.t === 'cells') { s.fx = flipX; s.fy = flipY; continue; }
+      if (s.t === 'frame') continue;
       if (s.x0 != null) {
         if (flipX) { const a = C - s.x1; s.x1 = C - s.x0; s.x0 = a; }
         if (flipY) { const a = R - s.y1; s.y1 = R - s.y0; s.y0 = a; }
       } else { if (flipX) s.x = C - s.x; if (flipY) s.y = R - s.y; }
     }
-    return { m: m, ox: ox, oy: oy, C: C, R: R, shapes: S, rnd: rnd };
+    return { m: m, C: C, R: R, shapes: S, rnd: rnd };
   }
 
   /* one shape → its coverage, handed to put(p, a), a in 0..1 (antialiased) */
-  function drawShape(s, G, w, h, K, ends, put) {
-    const m = G.m * K, ox = G.ox * K, oy = G.oy * K, X = v => Math.round(v * m + ox), Y = v => Math.round(v * m + oy);
+  function drawShape(s, G, w, h, K, put) {
+    const m = G.m * K, X = v => Math.round(v * m), Y = X;
     const rect = (x0, y0, x1, y1) => { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(w, x1); y1 = Math.min(h, y1); for (let y = y0; y < y1; y++) for (let x = x0, p = y * w + x0; x < x1; x++, p++) put(p, 1); };
     if (s.t === 'box') rect(X(s.x0), Y(s.y0), X(s.x1), Y(s.y1));
     else if (s.t === 'plus') {
@@ -1737,15 +1726,8 @@
       const v = s.dir === 'v', a0 = v ? s.x0 : s.y0, a1 = v ? s.x1 : s.y1, n = Math.round((a1 - a0) / s.p);
       for (let i = 0; i < n; i++) {
         const q0 = a0 + (i + (1 - s.d) / 2) * s.p, q1 = q0 + s.d * s.p;
-        if (v) { let yb = Y(s.y1); if (s.hang && ends) { const e = ends((q0 + q1) / 2 * m / w); if (e < 0.1) continue; yb = Math.min(yb, Math.round(e * h)); } rect(X(q0), Y(s.y0), X(q1), yb); }
+        if (v) rect(X(q0), Y(s.y0), X(q1), Y(s.y1));
         else rect(X(s.x0), Y(q0), X(s.x1), Y(q1));
-      }
-    } else if (s.t === 'cells') {
-      /* a grid with cells missing: dense at one corner, dissolving away */
-      const nx = Math.ceil(G.C / s.q), ny = Math.ceil(G.R / s.q), rn = mulberry32(0xCE11 + s.seed * 131);
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-        const u = nx > 1 ? i / (nx - 1) : 0, v = ny > 1 ? j / (ny - 1) : 0, e = ((s.fx ? 1 - u : u) + (s.fy ? 1 - v : v)) / 2;
-        if (rn() * 0.5 + e * 0.75 < s.thr + 0.12) rect(X(i * s.q), Y(j * s.q), X((i + 1) * s.q), Y((j + 1) * s.q));
       }
     } else if (s.t === 'frame') {
       const f = Math.round(s.m * m); rect(0, 0, w, f); rect(0, h - f, w, h); rect(0, f, f, h - f); rect(w - f, f, w, h - f);
@@ -1763,10 +1745,10 @@
     if (w > 200) L0 = downPlane(L0, w, h, 200, Math.max(1, Math.round(200 * h / w)));
     const lv = voiceLevels(L0), LO = lv.lo, HI = lv.hi, cdf = lv.cdf, span = Math.max(1e-6, HI - LO);
 
-    /* the ramps in play. Photo colour prints as Infrared here for now */
-    const R1 = o.ramp && RAMPS[o.ramp] ? o.ramp : 'infra';
+    /* the ramps in play (playOn made sure of the first) */
+    const R1 = o.ramp;
     const R2 = o.ramp2 && RAMPS[o.ramp2] ? o.ramp2 : mateOf(R1, 0);
-    const n = Math.max(1, Math.min(4, o.stepRepeat | 0)), seq = [R1, R2, mateOf(R2, 1) === R1 ? mateOf(R2, 2) : mateOf(R2, 1), mateOf(R1, 2)];
+    const n = o.stepRepeat > 1 ? 4 : 1, seq = [R1, R2, mateOf(R2, 1) === R1 ? mateOf(R2, 2) : mateOf(R2, 1), mateOf(R1, 2)];
 
     /* luma → tone: levels, the equalisation, and Swing's contrast */
     const EQ = new Float32Array(4098);
@@ -1787,8 +1769,8 @@
       if (o.ctEdges > 0) ln = xdog(blurPlane(lk, w, h, K), blurPlane(lk, w, h, 1.6 * K), o.ctEdges * 30, 0, 0, 1);
     } else { TB = tone(blurPlane(Ls, w, h, o.nwSoft * K)); cell0 = o.nwCell; keyOn = o.nwKey !== 'dots'; under = o.nwUnderSrc === 'paper' ? 0 : o.nwUnder; }
 
-    /* the picture small — 250 across at every size, so masses, hanging bars
-       and enormous dots land the same in a thumbnail and an export */
+    /* the picture small — 250 across at every size, so masses and
+       enormous dots land the same in a thumbnail and an export */
     const ws = Math.min(w, 250), hs = Math.max(1, Math.round(ws * h / w));
     const small = downPlane(Ls, w, h, ws, hs), lev = small.map(v => c01((v - LO) / span));
     const blurS = sig => { let b = blurPlane(small, ws, hs, sig * ws / VOICE_W); const t = new Float32Array(b.length); for (let i = 0; i < t.length; i++) { const f = c01(b[i]) * 4096; t[i] = EQ[f | 0]; } return t; };
@@ -1796,10 +1778,9 @@
     /* a mass of the picture as a mask with real edges: thresholded soft,
        specks dropped, then pulled back onto the photo by a guided filter */
     function massMask(kind) {
-      const tight = kind !== 'back', B = blurPlane(lev, ws, hs, (tight ? 2.2 : 6) * ws / 250), Q = Float32Array.from(B).sort(), M = new Float32Array(B.length);
+      const tight = kind === 'light', B = blurPlane(lev, ws, hs, (tight ? 2.2 : 6) * ws / 250), Q = Float32Array.from(B).sort(), M = new Float32Array(B.length);
       let thr, dark;
-      if (kind === 'dark') { thr = Q[(Q.length * 0.27) | 0]; dark = true; }
-      else if (kind === 'light') { thr = Q[(Q.length * 0.74) | 0]; dark = false; }
+      if (tight) { thr = Q[(Q.length * 0.74) | 0]; dark = false; }
       else {                                                          // back: the side of the tone split the top edge belongs to, unless one side is plainly calmer
         const hst = new Float64Array(64); for (const v of B) hst[Math.min(63, (v * 64) | 0)]++;
         let best = -1, wB = 0, sB = 0, sT = 0; for (let i = 0; i < 64; i++) sT += i * hst[i];
@@ -1840,19 +1821,18 @@
     else if (sw > 0.05) fill(backM(), layer('swell', { mul: 1 + 2.2 * sw }));
     const rampInks = Array.from(new Set(RAMPS[R1].inks.concat(RAMPS[R2].inks))).filter(k => k !== 'ink');
     const hotOrder = rampInks.slice().sort((a, b) => chroma01(inkHex(b)) - chroma01(inkHex(a)));
-    if (o.massFlat !== 'none') fill(massMask(o.massFlat), layer('flat', { ink: o.massInk || (o.massFlat === 'dark' ? hotOrder.find(k => k !== 'yellow' && k !== 'amber') || 'ink' : hotOrder.find(k => k === 'yellow' || k === 'amber' || k === 'pink') || hotOrder[0]) }));
+    if (o.massFlat === 'light') fill(massMask('light'), layer('flat', { ink: o.massInk || hotOrder.find(k => k === 'yellow' || k === 'amber' || k === 'pink') || hotOrder[0] }));
     if (o.gfx !== 'none') {
-      const G = gfxLayout(o.gfx, o.gfxSeed, VOICE_W, H0, o.gfxGrid, o.gfxAct);
-      const Lh = blurPlane(lev, ws, hs, 3 * ws / 100);
-      const ends = u => { const x = Math.min(ws - 1, Math.max(0, Math.floor(u * ws))); let y = 0; while (y < hs && Lh[y * ws + x] > 0.4) y++; return y / hs - 0.02; };
+      const G = gfxLayout(o.gfx, o.gfxSeed, VOICE_W, H0, o.gfxAct);
       for (const s of G.shapes) {
         const inks = s.dark ? ['ink'] : hotOrder, f = layer(s.act, { ink: inks[Math.floor(G.rnd() * Math.min(3, inks.length))], shape: s, size: 40 + Math.round(G.rnd() * 3) * 8,
-          cx: s.x != null ? s.x * G.m + G.ox : (s.x0 + s.x1) / 2 * G.m + G.ox, cy: s.y != null ? s.y * G.m + G.oy : (s.y0 + s.y1) / 2 * G.m + G.oy });
+          cx: (s.x != null ? s.x : (s.x0 + s.x1) / 2) * G.m, cy: (s.y != null ? s.y : (s.y0 + s.y1) / 2) * G.m });
         const bk = s.behind ? backM() : null;
-        drawShape(s, G, w, h, K, ends, bk ? (p, a) => f(p, a * bk[p]) : f);
+        drawShape(s, G, w, h, K, bk ? (p, a) => f(p, a * bk[p]) : f);
       }
     }
-    if (o.gfxText) { const f = layer('deep'); for (const c of o.gfxText) for (let y = Math.max(0, Math.round(c[1] * h)); y < Math.min(h, Math.round(c[3] * h)); y++) for (let x = Math.max(0, Math.round(c[0] * w)), p = y * w + x; x < Math.min(w, Math.round(c[2] * w)); x++, p++) f(p, 1); }
+    /* type sits here: [x0, y0, x1, y1, 'light' for dark type] in fractions */
+    if (o.gfxText) for (const pale of [false, true]) { const zs = o.gfxText.filter(c => (c[4] === 'light') === pale); if (!zs.length) continue; const f = layer(pale ? 'pale' : 'deep'); for (const c of zs) for (let y = Math.max(0, Math.round(c[1] * h)); y < Math.min(h, Math.round(c[3] * h)); y++) for (let x = Math.max(0, Math.round(c[0] * w)), p = y * w + x; x < Math.min(w, Math.round(c[2] * w)); x++, p++) f(p, 1); }
 
     /* ---- styles: what a stack of acts prints ---- */
     const luts = new Map();
@@ -1865,23 +1845,23 @@
       return o2;
     }
     function lut(d) {
-      const id = [d.ramp, d.inv, d.one, d.fade, d.deep].join(); let L = luts.get(id); if (L) return L;
-      const r = RAMPS[d.ramp], r2 = d.fade ? RAMPS[d.fade] : null;
-      let keys = d.one ? [d.one] : byLuma(Array.from(new Set(r.inks.concat(r2 ? r2.inks : []))));
+      const id = [d.ramp, d.inv, d.one, d.zone].join(); let L = luts.get(id); if (L) return L;
+      const r = RAMPS[d.ramp];
+      let keys = d.one ? [d.one] : byLuma(r.inks.slice());
       const dark = keys[0], lnInk = d.one ? d.one : keys.indexOf('ink') >= 0 ? 'ink' : dark;
       if (dropInk && keys.length > 1) keys = keys.filter(k => k !== 'ink');
       const nn = keys.length, mk = rr => {
         const cov = new Float32Array((TN + 2) * nn);
-        /* deep: the 14 % of the ramp that prints darkest, stretched over every tone */
-        let lo = 0; if (d.deep) { let best = 9; for (let q = 0; q <= 43; q++) { let l = 0; for (let e = 0; e < 5; e++) { const c = rampPush(rr, q / 50 + e * 0.035), T = [1, 1, 1]; for (const k in c) { const x = lossOf(k); for (let j = 0; j < 3; j++) T[j] *= 1 - c[k] * x[j]; } l += 0.2126 * T[0] + 0.7152 * T[1] + 0.0722 * T[2]; } if (l < best) { best = l; lo = q / 50; } } }
+        /* a type zone: the 14 % of the ramp that prints darkest (or palest), stretched over every tone */
+        let lo = 0; if (d.zone) { let best = 9; for (let q = 0; q <= 43; q++) { let l = 0; for (let e = 0; e < 5; e++) { const c = rampPush(rr, q / 50 + e * 0.035), T = [1, 1, 1]; for (const k in c) { const x = lossOf(k); for (let j = 0; j < 3; j++) T[j] *= 1 - c[k] * x[j]; } l += (0.2126 * T[0] + 0.7152 * T[1] + 0.0722 * T[2]) * (d.zone === 'pale' ? -1 : 1); } if (l < best) { best = l; lo = q / 50; } } }
         for (let i = 0; i <= TN + 1; i++) {
-          let t = Math.min(1, i / TN); if (d.inv) t = 1 - t; if (d.deep) t = lo + t * 0.14;
+          let t = Math.min(1, i / TN); if (d.inv) t = 1 - t; if (d.zone) t = lo + t * 0.14;
           const c = d.one ? { [d.one]: smooth(0.02, 0.98, 1 - t) } : rampPush(rr, t);
           for (let j = 0; j < nn; j++) { let a = c[keys[j]] || 0; if (quant) a = Math.round(a * quant) / quant; if (wt !== 1) a = Math.pow(a, wt); cov[i * nn + j] = a; }
         }
         return cov;
       };
-      L = { keys: keys, n: nn, a: mk(r), b: r2 ? mk(r2) : null, loss: keys.map(lossOf), ang: angleSet(keys.map(k => inkHex(k))), dk: 0, lnLoss: lossOf(lnInk) };
+      L = { keys: keys, n: nn, a: mk(r), loss: keys.map(lossOf), ang: angleSet(keys.map(k => inkHex(k))), dk: 0, lnLoss: lossOf(lnInk) };
       luts.set(id, L); return L;
     }
     function underOf(L, cov, ua, skip) {
@@ -1894,10 +1874,10 @@
     function styleOf(id) {
       let st = styles.get(id); if (st) return st;
       const pn = id >> 12, bits = id & 4095;
-      const d = { kind: 0, ramp: seq[pn % seq.length], other: n > 1 ? seq[(pn + 1) % seq.length] : R2, inv: !!o.inv, one: null, cell: cell0 * (1 + 0.45 * sw), big: 0, deep: false, line: between === 'line', ua: under * (1 - 0.35 * sw), key: keyOn, ex: null, z: 1, cx: 0, cy: 0, col: null, col2: null };
+      const d = { kind: 0, ramp: seq[pn % seq.length], other: n > 1 ? seq[(pn + 1) % seq.length] : R2, inv: !!o.inv, one: null, cell: cell0 * (1 + 0.45 * sw), big: 0, zone: '', line: between === 'line', ua: under * (1 - 0.35 * sw), key: keyOn, ex: null, z: 1, cx: 0, cy: 0, col: null, col2: null };
       for (let i = 0; i < layers.length; i++) if (bits & (1 << i)) {
         const a = layers[i], act = a.act;
-        if (act === 'turn' || act === 'ramp2' || act === 'big' || act === 'one' || act === 'line' || act === 'zoom' || act === 'deep') { if (d.kind) { d.kind = 0; d.one = null; d.ex = null; } }
+        if (act === 'turn' || act === 'ramp2' || act === 'big' || act === 'one' || act === 'line' || act === 'zoom' || act === 'deep' || act === 'pale') { if (d.kind) { d.kind = 0; d.one = null; d.ex = null; } }
         if (act === 'turn') d.inv = !d.inv;
         else if (act === 'ramp2') { const q = d.ramp; d.ramp = d.other; d.other = q; }
         else if (act === 'big') { d.big = a.size; }
@@ -1905,7 +1885,7 @@
         else if (act === 'one') { d.one = a.ink; }
         else if (act === 'line') { d.line = true; d.big = 0; d.cell = Math.max(14, d.cell * 1.6); }
         else if (act === 'zoom') { d.z = 2.4; d.cx = a.cx; d.cy = a.cy; }
-        else if (act === 'deep') { d.deep = true; d.one = null; d.ex = null; d.big = 0; d.line = between === 'line'; d.z = 1; d.cell = cell0; }
+        else if (act === 'deep' || act === 'pale') { d.zone = act; d.one = null; d.ex = null; d.big = 0; d.line = between === 'line'; d.z = 1; d.cell = cell0; }
         else if (act === 'bare') d.kind = 1;
         else if (act === 'grey') { d.kind = 2; d.ex = null; }
         else if (act === 'flat') { d.kind = 3; d.ex = null; d.col = lossOf(a.ink).map((l, c) => PL[c] * (1 - l)); }
@@ -1913,28 +1893,23 @@
         else if (act === 'blur') { d.kind = 5; d.ex = null; }
         else if (act === 'solid') d.ex = lossOf(a.ink);
       }
-      const L = lut({ ramp: d.ramp, inv: d.inv, one: d.one, deep: d.deep, fade: o.duet === 'fade' && !d.one ? d.other : null });
+      const L = lut({ ramp: d.ramp, inv: d.inv, one: d.one, zone: d.zone });
       const cell = (d.big || d.cell) * K, key1 = d.key && !d.big && L.n > 1;
       /* the plate that walks: the most colourful ink that carries weight */
       let pk = -1; if (o.plateOff > 0 && L.n > 1) { let bs = -1; for (let j = 0; j < L.n; j++) { if (L.keys[j] === 'ink') continue; let s = 0; for (let i = 0; i <= TN; i += 8) s += L.a[i * L.n + j]; s *= 0.2 + chroma01(inkHex(L.keys[j])); if (s > bs) { bs = s; pk = j; } } }
       const ua = d.big ? d.ua * 0.35 : d.ua;
-      st = { kind: d.kind, n: L.n, a: L.a, b: L.b, l0: Float64Array.from(L.loss.map(l => l[0])), l1: Float64Array.from(L.loss.map(l => l[1])), l2: Float64Array.from(L.loss.map(l => l[2])),
+      st = { kind: d.kind, n: L.n, a: L.a, l0: Float64Array.from(L.loss.map(l => l[0])), l1: Float64Array.from(L.loss.map(l => l[1])), l2: Float64Array.from(L.loss.map(l => l[2])),
         c: Float64Array.from(L.ang.map(a => Math.cos(a * Math.PI / 180) / cell)), s: Float64Array.from(L.ang.map(a => Math.sin(a * Math.PI / 180) / cell)), cell: cell,
         line: d.line, big: d.big > 0, soft: d.big ? softTone(d.big * 0.3) : null, tint: between === 'flat' && !d.big && !d.line,
         key: key1 ? L.dk : -1, kc: Math.SQRT1_2 / (Math.max(2.5, o.nwCell * 0.35) * K), kcell: Math.max(2.5, o.nwCell * 0.35) * K,
-        ua: ua > 0, ud: ua > 0 ? underOf(L, L.a, ua, pk) : null, udb: ua > 0 && L.b ? underOf(L, L.b, ua, pk) : null,
-        ln: !!ln && !d.big, ll: L.lnLoss, inv: d.inv, ex: d.ex, z: d.z, cx: d.cx * K, cy: d.cy * K, col: d.col, col2: d.col2, pk: pk, pn: pn };
+        ua: ua > 0, ud: ua > 0 ? underOf(L, L.a, ua, pk) : null,
+        ln: ln && !d.big ? (d.zone === 'pale' ? 0.25 : 1) : 0, ll: L.lnLoss, inv: d.inv, ex: d.ex, z: d.z, cx: d.cx * K, cy: d.cy * K, col: d.col, col2: d.col2, pk: pk, pn: pn };
       styles.set(id, st); return st;
     }
 
-    /* ---- the panels of Repeat: strips of the busiest part, or the whole
-       picture four times ---- */
-    let pcx = 0.5;
-    if (n > 1) { let s = 0, sx = 0; for (let y = 1; y < hs; y++) for (let x = 1; x < ws; x++) { const i = y * ws + x, g = Math.abs(lev[i] - lev[i - 1]) + Math.abs(lev[i] - lev[i - ws]); s += g; sx += g * x; } const hw = 0.5 / Math.max(1, n === 4 ? 1 : n); pcx = Math.min(1 - hw, Math.max(hw, sx / s / ws)); }
-    const pw = n === 4 ? w / 2 : w / n, ph = n === 4 ? h / 2 : h;
-    const pz = n === 4 ? 2 : 1;
+    /* ---- Repeat: the whole picture, four times ---- */
+    const pw = w / 2, ph = h / 2;
     const offX = Math.round(o.plateOff * w * Math.cos(o.plateAngle * Math.PI / 180)), offY = Math.round(o.plateOff * w * Math.sin(o.plateAngle * Math.PI / 180));
-    const fa = o.duetAngle * Math.PI / 180, fca = Math.cos(fa), fsa = Math.sin(fa), fext = Math.abs(fca) * w + Math.abs(fsa) * h, fade = o.duet === 'fade';
     const RK = rankLUT(), aaK = ln || quant || sw > 0;
     const blurRGB = layers.some(l => l.act === 'blur') ? img.map(pl => blurPlane(downPlane(pl, w, h, ws, hs), ws, hs, 18 * ws / VOICE_W)) : null;
     let oR = 0, oG = 0, oB = 0;
@@ -1956,16 +1931,15 @@
       }
       /* where in the picture this pixel looks */
       let X = x, Y = y, q = p;
-      if (n > 1) { const c = Math.floor(x / pw), r = n === 4 ? Math.floor(y / ph) : 0; X = n === 4 ? (x - c * pw) * 2 : pcx * w + (x - (c + 0.5) * pw) * pz; Y = n === 4 ? (y - r * ph) * 2 : h / 2 + (y - h / 2) * pz; }
+      if (n > 1) { X = (x - Math.floor(x / pw) * pw) * 2; Y = (y - Math.floor(y / ph) * ph) * 2; }
       if (st.z !== 1) { X = st.cx + (X - st.cx) / st.z; Y = st.cy + (Y - st.cy) / st.z; }
-      if (n > 1 || st.z !== 1) { X = X | 0; Y = Y | 0; if (n > 1 && n < 4) { if (Y < 0) Y = -Y; if (Y >= h) Y = 2 * h - 2 - Y; } X = X < 0 ? 0 : X >= w ? w - 1 : X; Y = Y < 0 ? 0 : Y >= h ? h - 1 : Y; q = Y * w + X; }
+      if (n > 1 || st.z !== 1) { X = X | 0; Y = Y | 0; X = X < 0 ? 0 : X >= w ? w - 1 : X; Y = Y < 0 ? 0 : Y >= h ? h - 1 : Y; q = Y * w + X; }
       if (st.kind === 2) { let v = c01((Ls[q] - LO) / span); v = c01((v - 0.5) * 1.12 + 0.5) * 0.94 + 0.02; v = linF(v); oR = oG = oB = v; if (st.ex) { oR *= 1 - st.ex[0]; oG *= 1 - st.ex[1]; oB *= 1 - st.ex[2]; } return; }
       if (st.kind === 5) {
         const fx = (x + 0.5) * ws / w - 0.5, fy = (y + 0.5) * hs / h - 0.5, r = bilinear(blurRGB[0], ws, hs, fx, fy), g = bilinear(blurRGB[1], ws, hs, fx, fy), b = bilinear(blurRGB[2], ws, hs, fx, fy), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         oR = linF(l + (r - l) * 2.2); oG = linF(l + (g - l) * 2.2); oB = linF(l + (b - l) * 2.2); return;
       }
-      let m = 0; if (fade && st.b) m = smooth(0.3, 0.7, ((x - w / 2) * fca + (y - h / 2) * fsa) / fext + 1 - o.duetAt);
-      const nn = st.n, A = st.a, B = st.b, py = h - y - 0.5, xx = x + 0.5;
+      const nn = st.n, A = st.a, py = h - y - 0.5, xx = x + 0.5;
       let ti = (TB[q] * TN) | 0, te = ti, tf = ti;
       if (quant) {                                                    // a cut edge, antialiased: the coverage either side of it
         const g = (Math.abs(TB[q] - TB[X + 1 < w ? q + 1 : q]) + Math.abs(TB[q] - TB[Y + 1 < h ? q + w : q])) * TN * 0.5; if (g > 1) { te = ti - g < 0 ? 0 : (ti - g) | 0; tf = ti + g > TN ? TN : (ti + g) | 0; }
@@ -1977,15 +1951,14 @@
         if (st.big) {                                                 // enormous dots: one tone a dot, so each stays round
           const fu = Math.floor(u) + 0.5, fv = Math.floor(v) + 0.5, c2 = st.cell * st.cell;
           let sx = (ic * fu + is * fv) * c2, sy = h - (ic * fv - is * fu) * c2;
-          if (n > 1 || st.z !== 1) { sx = X + (sx - x) * (n > 1 ? pz : 1 / st.z); sy = Y + (sy - y) * (n > 1 ? pz : 1 / st.z); }
+          if (n > 1 || st.z !== 1) { sx = X + (sx - x) * (n > 1 ? 2 : 1) / st.z; sy = Y + (sy - y) * (n > 1 ? 2 : 1) / st.z; }
           if (k === st.pk) { sx -= offX; sy -= offY; }
           i = (bilinear(st.soft, ws, hs, sx * ws / w - 0.5, sy * hs / h - 0.5) * TN) | 0;
-          a = A[i * nn + k]; if (m > 0) a += (B[i * nn + k] - a) * m;
+          a = A[i * nn + k];
           if (a > 0.7) a = 0.7;
         } else {
           if (k === st.pk) { const x2 = X - offX, y2 = Y - offY; i = x2 < 0 || y2 < 0 || x2 >= w || y2 >= h ? TN : (TB[y2 * w + x2] * TN) | 0; if (x2 < 0 || y2 < 0 || x2 >= w || y2 >= h) continue; a = A[i * nn + k]; }
           else a = te !== tf ? (A[te * nn + k] + A[ti * nn + k] + A[tf * nn + k]) / 3 : A[i * nn + k];
-          if (m > 0) a += (B[i * nn + k] - a) * m;
         }
         if (a <= 0.004) continue;
         let s;
@@ -1996,13 +1969,13 @@
       }
       const tq = TS[q], t0 = (tq * TN) | 0;
       if (st.key >= 0) {
-        const k = st.key; let a = A[t0 * nn + k]; if (m > 0) a += (B[t0 * nn + k] - a) * m;
+        const k = st.key; const a = A[t0 * nn + k];
         if (a > 0.004) { const c = st.kc, s = dot(a, c * (xx - py), c * (xx + py), c, c, st.kcell); T0 *= 1 - s * st.l0[k]; T1 *= 1 - s * st.l1[k]; T2 *= 1 - s * st.l2[k]; }
       }
       if (st.ln) {
         let a = ln[q];
         if (fillP) { let l = c01((fillP[q] - LO) / span); if (st.inv) l = 1 - l; const f = 1 - smooth(o.dlShadow - 0.02, o.dlShadow + 0.02, l); if (f > a) a = f; }
-        if (a > 0) { T0 *= 1 - a * st.ll[0]; T1 *= 1 - a * st.ll[1]; T2 *= 1 - a * st.ll[2]; }
+        a *= st.ln; if (a > 0) { T0 *= 1 - a * st.ll[0]; T1 *= 1 - a * st.ll[1]; T2 *= 1 - a * st.ll[2]; }
       }
       if (st.ex) { T0 *= 1 - st.ex[0]; T1 *= 1 - st.ex[1]; T2 *= 1 - st.ex[2]; }
       if (st.ua) {
@@ -2011,7 +1984,6 @@
           const g = (Math.abs(tq - TS[X + 1 < w ? q + 1 : q]) + Math.abs(tq - TS[Y + 1 < h ? q + w : q])) * TN * 0.5, i0 = (t0 - g < 0 ? 0 : (t0 - g) | 0) * 3, i1 = (t0 + g > TN ? TN : (t0 + g) | 0) * 3;
           u0 = (U[i0] + U[i] + U[i1]) / 3; u1 = (U[i0 + 1] + U[i + 1] + U[i1 + 1]) / 3; u2 = (U[i0 + 2] + U[i + 2] + U[i1 + 2]) / 3;
         } else { u0 = U[i]; u1 = U[i + 1]; u2 = U[i + 2]; }
-        if (m > 0) { const V = st.udb; u0 += (V[i] - u0) * m; u1 += (V[i + 1] - u1) * m; u2 += (V[i + 2] - u2) * m; }
         oR = u0 * T0; oG = u1 * T1; oB = u2 * T2;
       } else { oR = PL[0] * T0; oG = PL[1] * T1; oB = PL[2] * T2; }
     }
@@ -2019,7 +1991,7 @@
     const d = out || new Uint8ClampedArray(N * 4);
     let lastId = -1, st = null;
     for (let y = 0, p = 0, i = 0; y < h; y++) {
-      const row = n === 4 && y >= ph ? 2 : 0;
+      const row = y >= ph ? 2 : 0;
       for (let x = 0; x < w; x++, p++, i += 4) {
         const pn = n > 1 ? (((x / pw) | 0) + row) << 12 : 0, id = pn | key[p];
         if (id !== lastId) { st = styleOf(id); lastId = id; }
@@ -2037,6 +2009,11 @@
   /* ---- DEAL: one seed, a whole look. One loud idea, one or two quiet
      ones — never everything at once. `lock` names the parts to keep
      ({ colour, swing, graphics, print }), `cur` what they are now. ---- */
+  /* one entry per draw, so a seed keeps the look it was shown with on the
+     29.12.26 contact sheets: where a ramp or layout there wasn't picked, its
+     nearest neighbour stands in (hence the doubles) */
+  const DEAL_RAMPS = ['dusk', 'infra', 'neon', 'pastel', 'jungle', 'heat', 'ice', 'taxi', 'duel', 'negative', 'jungle', 'golden', 'ice', 'candy'];
+  const DEAL_LAYOUTS = ['blocks', 'columns', 'sun', 'curtain', 'columns', 'window', 'horizon', 'rings', 'window'];
   function deal(seed, lock, cur) {
     lock = lock || {}; cur = cur || {};
     const part = salt => mulberry32(0xDEA1 + (seed | 0) * 104729 + salt * 7907), out = {};
@@ -2044,21 +2021,21 @@
     let r = part(1);
     out.treatment = lock.print ? cur.treatment : pick(r, ['news', 'news', 'dotline', 'cut', 'cut']);
     r = part(2);
-    const keys = Object.keys(RAMPS).filter(k => k !== 'quiet'), ramp = pick(r, keys), sp = r();
+    const ramp = pick(r, DEAL_RAMPS), sp = r();
     out.ramp = ramp; out.ramp2 = mateOf(ramp, Math.floor(r() * 3));
     out.duet = 'none'; out.duetAngle = pick(r, [90, 90, 0, 60, -60, 30]); out.duetAt = 0.36 + r() * 0.28;
     r = part(3); out.swing = Math.round((0.35 + r() * 0.65) * 20) / 20;
     r = part(4);
     const lead = r();
-    Object.assign(out, { gfx: 'none', gfxSeed: 1 + Math.floor(r() * 9999), jump: 0, massFlat: 'none', stepRepeat: 1, plateOff: 0, plateAngle: pick(r, [0, 20, 160, 90]) });
-    if (lead < 0.62) { out.gfx = pick(r, GFX_LAYOUTS); if (sp < 0.35) out.duet = 'mass'; if (out.gfx !== 'curtain' && r() < 0.2) out.jump = 40; }
-    else if (lead < 0.72) { out.stepRepeat = pick(r, [2, 3, 4]); }
-    else if (lead < 0.82) { out.massFlat = 'light'; if (sp < 0.5) out.duet = 'fade'; }
+    Object.assign(out, { gfx: 'none', gfxAct: 'auto', gfxSeed: 1 + Math.floor(r() * 9999), jump: 0, massFlat: 'none', stepRepeat: 1, plateOff: 0, plateAngle: pick(r, [0, 20, 160, 90]) });
+    if (lead < 0.62) { out.gfx = pick(r, DEAL_LAYOUTS); if (sp < 0.35) out.duet = 'mass'; if (out.gfx !== 'curtain' && r() < 0.2) out.jump = 40; }
+    else if (lead < 0.72) { out.stepRepeat = 4; }
+    else if (lead < 0.82) { out.massFlat = 'light'; if (sp < 0.5) out.duet = 'mass'; }
     else if (lead < 0.92) { out.jump = pick(r, [40, 56, 72]); out.duet = pick(r, ['mass', 'cut', 'none']); }
     else { out.plateOff = 0.05 + r() * 0.05; out.duet = sp < 0.5 ? 'cut' : 'none'; }
     if (lock.colour) for (const k of ['ramp', 'ramp2', 'duet', 'duetAngle', 'duetAt']) out[k] = cur[k];
     if (lock.swing) out.swing = cur.swing;
-    if (lock.graphics) for (const k of ['gfx', 'gfxSeed', 'jump', 'massFlat', 'stepRepeat', 'plateOff', 'plateAngle']) out[k] = cur[k];
+    if (lock.graphics) for (const k of ['gfx', 'gfxAct', 'gfxSeed', 'jump', 'massFlat', 'stepRepeat', 'plateOff', 'plateAngle']) out[k] = cur[k];
     return out;
   }
 
@@ -2095,7 +2072,7 @@
     REV: REV,
     /* the riso voice (rev 5) */
     VOICE_W: VOICE_W, RAMPS: RAMPS, VOICE_DEFAULTS: VOICE_DEFAULTS, VOICE_TREATMENTS: VOICE_TREATMENTS, MOVE_AUTO: MOVE_AUTO,
-    PLAY_DEFAULTS: PLAY_DEFAULTS, GFX_LAYOUTS: GFX_LAYOUTS, GFX_ACTS: GFX_ACTS, RAMP_MATES: RAMP_MATES, deal: deal, playOn: playOn, gfxLayout: gfxLayout,
+    PLAY_DEFAULTS: PLAY_DEFAULTS, GFX_LAYOUTS: GFX_LAYOUTS, GFX_ACTS: GFX_ACTS, mateOf: mateOf, deal: deal, playOn: playOn, gfxLayout: gfxLayout,
     rampAt: rampAt, voiceRender: voiceRender, voiceInks: voiceInks, voiceLevels: voiceLevels, moveColours: moveColours,
     planesFrom: planesFrom, lumaPlane: lumaPlane, blurPlane: blurPlane, blurPlanes: blurPlanes, downPlane: downPlane,
     kuwahara: kuwahara, amScreen: amScreen, quantise: quantise, xdog: xdog, voiceSheet: voiceSheet,

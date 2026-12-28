@@ -7,7 +7,7 @@ import {
   FORMATS as SC_FMT, MODULE as SC_MOD, STEP as SC_STEP, PALETTE as SC_PAL, themeColors as scTheme,
   safeRect as scSafe,
 } from './studio-data.jsx';
-import { StudioElement as SCElement, titleLineHeight } from './studio-element.jsx';
+import { StudioElement as SCElement, titleLineHeight, posterZones } from './studio-element.jsx';
 import { composeHandles, lineHandleGeom, linePosAt } from './compose-moves.js';
 const SC_MONT = "'Montserrat',sans-serif";
 /* Selection + snap-guide colour. These used to be the accent pink — which is
@@ -297,7 +297,8 @@ function StudioCanvas({ elements, format, theme, accent, posterDay, showGrid, sn
             onDoubleClick={e=>{ if(SC_EDITABLE[el.type]){ e.stopPropagation(); onSelect(el.id, false); setEditId(el.id); } }}>
             <SCElement el={el} theme={theme} posterAccentHex={accentHex} posterAccent={accent} posterDay={posterDay}
               selected={el.id===selectedId} dragging={isDragging(el.id)}
-              onElPointerDown={tramp.current.down} exporting={exporting} fontGen={fontGen} />
+              onElPointerDown={tramp.current.down} exporting={exporting} fontGen={fontGen}
+              zones={el.type==='photo' ? posterZones(elements, el, theme, accentHex) : null} />
           </div>
         ))}
 

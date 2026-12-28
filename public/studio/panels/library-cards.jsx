@@ -6,7 +6,7 @@ import { RUI } from '../../studio-shared/studio-ui.jsx';
 import { FORMATS as AP_FMT, PALETTE as AP_PAL, themeColors } from '../studio-data.jsx';
 import { buildTemplate as apBuildTpl } from '../templates.jsx';
 import { applyTextRule, TEXT_RULE } from '../doc.js';
-import { StudioElement, posterDayOf, loadCachedImage } from '../studio-element.jsx';
+import { StudioElement, posterZones, posterDayOf, loadCachedImage } from '../studio-element.jsx';
 /* ============================================================
    LIBRARY CHROME — collapsible sections + real previews.
    ============================================================
@@ -148,7 +148,8 @@ function TplThumb({ doc, w, thumb, onCapture }){
         background:t.bg, position:'relative', overflow:'hidden', pointerEvents:'none' }}>
         {doc.elements.map(el=>(
           <StudioElement key={el.id} el={el} theme={doc.theme||'day'} posterAccentHex={accentHex}
-            posterAccent={doc.accent} posterDay={posterDayOf(doc)} selected={false} dragging={false} onElPointerDown={noop} exporting={sc*2} />
+            posterAccent={doc.accent} posterDay={posterDayOf(doc)} selected={false} dragging={false} onElPointerDown={noop} exporting={sc*2}
+            zones={el.type==='photo' ? posterZones(doc.elements, el, doc.theme||'day', accentHex) : null} />
         ))}
       </div>
     </div>

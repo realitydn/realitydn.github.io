@@ -17,7 +17,7 @@
 import { RUI } from '../../../studio-shared/studio-ui.jsx';
 import { inkTitle } from '../../../studio-shared/brand.js';
 import { PhotoUpload } from '../../../studio-shared/image-intake.jsx';
-import { PressFold, ProofFold } from '../../../studio-shared/press-panels.jsx';
+import { PressFold, ProofFold, DealRow, playCount } from '../../../studio-shared/press-panels.jsx';
 import { INK_CHOICES as AP_INKS, PALETTE as AP_PAL, DEFAULTS as AP_DEF } from '../../studio-data.jsx';
 import { SE_DAY_INK } from '../../studio-element.jsx';
 import { Chips, Slider, Fold, Hint, Swatches } from '../controls.jsx';
@@ -46,7 +46,7 @@ function photoDirt(el){
   const pressBase = Object.assign({}, photoBase, TREAT_PRESETS[t]||{}, activeLook?activeLook.p:{});
   const d = (keys, base)=>RUI.dirtyCount(el, keys, base||photoBase);
   const r = {
-    pressDirty:  d(Object.keys(TREAT_PRESETS[t]||{}), pressBase),
+    pressDirty:  d(Object.keys(TREAT_PRESETS[t]||{}), pressBase) + playCount(el),
     adjustDirty: d(['brightness','contrast','saturation','hue','temperature','blurUnder'], pressBase),
     shotDirty:   d(['imgScale','imgX','imgY','imgRot']),
     placeDirty:  d(['frame','bleed','bleedBottom']),
@@ -129,6 +129,8 @@ function PhotoControls({ el, update, theme, accent, day, tab }){
         {(el.type==='logo' && !el.src)
           ? <Chips options={TREATS.filter(x=>!RETIRED_TREATS[x.v] || el.treatment===x.v)} value={el.treatment} onChange={pickTreat} />
           : <TreatmentStrip el={el} inkKey={inkKey} theme={theme} onPick={pickTreat} />}
+        {/* one press, a whole look (29.12.26) */}
+        {el.type==='photo' && <DealRow el={el} update={update} presets={TREAT_PRESETS} />}
         {tDef && tDef.tag && <Hint tight>
           <b>{tDef.tag}</b> · <b>Best for</b> {tDef.best} <b>Avoid when</b> {tDef.avoid}
         </Hint>}

@@ -8,6 +8,40 @@ path below; nothing depends on chat history.
 
 ---
 
+## Rev 6 — the voice, bigger, 29.12.26
+
+Donald: more colours, bigger and bolder swings, shapes cut into the picture by
+seed. Everything here belongs to the three voice treatments (`news`, `dotline`,
+`cut`), needs a ramp (on Photo colour it all stands down), and is off unless set:
+a photo saved before this prints exactly as it did.
+
+- **Eight more ramps** in `RAMPS`: heat, ice, taxi, duel, candy, jungle, negative
+  (pale where the photo is dark), golden. `mateOf(ramp)` is the second colour Auto picks.
+- **Second colour** — `ramp2`, `duet`: `cut` (one hard line, `duetAngle`/`duetAt`)
+  or `mass` (one ramp behind, one in front, split on the photo's own big shapes).
+- **`swing` 0–1** — how far apart the coarse and fine areas go. **Big moves**:
+  `jump` (enormous dots behind, px at 1000 wide), `massFlat:'light'` + `massInk`,
+  `stepRepeat:4`, `plateOff` + `plateAngle` (one plate well off its mark).
+- **Graphics** — `gfx`: window, columns, sun, rings, horizon, blocks, curtain, laid
+  out by `gfxSeed`. `gfxAct` is what happens inside a shape (`auto` mixes them).
+- **`gfxText`** — `[x0,y0,x1,y1,'dark'|'light']` boxes, 0–1 of the picture, where bare
+  type sits: no shapes, no enormous dots, only the scheme's darkest inks under light
+  type or its palest under dark. The Studios work it out per sheet
+  (`studio-shared/text-zones.js`); it is never saved. `textZone:false` turns it off.
+- **`deal(seed, locks)`** — one number, one whole look. The tables it draws from
+  (`DEAL_RAMPS`, `DEAL_LAYOUTS`) are part of what a number means: reorder them and
+  every number deals something else.
+
+`PLAY_DEFAULTS` is the list of options; `playOn(o)` says whether any is on. A new one
+must also go in Poster's `OPT_KEYS` (`studio/elements/photo.jsx`) and Print's
+`risoOpts` (`print/print-layout.js`) or it silently does nothing: the `voice` suite
+fails if it does. All sizes are design px at 1000 wide, so a seed gives one picture
+at every size. At 1080² the median is 0.2–0.4 s, the slowest deal 0.5 s.
+Contact sheets: `node tools/riso-voice-2/sheets.mjs`.
+
+Tried and left out: Acid, Lagoon and Quiet ramps, a soft fade between ramps, Cross
+and Grid layouts, contour lines, stepped edges, a flat darkest area, repeat ×2/×3.
+
 ## Rev 5 — the riso voice, 19.12.26
 
 Brief and lab: `RealityHQ/projects/riso-voice/` (`BRIEF.md`, `lab/lab.js`).

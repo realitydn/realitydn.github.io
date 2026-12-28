@@ -20,7 +20,7 @@ try {
     for (let s = 1; s <= 24; s++) { const { treatment, ...o } = R.deal(s), a = down(go(treatment, o, 540, 675).c, 90, 112), b = down(go(treatment, o, 1080, 1350).c, 90, 112); out.size[s] = [diff(a, b)]; if (s % 8 === 0) out.size[s].push(diff(b, down(go(treatment, o, 2160, 2700).c, 90, 112))); }
     const time = (n, t, o) => { const m = [0, 1, 2].map(() => go(t, o, 1080, 1080).ms).sort((a, b) => a - b); out.ms[n] = Math.round(m[1]); };
     for (const t of ['news', 'dotline', 'cut']) { time(t + ' today', t, { ramp: 'infra' }); time(t + ' swing', t, { ramp: 'infra', swing: 0.6 }); time(t + ' worst: window + two ramps + jump', t, { ramp: 'candy', swing: 0.8, gfx: 'window', duet: 'mass', jump: 48 }); }
-    time('news repeat 4', 'news', { ramp: 'infra', stepRepeat: 4, swing: 0.5 }); time('news rings', 'news', { ramp: 'infra', gfx: 'rings', swing: 0.5 }); time('news fade', 'news', { ramp: 'infra', duet: 'fade', swing: 0.5 }); time('cut dark flat', 'cut', { ramp: 'infra', massFlat: 'dark', swing: 0.5 });
+    time('news repeat 4', 'news', { ramp: 'infra', stepRepeat: 4, swing: 0.5 }); time('news rings', 'news', { ramp: 'infra', gfx: 'rings', swing: 0.5 }); time('cut light flat', 'cut', { ramp: 'infra', massFlat: 'light', swing: 0.5 });
     const d = []; for (let s = 1; s <= 24; s++) { const { treatment, ...o } = R.deal(s); d.push(Math.round(go(treatment, o, 1080, 1080).ms)); } d.sort((a, b) => a - b); out.dealMs = { median: d[12], max: d[23] };
     return out;
   }, photo);

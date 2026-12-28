@@ -2665,7 +2665,7 @@
     dlCell:14, dlSoft:9, dlLine:1.3, dlDetail:14, dlClean:5, dlShadow:0.2, dlDots:'tone',
     ctFlat:7, ctSteps:2, ctEdges:0.45, ctCell:6, ctBetween:'dot',
     /* the voice at play, 29.12.26 (riso-press.js PLAY_DEFAULTS) — all off */
-    swing:0, ramp2:null, duet:'none', duetAngle:90, duetAt:0.5, gfx:'none', gfxSeed:1, gfxAct:'auto', gfxGrid:null, gfxText:null,
+    swing:0, ramp2:null, duet:'none', duetAngle:90, duetAt:0.5, gfx:'none', gfxSeed:1, gfxAct:'auto', gfxText:null,
     jump:0, massFlat:'none', massInk:null, stepRepeat:1, plateOff:0, plateAngle:20,
     moveColour:'auto', stripeCount:26, stripeLevel:0.4, insetX:0.03, insetY:-0.08, insetSize:0.34, insetZoom:1.35,
     /* 13.10.26 — every one off by default (see each move) */

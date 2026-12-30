@@ -43,16 +43,16 @@ ALIASES = [
     (r'(?i)^Halloween Party', 'Halloween Party!'),
     # Hitster became Hitopia on 24.12.26: every edition, under either name, is one
     # series; the bingo nights are a series of their own
-    (r'(?i).*(Hitopia|Hitster).*Bingo', 'Reality Hitopia Music Bingo'),
-    (r'(?i).*(Hitopia|Hitster)', 'Hitopia'),
+    (r'(?i).*(Hitology|Hitopia|Hitster).*Bingo', 'Reality Hitology Music Bingo'),
+    (r'(?i).*(Hitology|Hitopia|Hitster)', 'Hitology'),
     # special editions that sit inside a regular series in the app (same series id)
     (r'(?i).*Very Merry Coffee \+ Conversation', 'Coffee + Conversation'),
     (r'(?i)^Ho Ho Ho-Ke!', 'Karaoke!'),
     (r'(?i)^Christmas Movie Night', 'Film Club'),
-    (r'(?i)^HITOLOGY', 'Hitopia'),
     (r'(?i).*Song Circle Christmas Edition', 'Song Circle: Rooftop Jam'),
     (r'(?i).*TALK CIRCLE: LOVE WITHOUT A FUTURE|^Ghosted: A Halloween Talk Circle', 'Talk Circle'),
     (r'(?i)^FILMMAKERS MEET-UP #', 'Filmmakers Meetup'),
+    (r'(?i)^BRIDGEWORK: Conversations Beyond Blame', 'BRIDGEWORK: Conversations Beyond Blame'),
 ]
 
 G, L, A, M, W, T, F, S, P = (
@@ -70,7 +70,7 @@ CATEGORIES = [
     (r'^DJ Masterclass$', M),
     (r'^Comedy Open Mic$', M),
     (r'^Book Club$', A),
-    (r'(?i)^Blood on the Clocktower|^Jackbox|^Retro Game Club|^Improv Games|^Photogame|^Hitopia$|^Reality Hitopia Music Bingo$|^Fun with Math', G),
+    (r'(?i)^Blood on the Clocktower|^Jackbox|^Retro Game Club|^Improv Games|^Photogame|^Hitology$|^Reality Hitology Music Bingo$|^Fun with Math', G),
     (r'(?i)^DJ PRACTICE LAB|^Scarioke|^Danang Classical Night|^ALBUM LISTENING|^Ecstatic Rave|^Da Nang Comedy', M),
     (r'(?i)^Creative Writing|^Workshop: Stop Chasing Virality|STREET ART|^The Naked Truth|^Rina Art Opening|^Pensieve|^Da Nang, Pixel by Pixel|^"For Creation', A),
     (r'(?i)^Hadestown|^KONIMA|^FILMMAKERS MEET-UP', F),

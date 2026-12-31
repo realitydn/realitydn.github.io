@@ -5,6 +5,7 @@ import { fill, Gap } from '../parts';
 import useFundraisers from '../../../hooks/useFundraisers';
 import { vnd, rowText } from '../../../data/deck/fundraisers';
 import { dmy } from '../../../data/deck/event-audit';
+import { webappUrl } from '../../../lib/webapp-url';
 
 // 07 · Charitable giving, opened — one ticket per fundraiser, newest first:
 // what it was and when, what it raised (in full), and who it went to. The
@@ -37,7 +38,7 @@ export default function GivingSection({ card, no, t, lang }) {
               </div>
               <div className="dk-pad">
                 <h3 className="dk-name">
-                  {r.url ? <a href={r.url} target="_blank" rel="noreferrer">{title}</a> : title}
+                  {r.url ? <a href={webappUrl(r.url, lang)} target="_blank" rel="noreferrer">{title}</a> : title}
                 </h3>
                 <p className="dk-amt">{vnd(r.amountVnd)}</p>
                 <p className="dk-small">
@@ -59,7 +60,7 @@ export default function GivingSection({ card, no, t, lang }) {
       </div>
       {live && page ? (
         <p className="dk-gap-top">
-          <a className="dk-lk" href={page} target="_blank" rel="noreferrer">{S('all')}</a>
+          <a className="dk-lk" href={webappUrl(page, lang)} target="_blank" rel="noreferrer">{S('all')}</a>
         </p>
       ) : null}
     </DeckSection>

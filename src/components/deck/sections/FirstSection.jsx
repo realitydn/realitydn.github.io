@@ -7,6 +7,7 @@ import { HERO_PHOTOS } from '../../../data/hero-photos';
 import { URLS } from '../../../data/translations';
 import { cutsOf } from '../../../data/photo-cuts';
 import { useWarm, warmProps } from '../../../lib/warm';
+import { webappUrl } from '../../../lib/webapp-url';
 
 // How wide the photo of the front is drawn (measured 1.12.26): 256–326 px on
 // a phone, 636 at 768, 354 at 1024, 461 at 1280, 498 from 1440.
@@ -77,7 +78,7 @@ export default function FirstSection({ card, no, t, lang }) {
             <p>{S('joinB')}</p>
             <p>
               {withLinks(S('joinC'), {
-                calendar: { text: S('joinCalendar'), href: `${URLS.APP}/?utm_source=website&utm_medium=deck_first` },
+                calendar: { text: S('joinCalendar'), href: webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=deck_first`, lang) },
                 whatsapp: { text: S('joinWhatsApp'), href: URLS.WA },
               })}
             </p>

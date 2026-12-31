@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useMenu } from '../data/menu-i18n';
 import { URLS, STR, MENU_PDF } from '../data/translations';
+import { eventPageUrl } from '../lib/webapp-url';
 import Reveal from './Reveal';
 import EventOverlay from './EventOverlay';
 import useFeed from '../hooks/useFeed';
@@ -30,13 +31,13 @@ function DealTicket({ ev, lang, onOpen }) {
   const end = ev.endsAt ? fmtTime(ev.endsAt) : '';
   const wk = whenKey(ev.startsAt);
   const day = wk ? C[wk] : fmtDayDate(ev.startsAt, lang);
-  const href = ev.sourceUrl || `${URLS.APP}/events/${ev.id}`;
+  const href = eventPageUrl(ev, lang);
   return (
     <a
       href={href}
       className="tkt deal-tkt mb-8"
       onClick={(e) => {
-        if (openRsvpDoor(e, ev)) return;
+        if (openRsvpDoor(e, ev, lang)) return;
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         onOpen(ev);

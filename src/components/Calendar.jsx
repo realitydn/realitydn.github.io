@@ -10,6 +10,7 @@ import { splitFeedSite, fmtDM, fmtDayDate, cfStr, costLabel, catLabel, dmParts, 
 import { categoryOf } from '../data/event-category';
 import { LogoBox } from './Ticket';
 import { RsvpStub, openRsvpDoor } from './RsvpNote';
+import { eventPageUrl, webappUrl } from '../lib/webapp-url';
 
 // Calendar — the "what's on" feed, wearing the app's calendar look. Posters
 // are spent on the next FIVE events only (Donald, 22.08 — the all-poster feed
@@ -37,12 +38,6 @@ import { RsvpStub, openRsvpDoor } from './RsvpNote';
 // Cards and rows are real LINKS to the event's page in the app (the feed's
 // sourceUrl) — crawlers and middle/ctrl/cmd-clicks get the real page, and a
 // plain left click (or Enter) is intercepted to open the overlay instead.
-
-// The app's page for an event: the feed's sourceUrl, else the canonical
-// /events/:id path the hub serves.
-function eventHref(ev) {
-  return ev.sourceUrl || `${URLS.APP}/events/${ev.id}`;
-}
 
 // A plain primary click opens the overlay; anything with a modifier (new
 // tab / window / download) is left to the browser and follows the link.
@@ -110,7 +105,7 @@ export default function Calendar({ lang, embedded = false }) {
   const openEvent = (e, ev) => {
     // A limited-spot event's yellow stub is the RSVP door (RsvpNote.jsx):
     // a plain click on it goes straight to the app page.
-    if (openRsvpDoor(e, ev)) return;
+    if (openRsvpDoor(e, ev, lang)) return;
     if (!isPlainClick(e)) return;
     e.preventDefault();
     setOverlayEvent(ev);
@@ -181,7 +176,7 @@ export default function Calendar({ lang, embedded = false }) {
     return (
       <a
         key={ev.id}
-        href={eventHref(ev)}
+        href={eventPageUrl(ev, lang)}
         className={`cal-card tkt relative grid w-full cursor-pointer items-start text-left ${
           lead
             ? 'cal-card-lead grid-cols-1 sm:grid-cols-[1fr_220px] md:grid-cols-[1fr_260px]'
@@ -268,7 +263,7 @@ export default function Calendar({ lang, embedded = false }) {
     return (
       <a
         key={ev.id}
-        href={eventHref(ev)}
+        href={eventPageUrl(ev, lang)}
         className="ev tkt"
         data-cat={cat}
         onClick={(e) => openEvent(e, ev)}
@@ -397,7 +392,7 @@ export default function Calendar({ lang, embedded = false }) {
                       the count says how much is behind it. */}
                   {folded && (
                     <a
-                      href={`${URLS.APP}/?utm_source=website&utm_medium=schedule_see_all`}
+                      href={webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=schedule_see_all`, lang)}
                       target="_blank"
                       rel="noreferrer"
                       className="btn-secondary cal-more text-xs"

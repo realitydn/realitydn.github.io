@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import useFeed from '../hooks/useFeed';
 import { dedupeSeries, pickTitle, pickDescription, pickLocName, needsRsvp } from '../data/feed-helpers';
 import { priceKind } from '../data/cal-feed';
+import { webappUrl } from '../lib/webapp-url';
 
 /**
  * EventsSchema — emits schema.org/Event JSON-LD for the next N upcoming events so
@@ -98,7 +99,7 @@ export default function EventsSchema({ lang = 'EN', id = 'events-schema' }) {
       if (description) node.description = description;
       if (images.length === 1) node.image = images[0];
       else if (images.length > 1) node.image = images;
-      if (ev.sourceUrl) node.url = ev.sourceUrl;
+      if (ev.sourceUrl) node.url = webappUrl(ev.sourceUrl, lang);
       // A limited-spot event (feed rsvpCapacity) states its seat count; an
       // ordinary event's node is unchanged.
       if (needsRsvp(ev)) node.maximumAttendeeCapacity = Number(ev.rsvpCapacity);
@@ -121,7 +122,7 @@ export default function EventsSchema({ lang = 'EN', id = 'events-schema' }) {
           priceCurrency: 'VND',
           availability: 'https://schema.org/InStock',
         };
-        if (ev.sourceUrl) node.offers.url = ev.sourceUrl;
+        if (ev.sourceUrl) node.offers.url = webappUrl(ev.sourceUrl, lang);
       }
       return node;
     });

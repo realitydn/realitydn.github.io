@@ -32,6 +32,7 @@
 // scripts/selftest.mjs pins them without a browser.
 import { LANGS, langFromPath, stripLangPrefix } from '../data/languages.js';
 import { FEED_BASE } from '../data/feed.js';
+import { plainWebappPath } from './webapp-url.js';
 
 export const COLLECT_URL = `${FEED_BASE}/api/analytics/collect`;
 export const SURFACE = 'site';
@@ -123,8 +124,9 @@ export function linkTarget(href, origin = 'https://realitydn.com') {
   if (u.protocol === 'mailto:') return 'email';
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
   const host = u.hostname.toLowerCase();
-  const path = u.pathname;
+  let path = u.pathname;
   if (host === APP_HOST || host === 'app.realitydn.com') {
+    path = plainWebappPath(path); // /ko/fundraisers counts as /fundraisers
     if (path === '/fundraisers' || path.startsWith('/fundraisers/')) return 'fundraiser';
     if (path.startsWith('/api/')) return null; // the calendar file, the feeds
     const medium = (u.searchParams.get('utm_medium') || '').toLowerCase();

@@ -332,8 +332,12 @@ stays as it is.
 - **Lettering**: Noto Sans KR / JP, loaded by `src/lib/cjk-font.js` on `/ko/`
   and `/ja/` pages only. The stacks, line heights and line-break rules are in
   `src/index.css` ("Korean + Japanese lettering"). No forced capitals there.
-- **Links to the webapp** still go to its shared addresses: `/ko/` and `/ja/`
-  on app.realitydn.com weren't live on 31.12.26.
+- **Links to the webapp** go to the page's own language where the webapp has
+  one: `/vn/` pages to app.realitydn.com/vi, `/ko/` to /ko, `/ja/` to /ja
+  (live since 1.1.27). English, Russian and Ukrainian use the plain address.
+  Pass every webapp link through `webappUrl(url, lang)` in
+  `src/lib/webapp-url.js`: it knows which paths have a language address and
+  leaves the rest (`/api/…`, sign-in) alone.
 
 ## Forms
 

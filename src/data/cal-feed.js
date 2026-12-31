@@ -4,7 +4,10 @@
 // Dependency-free like feed-helpers.js so scripts/selftest.mjs can unit-test the
 // date math without a DOM. Mirrors the hub's src/lib/event-day.ts: same ICT
 // pinning, same weekday→colour map, same "MON 7.7" label shape (house style,
-// 30.9.26: day-first d.m, dot-separated, NO leading zeros — never month-first).
+// 30.9.26: day-first d.m, dot-separated, NO leading zeros). Korean and Japanese
+// put the month first (dates.js).
+
+import { dayText, shortDay } from './dates.js';
 
 const ICT = 'Asia/Ho_Chi_Minh';
 
@@ -40,8 +43,8 @@ export function dayClassFromISO(iso) {
 // fmtDM(iso) → '7.7' / '30.9' / '12.10' (d.m in ICT, no leading zeros) — the
 // big date on imageless panes. Read off formatToParts (not a '/'→'.' swap) so
 // the output never depends on a locale's separator or padding, and `+` strips
-// any zero an engine pads with anyway.
-export function fmtDM(iso) {
+// any zero an engine pads with anyway. KO/JA: '1/8', month first.
+export function fmtDM(iso, lang = 'EN') {
   const d = instant(iso);
   if (!d) return '';
   let day = '';
@@ -50,22 +53,30 @@ export function fmtDM(iso) {
     if (p.type === 'day') day = p.value;
     else if (p.type === 'month') month = p.value;
   }
-  return `${+day}.${+month}`;
+  return shortDay(day, month, lang);
 }
 
-// fmtDayDate(iso, lang) → 'MON 7.7' / 'Thứ 2 7.7' / 'ВТ 7.7' / '火 7.7' — the
+// fmtDayDate(iso, lang) → 'MON 7.7' / 'Thứ 2 7.7' / 'ВТ 7.7' /
+// '7월 7일 (화)' / '7月7日（火）' — the
 // feed card date box (EN and VN exactly the hub's dayDateLabel). Every
 // language reads its own weekday (18.12.26: an English "SAT" on /ru/ read as
 // a leak); RU/UK capitalised like EN's, KO/JA one character, so the boxes
 // stay compact.
 export function fmtDayDate(iso, lang = 'EN') {
+  if (!instant(iso)) return '';
+  const { d, m } = dmParts(iso);
+  return dayText(d, m, fmtWeekday(iso, lang), lang);
+}
+
+// fmtWeekday(iso, lang) → the weekday on its own, as fmtDayDate prints it:
+// 'MON' / 'Thứ 2' / 'ВТ' / '火'.
+export function fmtWeekday(iso, lang = 'EN') {
   const d = instant(iso);
   if (!d) return '';
   const en = FMT_WD.format(d);
-  const wd = lang === 'EN' ? en.toUpperCase()
+  return lang === 'EN' ? en.toUpperCase()
     : lang === 'VN' ? WD_VI[en] || en
     : weekdayName(iso, lang).toLocaleUpperCase();
-  return `${wd} ${fmtDM(iso)}`;
 }
 
 function ictDateStr(now, plusDays) {

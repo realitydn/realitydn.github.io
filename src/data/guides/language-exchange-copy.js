@@ -14,39 +14,23 @@
 
 import KO from './language-exchange-ko.js';
 import JA from './language-exchange-ja.js';
+import { dmy } from '../dates.js';
+import { fmtDayDate } from '../cal-feed.js';
+
+export { dmy };
 
 const OWN = { KO, JA };
 
 const WD_EN = { Monday: 'Monday', Tuesday: 'Tuesday', Wednesday: 'Wednesday', Thursday: 'Thursday', Friday: 'Friday', Saturday: 'Saturday', Sunday: 'Sunday' };
-// In a sentence ("tối thứ Sáu") and on a chip ("Thứ 6 25.12"); Sunday is CN.
+// In a sentence ("tối thứ Sáu").
 const WD_VN = { Monday: 'thứ Hai', Tuesday: 'thứ Ba', Wednesday: 'thứ Tư', Thursday: 'thứ Năm', Friday: 'thứ Sáu', Saturday: 'thứ Bảy', Sunday: 'Chủ nhật' };
-const WD_VN_SHORT = { Monday: 'Thứ 2', Tuesday: 'Thứ 3', Wednesday: 'Thứ 4', Thursday: 'Thứ 5', Friday: 'Thứ 6', Saturday: 'Thứ 7', Sunday: 'CN' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const ICT = 'Asia/Ho_Chi_Minh';
-const F_WD = new Intl.DateTimeFormat('en-US', { timeZone: ICT, weekday: 'long' });
-const F_DM = new Intl.DateTimeFormat('en-GB', { timeZone: ICT, day: 'numeric', month: 'numeric' });
 const F_HM = new Intl.DateTimeFormat('en-GB', { timeZone: ICT, hour: '2-digit', minute: '2-digit', hour12: false });
 
-// d.m with no leading zeros, read off the parts (never a locale's padding).
-function dm(iso) {
-  let d = '';
-  let m = '';
-  for (const p of F_DM.formatToParts(new Date(iso))) {
-    if (p.type === 'day') d = p.value;
-    if (p.type === 'month') m = p.value;
-  }
-  return `${+d}.${+m}`;
-}
-// 'YYYY-MM-DD' → d.m.yy
-export const dmy = (ymd) => { const [y, m, d] = ymd.split('-').map(Number); return `${d}.${m}.${String(y).slice(2)}`; };
-
-// 'FRI 25.12' · 'Thứ 6 25.12' · '금 25.12' · '金 25.12'
-export function chipDate(iso, lang) {
-  const wd = F_WD.format(new Date(iso));
-  if (OWN[lang]) return `${OWN[lang].chipWd[wd]} ${dm(iso)}`;
-  return lang === 'VN' ? `${WD_VN_SHORT[wd]} ${dm(iso)}` : `${wd.slice(0, 3).toUpperCase()} ${dm(iso)}`;
-}
+// 'FRI 25.12' · 'Thứ 6 25.12' · '12월 25일 (금)' · '12月25日（金）'
+export const chipDate = fmtDayDate;
 export const chipTime = (iso) => F_HM.format(new Date(iso));
 
 // 'Every Friday' · 'Every other Tuesday' · 'Thứ Sáu hằng tuần' · 'Thứ Ba, hai tuần một lần'

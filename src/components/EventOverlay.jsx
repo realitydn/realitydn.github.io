@@ -11,11 +11,12 @@ import {
   fmtTime,
   needsRsvp,
 } from '../data/feed-helpers';
-import { fmtDayDate, fmtDM, catLabel, ticketLabel, costLabel, primaryLanguageNote, cfStr, weekdayName, weeklyIds } from '../data/cal-feed';
+import { fmtDayDate, fmtDM, fmtWeekday, catLabel, ticketLabel, costLabel, primaryLanguageNote, cfStr, weekdayName, weeklyIds } from '../data/cal-feed';
 import { categoryOf } from '../data/event-category';
 import { seriesNext, alsoComingUp, seriesLinks } from '../data/overlay-related';
 import { LogoBox } from './Ticket';
 import { RsvpBar } from './RsvpNote';
+import KeepDates from './KeepDates';
 import useDialog from '../hooks/useDialog';
 import useFeed from '../hooks/useFeed';
 import { eventPageUrl, webappUrl } from '../lib/webapp-url';
@@ -58,14 +59,6 @@ const EXIT_MS = 240;
 
 function reducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-// Localized weekday — peel the d.m tail off fmtDayDate rather than
-// splitting on the first space (VN's weekday is two words: "Thứ 2").
-function weekdayOf(iso, lang) {
-  const full = fmtDayDate(iso, lang);
-  const dm = fmtDM(iso);
-  return dm && full.endsWith(dm) ? full.slice(0, -dm.length).trim() : full;
 }
 
 function appHref(ev, medium, lang) {
@@ -293,8 +286,8 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
               />
             ) : (
               <div className="cal-noposter" aria-hidden="true">
-                <span className="cal-noposter-wd">{weekdayOf(ev.startsAt, lang)}</span>
-                <span className="cal-noposter-dm">{fmtDM(ev.startsAt)}</span>
+                <span className="cal-noposter-wd">{fmtWeekday(ev.startsAt, lang)}</span>
+                <span className="cal-noposter-dm">{fmtDM(ev.startsAt, lang)}</span>
                 <LogoBox className="cal-noposter-logo" />
               </div>
             )}
@@ -312,7 +305,7 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
             <dl className="tkt-rows ev-dlg-rows">
               <div className="tkt-row">
                 <dt>{ticketLabel('when', lang)}</dt>
-                <dd>{dateTab}</dd>
+                <dd><KeepDates lang={lang}>{dateTab}</KeepDates></dd>
               </div>
               {loc && (
                 <div className="tkt-row">

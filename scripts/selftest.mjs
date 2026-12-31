@@ -152,8 +152,8 @@ eq('fmtDayDate EN', fmtDayDate('2026-07-07T20:00:00+07:00', 'EN'), 'TUE 7.7');
 eq('fmtDayDate VN numeric weekday', fmtDayDate('2026-07-07T20:00:00+07:00', 'VN'), 'Thứ 3 7.7');
 eq('fmtDayDate RU own weekday (no English leak)', fmtDayDate('2026-12-19T20:00:00+07:00', 'RU'), 'СБ 19.12');
 eq('fmtDayDate UK own weekday', fmtDayDate('2026-12-20T20:00:00+07:00', 'UK'), 'НД 20.12');
-eq('fmtDayDate KO own weekday', fmtDayDate('2026-12-19T20:00:00+07:00', 'KO'), '토 19.12');
-eq('fmtDayDate JA own weekday', fmtDayDate('2026-12-19T20:00:00+07:00', 'JA'), '土 19.12');
+eq('fmtDayDate KO own weekday', fmtDayDate('2026-12-19T20:00:00+07:00', 'KO'), '12월 19일 (토)');
+eq('fmtDayDate JA own weekday', fmtDayDate('2026-12-19T20:00:00+07:00', 'JA'), '12月19日（土）');
 eq('fmtDayHeading EN house d.m', fmtDayHeading('2026-06-28T19:00:00+07:00', 'EN'), 'Sun 28.6');
 eq('fmtDayHeading unpadded', fmtDayHeading('2026-07-02T19:00:00+07:00', 'EN'), 'Thu 2.7');
 // splitFeedSite: with "now" = Wed 2026-07-01 noon ICT, Wed+Thu are soon, Friday
@@ -1377,6 +1377,7 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   const FH = await import('../src/data/feed-helpers.js');
   const OR = await import('../src/data/overlay-related.js');
   const FR = await import('../src/data/deck/fundraisers.js');
+  const DT = await import('../src/data/dates.js');
   const LX = await import('../src/data/guides/language-exchange.js');
   const CP = await import('../src/data/guides/language-exchange-copy.js');
   const { LANGS } = await import('../src/data/languages.js');
@@ -1418,6 +1419,22 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   const fv = FR.fundraisersView({ fundraisers: [{ title: 'T', title_ko: '제목', summary: 's', summary_ja: { a: 1 }, heldOn: '2026-11-01', amountVnd: 5 }] });
   eq('ko/ja: a fundraiser from the feed', [FR.rowText(fv.rows[0], 'title', 'KO'), FR.rowText(fv.rows[0], 'title', 'JA'), FR.rowText(fv.rows[0], 'summary', 'JA')].join(), '제목,T,s');
 
+  // dates: month first in KO and JA, day first everywhere else
+  const six6 = (f) => ['EN', 'VN', 'RU', 'UK', 'KO', 'JA'].map(f).join(' | ');
+  const NIGHT = '2027-01-08T20:30:00+07:00';
+  eq('date: a day', six6((l) => fmtDayDate(NIGHT, l)), 'FRI 8.1 | Thứ 6 8.1 | ПТ 8.1 | ПТ 8.1 | 1월 8일 (금) | 1月8日（金）');
+  eq('date: tight', six6((l) => fmtDM(NIGHT, l)), '8.1 | 8.1 | 8.1 | 8.1 | 1/8 | 1/8');
+  eq('date: with its year', six6((l) => DT.dmy('2027-01-01', l)), '1.1.27 | 1.1.27 | 1.1.27 | 1.1.27 | 2027년 1월 1일 | 2027年1月1日');
+  eq('date: with its year, tight', six6((l) => DT.tightDmy('2027-01-08', l)), '8.1.27 | 8.1.27 | 8.1.27 | 8.1.27 | 2027/1/8 | 2027/1/8');
+  eq('date: along a chart', six6((l) => DT.chartDate('2026-07-01', l)), '1.7.26 | 1.7.26 | 1.7.26 | 1.7.26 | 2026년 7월 | 2026年7月');
+  eq('date: garbage is empty', six6((l) => DT.dmy('nope', l) + fmtDayDate('nope', l) + fmtDM('nope', l) + DT.chartDate('', l)), ' |  |  |  |  | ');
+  eq('date: the day turns over in Đà Nẵng, not UTC', [fmtDayDate('2027-01-31T17:30:00Z', 'KO'), fmtDM('2027-01-31T17:30:00Z', 'JA')].join(), '2월 1일 (월),2/1');
+  eq('date: inside feed text', [
+    DT.houseDatesIn('주방세제를 4.12.26에 전달', 'KO'), DT.houseDatesIn('4.12.26に届けました', 'JA'), DT.houseDatesIn('on 4.12.26', 'EN'),
+    DT.houseDatesIn('7.434.000₫, 5.4%, 1.2.3.4, 45.12.26', 'KO'), DT.houseDatesIn(undefined, 'KO'),
+  ].join(' | '), '주방세제를 2026년 12월 4일에 전달 | 2026年12月4日に届けました | on 4.12.26 | 7.434.000₫, 5.4%, 1.2.3.4, 45.12.26 | ');
+  eq('date: found whole in a sentence', ['다음: 퀴즈, 1월 8일 (금) 19:30', '2025년 5월 26일 이후', '次は1月8日（金）19:30から', '2027年1月1日更新。'].map((x) => x.split(DT.CJK_DATE)[1]).join(' | '), '1월 8일 (금) | 2025년 5월 26일 | 1月8日（金） | 2027年1月1日');
+
   // The language exchange guide, in its four languages, from a small calendar.
   const at = (d, hm) => `2027-01-${String(d).padStart(2, '0')}T${hm}:00+07:00`;
   const mk = (slug, d, a, b, extra = {}) => ({ id: `${slug}${d}`, seriesId: slug, seriesUrl: `https://app.realitydn.com/series/${slug}`, sourceUrl: 'https://app.realitydn.com/events/x',
@@ -1441,6 +1458,8 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
       const all = [...CP.lede(rs, l), ...CP.faq(rs, l).flatMap((x) => [x.q, x.a]), ...rs.map((r) => `${CP.whenText(r, l)} ${CP.priceText(r, l)} ${CP.chipDate(r.dates[0].startsAt, l)}`)].join(' ');
       check(`guide ${l}: no hole in the text (${rs.length} rows)`, all.length > 200 && !/undefined|null|\[object|NaN/.test(all));
     }
+    eq(`guide ${l}: a date chip`, CP.chipDate('2027-01-08T20:30:00+07:00', l), { EN: 'FRI 8.1', VN: 'Thứ 6 8.1', KO: '1월 8일 (금)', JA: '1月8日（金）' }[l]);
+    eq(`guide ${l}: the updated line`, /1\.1\.27/.test(CP.COPY[l].asOf(CP.dmy('2027-01-01', l))), l === 'EN' || l === 'VN');
     const keys = (o) => Object.keys(o).sort().join();
     if (l !== 'EN' && l !== 'VN') eq(`guide ${l}: same words as the Vietnamese page`, keys(CP.COPY[l]), keys(CP.COPY.VN));
   }

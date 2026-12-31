@@ -6,11 +6,12 @@ import useFeed from '../hooks/useFeed';
 import EventOverlay from './EventOverlay';
 import GetAppStrip from './GetAppStrip';
 import { fmtTime, dateKey, pickTitle, pickQualifier, pickLocName, pickDescription, pickPoster, needsRsvp } from '../data/feed-helpers';
-import { splitFeedSite, fmtDM, fmtDayDate, cfStr, costLabel, catLabel, dmParts, weekdayName, weeklyIds } from '../data/cal-feed';
+import { splitFeedSite, fmtDM, fmtDayDate, fmtWeekday, cfStr, costLabel, catLabel, dmParts, weekdayName, weeklyIds } from '../data/cal-feed';
 import { categoryOf } from '../data/event-category';
 import { LogoBox } from './Ticket';
 import { RsvpStub, openRsvpDoor } from './RsvpNote';
 import { eventPageUrl, webappUrl } from '../lib/webapp-url';
+import { monthFirst } from '../data/dates';
 
 // Calendar — the "what's on" feed, wearing the app's calendar look. Posters
 // are spent on the next FIVE events only (Donald, 22.08 — the all-poster feed
@@ -149,10 +150,8 @@ export default function Calendar({ lang, embedded = false }) {
     const meta = [start ? (end ? `${start}–${end}` : start) : '', loc, costLabel(ev, lang)]
       .filter(Boolean)
       .join(' · ');
-    const dm = fmtDM(ev.startsAt);
-    // Localized weekday — peel the d.m tail off fmtDayDate (the rows' trick).
-    const full = fmtDayDate(ev.startsAt, lang);
-    const wd = dm && full.endsWith(dm) ? full.slice(0, -dm.length).trim() : full;
+    const dm = fmtDM(ev.startsAt, lang);
+    const wd = fmtWeekday(ev.startsAt, lang);
     // Poster source: the designed 4:5 export (native in a 4:5 frame, no crop).
     // No 4:5, no art — the retired feed slice would show as a close-up crop.
     const img = pickPoster(ev.posters);
@@ -186,7 +185,7 @@ export default function Calendar({ lang, embedded = false }) {
         onClick={(e) => openEvent(e, ev)}
       >
         <span className="tkt-top cal-card-top">
-          <span>{[when || `${wd} ${dm}`, start].filter(Boolean).join(' · ')}</span>
+          <span>{[when || fmtDayDate(ev.startsAt, lang), start].filter(Boolean).join(' · ')}</span>
           {label && <span>{label}</span>}
         </span>
         <span className="cal-card-b flex min-w-0 flex-col items-start">
@@ -247,12 +246,8 @@ export default function Calendar({ lang, embedded = false }) {
     const qualifier = pickQualifier(ev, lang);
     const loc = pickLocName(ev.location, lang);
     const start = fmtTime(ev.startsAt);
-    const dm = fmtDM(ev.startsAt);
-    // fmtDayDate prints "<weekday> <d.m>" in every language — peel the
-    // date off the tail to get the localized weekday (VN's "Thứ 2" included)
-    // without opening a second formatter path.
     const full = fmtDayDate(ev.startsAt, lang);
-    const wd = dm && full.endsWith(dm) ? full.slice(0, -dm.length).trim() : full;
+    const wd = fmtWeekday(ev.startsAt, lang);
     // The LIST TICKET (both themes): a category date block (weekday + d.m,
     // the day number big), a meta line ("TOMORROW · 19:00 · GAMES + TRIVIA"),
     // the name, the qualifier and room · price. The date block is a picture
@@ -270,7 +265,9 @@ export default function Calendar({ lang, embedded = false }) {
       >
         <span className="ev-dblock" aria-hidden="true">
           <span className="ev-dblock-wd">{wd}</span>
-          <span className="ev-dblock-d">{d}<small>{m ? `.${m}` : ''}</small></span>
+          <span className="ev-dblock-d">{monthFirst(lang)
+            ? <><small>{m ? `${m}/` : ''}</small>{d}</>
+            : <>{d}<small>{m ? `.${m}` : ''}</small></>}</span>
         </span>
         <span className="ev-b">
           <span className="sr-only">{full}</span>

@@ -282,7 +282,7 @@ Everything else in Day is unchanged:
 
 ## Deviations from the handoff, and why
 - **Logo box.** It uses the baked wordmark **vector** (`Logo.jsx`, cream) inside the ink box, not live Montserrat Alternates text. Canon says the wordmark is never re-typeset from a web font.
-- **Date numbers.** They are house d.m without leading zeros ("6.10", "TUE 6.10"), not "06". The date block shows the day big and `.month` small, so the month is never lost: the feed runs about 60 days ahead.
+- **Date numbers.** They are house d.m without leading zeros ("6.10", "TUE 6.10"), not "06". The date block shows the day big and `.month` small, so the month is never lost: the feed runs about 60 days ahead. Korean and Japanese put the month first ("1/8").
 - **Wall cards keep the Day composition.** The text sits beside the native 4:5 poster rather than a short cropped photo band, because posters are never cropped.
 - **The hero ticket's poster slot** shows the poster centred at 4:5 on stripes, for the same reason.
 - **Copy stays the site's own.** The hero headline is the real "coffee / cocktails / community", not "AFTER DARK". The hero action is "Details" (existing `cal.details` string) and opens the overlay. The site sells no tickets, so there is no "Get ticket".

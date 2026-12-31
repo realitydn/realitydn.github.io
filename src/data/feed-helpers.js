@@ -8,6 +8,8 @@
 // pin everywhere. The feed emits ISO strings already carrying +07:00, but we parse
 // defensively via Intl so a Z-offset or a different machine TZ can't shift dates.
 
+import { dayText, houseDatesIn } from './dates.js';
+
 const ICT = 'Asia/Ho_Chi_Minh';
 const WEEKDAY_NUM = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
 
@@ -105,8 +107,8 @@ export function dateKey(iso) {
 
 // fmtDayHeading(iso, lang) — a human day heading like "Sat 28.6" (EN) for the
 // agenda group header, rendered in ICT. lang is a LANGS code (data/languages.js):
-// the weekday localizes, the date is the house d.m in every language (30.9.26:
-// day-first, dot-separated, no leading zeros — never a month name or month-first).
+// the weekday localizes, the date is the house d.m (30.9.26: day-first,
+// dot-separated, no leading zeros), month first in KO and JA (dates.js).
 const HEADING_LOCALES = {
   EN: 'en-GB', VN: 'vi-VN', RU: 'ru-RU', UK: 'uk-UA', KO: 'ko-KR', JA: 'ja-JP',
 };
@@ -122,7 +124,7 @@ export function fmtDayHeading(iso, lang = 'EN') {
     if (p.type === 'day') day = p.value;
     else if (p.type === 'month') month = p.value;
   }
-  return `${wd} ${+day}.${+month}`;
+  return dayText(day, month, wd, lang);
 }
 
 // pickTitle / pickLocName — every event is authored in EN + VI; Russian,
@@ -130,8 +132,10 @@ export function fmtDayHeading(iso, lang = 'EN') {
 // (title_ru, description_ja, qualifier_uk, location.name_ko — 31.12.26). One
 // that is absent or empty reads the EN field.
 export const FEED_SUFFIX = { VN: 'vi', RU: 'ru', UK: 'uk', KO: 'ko', JA: 'ja' };
-// The field in the page's own language, or undefined (EN, absent).
-export const ownField = (obj, field, lang) => (FEED_SUFFIX[lang] ? obj[`${field}_${FEED_SUFFIX[lang]}`] : undefined);
+// The field in the page's own language, or undefined (EN, absent). A house
+// date inside Korean or Japanese text is said month first (dates.js).
+export const ownField = (obj, field, lang) =>
+  (FEED_SUFFIX[lang] ? houseDatesIn(obj[`${field}_${FEED_SUFFIX[lang]}`], lang) : undefined);
 
 // The first of these that is a non-empty STRING. A feed field of another
 // type (an object where a title should be) is skipped: rendered, it threw

@@ -114,9 +114,5 @@ export function auditFrom(stats) {
   };
 }
 
-// 'YYYY-MM-DD' → house d.m.yy, no leading zeros ('2026-10-03' → '3.10.26').
-export function dmy(ymd) {
-  const [y, m, d] = String(ymd || '').split('-').map(Number);
-  if (!y || !m || !d) return '';
-  return `${d}.${m}.${String(y).slice(2)}`;
-}
+// 'YYYY-MM-DD' → d.m.yy, or month first in KO and JA.
+export { dmy } from '../dates.js';

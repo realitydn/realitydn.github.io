@@ -1,6 +1,7 @@
 import React from 'react';
 import DeckSection from '../DeckSection';
 import Expand from '../Expand';
+import KeepDates from '../../KeepDates';
 import { fill, Gap } from '../parts';
 import useFundraisers from '../../../hooks/useFundraisers';
 import { vnd, rowText } from '../../../data/deck/fundraisers';
@@ -21,7 +22,7 @@ import { webappUrl } from '../../../lib/webapp-url';
 export default function GivingSection({ card, no, t, lang }) {
   const { live, rows, totalVnd, page } = useFundraisers();
   const S = (k) => t.use(`deck.giving.${k}`);
-  const day = (iso) => dmy(String(iso).slice(0, 10));
+  const day = (iso) => dmy(String(iso).slice(0, 10), lang);
   return (
     <DeckSection card={card} no={no} t={t} live={fill(S('raised'), { total: vnd(totalVnd) })}>
       <p className="dk-lede">{S('lede')}</p>
@@ -48,9 +49,9 @@ export default function GivingSection({ card, no, t, lang }) {
                 {r.handedOverOn || summary ? (
                   <Expand id={`giving-${r.slug || i + 1}`} label={t.use('deck.added.story')} sub className="dk-fund-ex">
                     {r.handedOverOn ? (
-                      <p className="dk-small dk-dim">{fill(S('handedOver'), { date: day(r.handedOverOn) })}</p>
+                      <p className="dk-small dk-dim"><KeepDates lang={lang}>{fill(S('handedOver'), { date: day(r.handedOverOn) })}</KeepDates></p>
                     ) : null}
-                    {summary ? <p className="dk-small">{summary}</p> : null}
+                    {summary ? <p className="dk-small"><KeepDates lang={lang}>{summary}</KeepDates></p> : null}
                   </Expand>
                 ) : null}
               </div>

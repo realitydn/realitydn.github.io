@@ -325,6 +325,10 @@ stays as it is.
   Absent or empty means the English shows (`ownField` in
   `src/data/feed-helpers.js`). Room names the feed hasn't translated come from
   `ROOM_NAMES` there, which copies the webapp's own list.
+- **Dates**: d.m.yy everywhere except Korean and Japanese, which put the month
+  first (`1월 8일 (금)`, `1月8日（金）`, `1/8` where it's tight). Every shown date
+  is written by `src/data/dates.js`; pass it the page's language.
+  `KeepDates` keeps a date in a sentence on one line.
 - **The language an event is held in**: the feed's `primary_language` prints
   one line above the story in the event pop-up (`primaryLanguageNote` in
   `src/data/cal-feed.js`). Null or missing: no line. The English page shows it

@@ -671,7 +671,7 @@ export default {
       "onNow": "開催中",
       "story": "その後",
       "barOpen": "バー + カフェ営業中 · {time}\u2060ま\u2060で",
-      "nextDay": "次は{day} {time}から「{title}」",
+      "nextDay": "次は{day}{time}から「{title}」",
       "always": "テラスにビリヤード、上の階にボードゲーム。",
       "openShort": "{time}まで営業",
       "closedShort": "{time}に開店",

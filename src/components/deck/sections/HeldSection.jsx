@@ -1,8 +1,10 @@
 import React from 'react';
 import DeckSection from '../DeckSection';
 import Expand from '../Expand';
+import KeepDates from '../../KeepDates';
 import { fill, decimal, count } from '../parts';
 import { AUDIT, dmy } from '../../../data/deck/event-audit';
+import { chartDate, tightDmy } from '../../../data/dates';
 
 // 04 · Events we've held, opened.
 //
@@ -33,11 +35,11 @@ const REPORT = { VN: '/event-report/vn/' };
 // The trend as plain bars: one per sample of "events in the trailing 30
 // days", a gridline every 50, four dates along the foot. HTML, not SVG, so
 // the numbers stay readable when the chart is 330px wide.
-function TrendChart({ label, alt }) {
+function TrendChart({ label, alt, lang }) {
   const data = AUDIT.trend30;
   const top = Math.ceil(Math.max(...data) / 50) * 50;
   // each count's own date, as the report gives it
-  const dateAt = (i) => dmy(AUDIT.trendDates[i]);
+  const dateAt = (i) => chartDate(AUDIT.trendDates[i], lang);
   const last = data.length - 1;
   const ticks = [0, Math.round(last / 3), Math.round((last * 2) / 3), last];
   const lines = [];
@@ -76,16 +78,16 @@ export default function HeldSection({ card, no, t, lang }) {
     </div>
   );
   return (
-    <DeckSection card={card} no={no} t={t} live={fill(S('asOf'), { date: dmy(AUDIT.asOf) })}>
+    <DeckSection card={card} no={no} t={t} live={fill(S('asOf'), { date: dmy(AUDIT.asOf, lang) })}>
       <p className="dk-lede">{S('intro')}</p>
       {/* The one sentence, and the pace as a strip of bars (a picture: the
           chart in the fold below says it with numbers). */}
       <p className="dk-held-say">
-        {fill(t.use('deck.added.heldLead'), {
+        <KeepDates lang={lang}>{fill(t.use('deck.added.heldLead'), {
           total: N(AUDIT.total),
-          date: dmy(AUDIT.from),
+          date: dmy(AUDIT.from, lang),
           n: N(Math.round(AUDIT.perWeek90)),
-        })}
+        })}</KeepDates>
       </p>
       <span className="dk-held-spark" aria-hidden="true">
         {AUDIT.trend30.map((v, i) => (
@@ -97,15 +99,16 @@ export default function HeldSection({ card, no, t, lang }) {
         <div className="dk-held dk-held-more">
           <div className="dk-held-chart">
             <TrendChart
+              lang={lang}
               label={S('trend')}
               alt={fill(S('trendAlt'), {
                 first: AUDIT.trend30[0],
                 last: AUDIT.trend30[AUDIT.trend30.length - 1],
-                date: dmy(AUDIT.to),
+                date: dmy(AUDIT.to, lang),
               })}
             />
             <p className="dk-fact dk-dim">
-              {fill(S('peak'), { n: AUDIT.trendPeak.value, date: dmy(AUDIT.trendPeak.on) })}
+              {fill(S('peak'), { n: AUDIT.trendPeak.value, date: dmy(AUDIT.trendPeak.on, lang) })}
             </p>
           </div>
           <div className="dk-rc">
@@ -120,7 +123,7 @@ export default function HeldSection({ card, no, t, lang }) {
               <React.Fragment key={m.name}>{row(m.name, N(m.runs))}</React.Fragment>
             ))}
             <hr />
-            {row(S('rowSpan'), `${dmy(AUDIT.from)} – ${dmy(AUDIT.to)}`)}
+            {row(S('rowSpan'), `${tightDmy(AUDIT.from, lang)} – ${tightDmy(AUDIT.to, lang)}`)}
             {row(S('rowWeeks'), decimal(AUDIT.weeks, lang))}
             <p className="dk-small dk-dim dk-gap-top">{S('source')}</p>
             <p>

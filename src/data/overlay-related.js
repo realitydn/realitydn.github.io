@@ -12,7 +12,7 @@
 //                              series' page when it has one (19.12.26)
 
 import { categoryOf } from './event-category.js';
-import { pickTitle } from './feed-helpers.js';
+import { ownField, pickTitle } from './feed-helpers.js';
 
 const t = (ev) => Date.parse(ev && ev.startsAt);
 
@@ -28,13 +28,11 @@ const httpUrl = (v) => {
 };
 
 // The series' name. The feed's own series title when it sends one (read
-// defensively: seriesTitle_en/_vi or seriesTitle); until then, the title its
+// defensively: seriesTitle_en/_vi/_ko/_ja or seriesTitle); until then, the title its
 // dates carry most often — a themed date ("Ho Ho Ho-Ke! - Christmas Karaoke")
 // is outvoted by the routine ones ("Karaoke!"). A tie goes to the later date.
 function seriesName(events, ev, lang) {
-  const own = lang === 'VN'
-    ? str(ev.seriesTitle_vi, ev.seriesTitle_en, ev.seriesTitle)
-    : str(ev.seriesTitle_en, ev.seriesTitle, ev.seriesTitle_vi);
+  const own = str(ownField(ev, 'seriesTitle', lang), ev.seriesTitle_en, ev.seriesTitle, ev.seriesTitle_vi);
   if (own) return own;
   const dates = (events || []).filter((x) => x && x.seriesId === ev.seriesId);
   if (!dates.some((x) => x.id === ev.id)) dates.push(ev);
@@ -69,9 +67,7 @@ export function seriesLinks(events, ev, lang = 'EN') {
   const name = seriesName(events, ev, lang);
   if (!name) return null;
   const pUrl = httpUrl(ev.parentSeriesUrl);
-  const pName = lang === 'VN'
-    ? str(ev.parentSeriesTitle_vi, ev.parentSeriesTitle_en, ev.parentSeriesTitle)
-    : str(ev.parentSeriesTitle_en, ev.parentSeriesTitle, ev.parentSeriesTitle_vi);
+  const pName = str(ownField(ev, 'parentSeriesTitle', lang), ev.parentSeriesTitle_en, ev.parentSeriesTitle, ev.parentSeriesTitle_vi);
   const parent = pUrl && pName && pUrl !== url ? { name: pName, url: pUrl } : null;
   return { series: { name, url }, parent };
 }

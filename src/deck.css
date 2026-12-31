@@ -77,6 +77,7 @@
 .dk-hero-h1 > span:not(.sr-only) { line-height: 1.02; }
 .dk-hero-h1 > .font-display-bold { display: block; }
 :lang(vi) .dk-hero-h1 > span:not(.sr-only) { line-height: 1.3; }
+:is(:lang(ko), :lang(ja)) .dk-hero-h1 > span:not(.sr-only) { line-height: 1.2; }
 .dk-hero-status { margin: 10px 0 0; font-size: 14px; color: var(--fg-dim); }
 .dk-hero-addr { white-space: nowrap; }
 .dk-hero-lede { margin: 6px 0 0; font: 600 18px/1.4 var(--mont); max-width: 30ch; }
@@ -154,7 +155,7 @@
   font: 700 12px/1.2 var(--mont); letter-spacing: .04em; text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-:lang(vi) .dk-cf { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-cf { line-height: 1.3; }
 /* .dk-x = "extra": dropped on the compact card (see the media query at the
    end of block 4); .dk-only-compact is its opposite. */
 
@@ -563,7 +564,7 @@ section.dk-sec { scroll-margin-top: var(--mh-h); }
 .dk-oh-thin b { font: 700 15px/1 var(--grotesk); font-variant-numeric: tabular-nums; }
 @media (min-width: 761px) { .dk-oh-thin { padding: 0 30px; font-size: 20px; } .dk-oh-thin b { font-size: 17px; } }
 .dk-oh h2 { margin: 0; font: 700 clamp(26px, 3.6vw, 44px)/1.08 var(--mont); letter-spacing: .02em; }
-:lang(vi) .dk-oh h2 { line-height: 1.25; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-oh h2 { line-height: 1.25; }
 .dk-oh-live {
   flex-basis: 100%; margin: 4px 0 0;
   font: 600 14px/1.35 var(--grotesk); font-variant-numeric: tabular-nums;
@@ -765,7 +766,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 
 /* 08 the ways in */
 .dk-shout { margin: 0 0 8px; font: 800 clamp(30px, 5.4vw, 58px)/1.02 var(--mont); letter-spacing: .015em; text-transform: uppercase; }
-:lang(vi) .dk-shout { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-shout { line-height: 1.3; }
 .dk-way { --px: var(--print-sm); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; height: 100%; }
 .dk-way .dk-small { flex: 1; }
 .dk-way .dk-small a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
@@ -773,7 +774,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 
 /* 09 the address, the QR, the rules */
 .dk-addr { margin: 0 0 22px; font: 100 clamp(30px, 5.4vw, 66px)/1.04 var(--mont); letter-spacing: .015em; }
-:lang(vi) .dk-addr { font-weight: 200; line-height: 1.25; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-addr { font-weight: 200; line-height: 1.25; }
 .dk-visit-more { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); margin-top: 34px; }
 @media (min-width: 900px) { .dk-visit-more { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 44px; } }
 .dk-qr { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
@@ -798,13 +799,13 @@ a.dk-rm:focus-visible { background-color: var(--red); }
    With the form open the choice folds down into the form's header
    (.dk-hks.is-header, below). */
 .dk-host-ask { margin: 0 0 20px; max-width: 34ch; font: 600 19px/1.35 var(--mont); }
-:lang(vi) .dk-host-ask { line-height: 1.45; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-host-ask { line-height: 1.45; }
 .dk-hks { min-width: 0; margin: 0; padding: 0; border: 0; }
 .dk-hks-q {
   margin: 0 0 12px; padding: 0;
   font: 700 13px/1.35 var(--mont); letter-spacing: .14em; text-transform: uppercase; color: var(--blue-text);
 }
-:lang(vi) .dk-hks-q { line-height: 1.5; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-hks-q { line-height: 1.5; }
 .dk-hks-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .dk-hk {
   position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 12px; align-content: start;
@@ -828,7 +829,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 .dk-hk-n { font: 700 16px/1.25 var(--mont); letter-spacing: .01em; }
 .dk-hk-p { font: 600 13px/1.4 var(--grotesk); font-variant-numeric: tabular-nums; }
 .dk-hk-f { margin-top: 2px; font: 400 14px/1.45 var(--grotesk); color: var(--fg-dim); }
-:lang(vi) .dk-hk-n { line-height: 1.4; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-hk-n { line-height: 1.4; }
 
 .dk-host-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
 .dk-host-rules[hidden], .dk-host-form[hidden], .dk-host-form [hidden], .dk-propose [hidden] { display: none; }
@@ -916,7 +917,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 .dk-ex > summary::-webkit-details-marker { display: none; }
 .dk-ex > summary::marker { content: ''; }
 .dk-ex-l { flex: 1; min-width: 0; margin: 0; font: inherit; letter-spacing: inherit; overflow-wrap: break-word; }
-:lang(vi) .dk-ex-l { line-height: 1.35; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-ex-l { line-height: 1.35; }
 .dk-ex-m { flex: none; font: 500 13px/1.2 var(--grotesk); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
 .dk-ex-mark { flex: none; width: 14px; height: 14px; border: 2px solid currentColor; }
 /* the sign: two bars; the upright goes when the fold is open */
@@ -975,7 +976,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 }
 .dk-pick-w .dk-pulse { width: 9px; height: 9px; margin-right: 7px; }
 .dk-pick-n { font: 700 20px/1.14 var(--mont); letter-spacing: .01em; overflow-wrap: break-word; }
-:lang(vi) .dk-pick-n { line-height: 1.28; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-pick-n { line-height: 1.28; }
 .dk-pick-r { font: 500 15px/1.3 var(--grotesk); color: var(--fg-dim); }
 /* the poster is never cropped: it sits whole (4:5) in a column of its
    category colour, which shows above and below it when the words run long */
@@ -1025,7 +1026,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
   font: 700 clamp(28px, 4.6vw, 52px)/1.12 var(--mont); letter-spacing: .005em;
   font-variant-numeric: tabular-nums;
 }
-:lang(vi) .dk-held-say { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-held-say { line-height: 1.3; }
 .dk-held-spark {
   display: flex; align-items: flex-end; gap: 2px; height: 64px; margin: 22px 0 0;
   border-bottom: 2px solid #0d0905;
@@ -1078,7 +1079,7 @@ a.dk-rm:focus-visible { background-color: var(--red); }
 .dk-ex.is-flat .dk-ex-end { display: none; }
 /* its label as a heading: only when the bar is gone */
 .dk-ex-h { display: none; margin: 0 0 14px; font: 700 24px/1.15 var(--mont); letter-spacing: .02em; }
-:lang(vi) .dk-ex-h { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .dk-ex-h { line-height: 1.3; }
 .dk-ex.is-flat .dk-ex-h { display: block; }
 
 /* 01 the building · what's coming up · the webapp */
@@ -1207,7 +1208,7 @@ html[data-seam] .dk-board-side { top: calc(var(--seam-strip) + var(--oh-thin) + 
 @media (min-width: 1100px) {
   .dk-connect { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 48px; align-items: start; }
   .dk-connect .dk-shout { font-size: clamp(64px, 6.6vw, 96px); line-height: .98; margin-bottom: 20px; }
-  :lang(vi) .dk-connect .dk-shout { line-height: 1.22; }
+  :is(:lang(vi), :lang(ko), :lang(ja)) .dk-connect .dk-shout { line-height: 1.22; }
   .dk-connect .dk-lede { margin-bottom: 0; }
   .dk-connect .dk-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .dk-connect .dk-way { padding: 22px; gap: 12px; min-height: 196px; }

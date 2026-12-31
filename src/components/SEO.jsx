@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LANGS, langByCode, pathFor, stripLangPrefix } from '../data/languages';
+import { ensureCjkFont } from '../lib/cjk-font';
 
 /**
  * SEO — imperatively syncs per-route meta tags on mount / route change.
@@ -81,6 +82,8 @@ export default function SEO({ lang, title, description, noindex = false, notFoun
     // <html lang="..."> — ISO 639-1 code, not the user-facing label
     // (Google validates hreflang against ISO 639-1 and rejects "vn").
     document.documentElement.setAttribute('lang', current.iso);
+    // Korean and Japanese lettering, on those pages only.
+    ensureCjkFont(lang);
 
     // hreflang alternates — one per language twin, EN as x-default. Only
     // between indexable pages; a noindex page gets none (and any left over

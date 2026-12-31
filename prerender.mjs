@@ -39,7 +39,7 @@ const ROUTES = LANG_PREFIXES.flatMap((prefix) =>
   PAGES.map((page) => prefix + page)
 );
 // The audience guides have their own paths in some languages only (the
-// language exchange guide: EN + a Vietnamese page of its own).
+// language exchange guide: EN, VN, KO and JA, each written for its readers).
 ROUTES.push(...Object.values(LX_PATHS));
 const HOME_ROUTES = new Set(LANG_PREFIXES.map((prefix) => prefix + '/'));
 
@@ -136,7 +136,8 @@ function buildFeedSeed() {
       .filter((e) => e.status === 'published'
         && Date.parse(e.endsAt || e.startsAt) >= now - 3 * 3600e3
         && Date.parse(e.startsAt) <= now + 21 * 86400e3)
-      .map(({ description_en, description_vi, posterStaleAt, updatedAt, ...rest }) => rest);
+      .map(({ posterStaleAt, updatedAt, ...rest }) => Object.fromEntries(
+        Object.entries(rest).filter(([k]) => !k.startsWith('description_'))));
     const seed = { version: snap.version, generatedAt: snap.generatedAt, venue: snap.venue, locations: snap.locations, events };
     return '<script>window.__FEED__=' + JSON.stringify(seed).replace(/</g, '\\u003c') + ';</script>';
   } catch (err) {

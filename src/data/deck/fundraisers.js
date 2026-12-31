@@ -8,6 +8,9 @@
 //                     recipient_vi, recipientUrl, amountVnd, handedOverOn,
 //                     summary, summary_vi, eventUrl, image, hasReceipt }] }
 //
+// plus, optionally, Korean and Japanese beside each _vi field (title_ko,
+// recipient_ja, summary_ko …, 31.12.26); one that is missing reads the English.
+//
 // The card reads that feed twice: once when the site is BUILT (the
 // `reality-fundraisers` plugin in vite.config.js, so the static HTML already
 // carries the app's record) and once in the browser (hooks/useFundraisers.js,
@@ -22,8 +25,10 @@
 // recipient's Vietnamese name, from memory: get it from the owner or the app.
 // Only the first recipient's Vietnamese name is confirmed; the other two are
 // printed in English in every language. `summary` is an English placeholder;
-// `summary_vi` is finished.
+// `summary_vi` is finished. Korean and Japanese (31.12.26) translate the
+// title and the summary only: a recipient is a proper name, so it stays as is.
 import { FEED_BASE } from '../feed.js';
+import { ownField } from '../feed-helpers.js';
 
 export const FUNDRAISERS_URL = `${FEED_BASE}/api/feed/v1/fundraisers.json`;
 
@@ -38,6 +43,8 @@ export const FUNDRAISER_STANDINS = [
     handedOverOn: null,
     summary: 'It became food, medicines, essential supplies and a personal gift for each of the 25 residents.',
     summary_vi: 'Số tiền đã thành thực phẩm, thuốc men, nhu yếu phẩm và một món quà riêng cho từng cụ trong số 25 cụ sống tại đó.',
+    summary_ko: '모인 돈은 음식, 의약품, 생필품, 그리고 그곳에 사시는 어르신 25분 한 분 한 분을 위한 선물이 되었어요.',
+    summary_ja: '集まったお金は、食料、医薬品、生活必需品、そして入居者25人ひとりひとりへの贈り物になりました。',
   },
   {
     title: 'Charaoke',
@@ -50,10 +57,14 @@ export const FUNDRAISER_STANDINS = [
     handedOverOn: null,
     summary: '7.434.000₫ in the box on the night and 2.860.000₫ given afterwards. It bought 700 kg of rice for the hospital.',
     summary_vi: '7.434.000₫ trong thùng quyên góp ngay tại đêm diễn và 2.860.000₫ được gửi thêm sau đó. Số tiền đã mua 700 kg gạo cho bệnh viện.',
+    summary_ko: '행사 당일 모금함에 7.434.000₫, 그 뒤에 2.860.000₫이 더 모였어요. 이 돈으로 병원에 쌀 700kg을 보냈어요.',
+    summary_ja: '当日の募金箱に7.434.000₫、その後さらに2.860.000₫が集まりました。このお金で病院のためにお米700kgを購入しました。',
   },
   {
     title: 'Flood Relief Benefit Party',
     title_vi: 'Tiệc gây quỹ cứu trợ lũ lụt',
+    title_ko: '수해 복구 모금 파티',
+    title_ja: '洪水被災者支援チャリティパーティー',
     heldOn: '2025-11-15',
     recipient: 'Vietnam Fatherland Front Committee',
     recipient_vi: 'Ủy ban Mặt trận Tổ quốc Việt Nam',
@@ -67,7 +78,10 @@ export const FUNDRAISER_STANDINS = [
 // The card prints these as text: a field of another type in the feed (an
 // object where a title should be) becomes null rather than reaching React,
 // where it threw error #31 and blanked the page (2.12.26).
-const TEXT_FIELDS = ['title', 'title_vi', 'recipient', 'recipient_vi', 'summary', 'summary_vi', 'heldOn', 'handedOverOn'];
+const TEXT_FIELDS = [
+  ...['title', 'recipient', 'summary'].flatMap((k) => [k, `${k}_vi`, `${k}_ko`, `${k}_ja`]),
+  'heldOn', 'handedOverOn',
+];
 const cleanRow = (r) => {
   const out = { ...r };
   for (const k of TEXT_FIELDS) if (k in out && typeof out[k] !== 'string') out[k] = null;
@@ -103,10 +117,10 @@ export function fundraisersView(doc, built = null) {
   };
 }
 
-// A row's words in the page's language. The feed (and the stand-ins) carry
-// English and Vietnamese only, so every other language reads the English.
+// A row's words in the page's language: its own field (_vi, _ko, _ja) when the
+// row has one, else the English.
 export function rowText(row, field, lang = 'EN') {
-  return (lang === 'VN' && row[`${field}_vi`]) || row[field] || '';
+  return ownField(row, field, lang) || row[field] || '';
 }
 
 // House money: 45.000₫ — dot-grouped, ₫ after, no space.

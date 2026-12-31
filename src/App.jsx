@@ -146,7 +146,7 @@ export default function App() {
 
         {/* The audience guides (plan B2): pages of their own in the languages
             their readers search in, not a route per language. The language
-            exchange guide: EN + a Vietnamese page written for VI search. */}
+            exchange guide: EN, VN, KO and JA, each written for its search. */}
         {Object.entries(LX_PATHS).map(([code, path]) => (
           <Route key={'lx-' + code} path={path.replace(/\/$/, '')} element={<Localized lang={code}><LanguageExchange lang={code} t={makeT(code)} /></Localized>} />
         ))}

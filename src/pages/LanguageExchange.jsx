@@ -9,12 +9,12 @@ import { URLS } from '../data/translations';
 import GUIDE from 'virtual:language-exchange';
 import { BUSINESS_ID, LX_PATHS, rowsFor } from '../data/guides/language-exchange';
 import {
-  COPY, cadenceText, chipDate, chipTime, dmy, faq, lede, priceText, timeText,
+  COPY, KEYWORDS, cadenceText, chipDate, chipTime, dmy, faq, lede, priceText, timeText,
 } from '../data/guides/language-exchange-copy';
 
 // The language exchange guide (plan B2, 18.12.26): /language-exchange/ in
-// English and /vn/giao-luu-tieng-anh/ in Vietnamese, a pair of their own (no
-// other language has one yet). Its rows come from the webapp's feed at build
+// English, /vn/giao-luu-tieng-anh/ in Vietnamese, and /ko/ and /ja/
+// language-exchange/ (31.12.26), each written for its own readers. Its rows come from the webapp's feed at build
 // time, and the nightly rebuild keeps them current: a series with no date
 // ahead is simply not here. The words are in data/guides/language-exchange-copy.js.
 
@@ -185,9 +185,7 @@ function GuideSchema({ lang, title, description, crumb, rows, questions, asOf, i
           isPartOf: { '@id': SITE + '/#website' },
           about: { '@id': BUSINESS_ID },
           ...(asOf ? { dateModified: asOf } : {}),
-          keywords: lang === 'VN'
-            ? 'giao lưu tiếng Anh Đà Nẵng, giao luu tieng Anh Da Nang, câu lạc bộ tiếng Anh miễn phí, luyện nói tiếng Anh, gặp người nước ngoài, An Thuong, My An'
-            : 'language exchange Da Nang, Da Nang language exchange, learn Vietnamese Da Nang, meet locals Da Nang, An Thuong, My An',
+          keywords: KEYWORDS[lang],
           breadcrumb: { '@id': url + '#breadcrumb' },
           mainEntity: { '@id': url + '#faq' },
           mentions: { '@id': url + '#series' },

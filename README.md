@@ -318,13 +318,17 @@ stays as it is.
 - A new guide: a module + a copy file like these, its paths in `App.jsx`
   (via the module's paths), `prerender.mjs` and `build-seo-files.mjs`.
 
-## Korean + Japanese (31.12.26)
+## Languages: feed text + lettering (31.12.26)
 
-- **Text from the feed**: events, series and fundraisers may carry `_ko` and
-  `_ja` next to `_vi` (`title_ko`, `description_ja`, `location.name_ko`).
+- **Text from the feed**: events, series and fundraisers may carry `_ru`,
+  `_uk`, `_ko` and `_ja` next to `_vi` (`title_ko`, `description_ru`).
   Absent or empty means the English shows (`ownField` in
   `src/data/feed-helpers.js`). Room names the feed hasn't translated come from
   `ROOM_NAMES` there, which copies the webapp's own list.
+- **The language an event is held in**: the feed's `primary_language` prints
+  one line above the story in the event pop-up (`primaryLanguageNote` in
+  `src/data/cal-feed.js`). Null or missing: no line. The English page shows it
+  only when the event isn't in English. The webapp prints the same sentences.
 - **Lettering**: Noto Sans KR / JP, loaded by `src/lib/cjk-font.js` on `/ko/`
   and `/ja/` pages only. The stacks, line heights and line-break rules are in
   `src/index.css` ("Korean + Japanese lettering"). No forced capitals there.

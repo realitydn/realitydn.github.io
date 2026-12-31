@@ -246,12 +246,12 @@ eq("catLabel EN (Donald's names, pluses)", catLabel('social', 'EN'), 'Games + So
 eq('catLabel EN arts', catLabel('arts', 'EN'), 'Arts, Film, Music');
 eq('catLabel EN language', catLabel('language', 'EN'), 'Talk Events');
 eq('catLabel VN', catLabel('social', 'VN'), 'Trò chơi + Giao lưu');
-eq('catLabel RU falls back to EN', catLabel('arts', 'RU'), 'Arts, Film, Music');
+eq('catLabel in RU + UK', [catLabel('arts', 'RU'), catLabel('arts', 'UK')].join('|'), 'Искусство, кино, музыка|Мистецтво, кіно, музика');
 eq('catLabel deal (the menu ticket)', catLabel('deal', 'EN'), 'Drinks + Deals');
 eq('catLabel other → no label', catLabel('other', 'EN'), '');
 eq('catLabel unknown → no label', catLabel('nope', 'VN'), '');
 eq('ticketLabel when EN', ticketLabel('when', 'EN'), 'When');
-eq('ticketLabel where RU falls back to EN', ticketLabel('where', 'RU'), 'Where');
+eq('ticketLabel in RU + UK', [ticketLabel('where', 'RU'), ticketLabel('when', 'UK')].join('|'), 'Где|Коли');
 eq('ticketLabel where KO is its own', ticketLabel('where', 'KO'), '장소');
 eq('catLabel JA is its own', catLabel('language', 'JA'), 'トークイベント');
 eq('ticketLabel entry reuses the site line (EN)', ticketLabel('entry', 'EN'), 'Entry');
@@ -887,7 +887,8 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   eq('fundraisers: an unconfirmed one stays English in Vietnamese', rowText(FUNDRAISER_STANDINS[0], 'recipient', 'VN'), FUNDRAISER_STANDINS[0].recipient);
   eq('fundraisers: a title in Korean', rowText(flood, 'title', 'KO'), '수해 복구 모금 파티');
   eq('fundraisers: a recipient has no Japanese of its own, so English', rowText(flood, 'recipient', 'JA'), flood.recipient);
-  eq('fundraisers: any other language reads the English', rowText(flood, 'title', 'RU'), 'Flood Relief Benefit Party');
+  check('fundraisers: a stand-in has its title in RU + UK', /наводнения/.test(rowText(flood, 'title', 'RU')) && /повені/.test(rowText(flood, 'title', 'UK')));
+  eq('fundraisers: a language without its own text reads the English', rowText(flood, 'recipient', 'RU'), 'Vietnam Fatherland Front Committee');
   eq('fundraisers: a row with no summary prints none', rowText(flood, 'summary', 'VN'), '');
   const feedDoc = { totalVnd: 10250000, count: 1, page: 'https://app.realitydn.com/fundraisers', fundraisers: [{ title: 'Charaoke', heldOn: '2026-09-17', recipient: 'X', amountVnd: 10250000 }] };
   const some = fundraisersView(feedDoc);
@@ -1356,7 +1357,21 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   eq('ko/ja: a room the feed has no name for', [FH.pickLocName(room, 'KO'), FH.pickLocName(room, 'JA')].join('|'), 'Reality, 2층 라운지|Reality, 2階ラウンジ');
   eq('ko/ja: the feed\'s own room name wins', FH.pickLocName({ ...room, name_ko: 'Reality, 라운지' }, 'KO'), 'Reality, 라운지');
   eq('ko/ja: an unknown room stays English', FH.pickLocName({ code: '9X', name_en: 'Reality, Roof' }, 'KO'), 'Reality, Roof');
-  eq('ko/ja: other languages keep their room', ['EN', 'VN', 'RU'].map((l) => FH.pickLocName(room, l)).join('|'), 'Reality, 2nd Floor Lounge|Reality, Sảnh tầng 2|Reality, 2nd Floor Lounge');
+  eq('ko/ja: other languages keep their room', ['EN', 'VN', 'RU', 'UK'].map((l) => FH.pickLocName(room, l)).join('|'), 'Reality, 2nd Floor Lounge|Reality, Sảnh tầng 2|Reality, Лаунж, 2 этаж|Reality, Лаунж, 2 поверх');
+  // Russian + Ukrainian, the same contract.
+  const ruk = { title_en: 'Quiz', title_ru: 'Квиз', title_uk: 'Квіз', description_en: 'd', description_ru: 'о', description_uk: null, qualifier_en: 'q', qualifier_uk: 'п' };
+  eq('ru/uk: title', [FH.pickTitle(ruk, 'RU'), FH.pickTitle(ruk, 'UK'), FH.pickTitle(ruk, 'KO')].join(), 'Квиз,Квіз,Quiz');
+  eq('ru/uk: null and absent read the English', [FH.pickDescription(ruk, 'RU'), FH.pickDescription(ruk, 'UK'), FH.pickQualifier(ruk, 'RU'), FH.pickQualifier(ruk, 'UK')].join(), 'о,d,q,п');
+  eq('ru/uk: the feed\'s own room name wins', FH.pickLocName({ ...room, name_ru: 'Зал' }, 'RU'), 'Зал');
+  // The language an event is held in.
+  const CFN = await import('../src/data/cal-feed.js');
+  const note = (pl, l) => CFN.primaryLanguageNote(pl === undefined ? {} : { primary_language: pl }, l);
+  const six = ['EN', 'VN', 'RU', 'UK', 'KO', 'JA'];
+  eq('held in: an English night', six.map((l) => note('en', l)).join(' | '), ' | Ngôn ngữ chính của sự kiện này là tiếng Anh. | Основной язык этого события — английский. | Основна мова цієї події — англійська. | 이 이벤트는 주로 영어로 진행돼요. | このイベントの主な言語は英語です。');
+  eq('held in: a Russian night, on the English and its own page', [note('ru', 'EN'), note('ru', 'RU')].join(' | '), 'The primary language of this event is Russian. | Основной язык этого события — русский.');
+  for (const v of [undefined, null, '', 5, { a: 1 }, 'zzzzzzzzzz', '??', 'constructor']) check(`held in: ${JSON.stringify(v)} shows nothing`, six.every((l) => note(v, l) === ''));
+  check('held in: every page names every one of the six', six.every((l) => ['vi', 'ru', 'uk', 'ko', 'ja'].every((c) => note(c, l) && !note(c, l).includes('{'))));
+  eq('held in: another language, and a regional code', [note('fr', 'EN'), note('fr', 'VN'), note('en-US', 'EN'), note('vi-VN', 'EN')].join(' | '), 'The primary language of this event is French. | Ngôn ngữ chính của sự kiện này là tiếng Pháp. |  | The primary language of this event is Vietnamese.');
   const e = { id: 'a', seriesId: 's', seriesUrl: 'https://app.realitydn.com/series/s', startsAt: '2027-01-08T20:30:00+07:00', title_en: 'S',
     seriesTitle_en: 'S', seriesTitle_ja: 'シリーズ', parentSeriesTitle: 'P', parentSeriesTitle_ko: '부모', parentSeriesUrl: 'https://app.realitydn.com/series/p' };
   eq('ko/ja: the series name', [OR.seriesLinks([e], e, 'JA').series.name, OR.seriesLinks([e], e, 'KO').series.name].join(), 'シリーズ,S');

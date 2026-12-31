@@ -126,9 +126,11 @@ function startServer(shell) {
 // site never reads, and the window is 21 days, not the live fetch's 60: that's
 // every row a phone shows and more than the desktop pane's first view, and
 // the live refresh extends it. ~16KB gzipped vs ~45KB for the full window.
-// Built once from the same snapshot the capture itself renders from; null (no
+// Russian, Ukrainian, Korean and Japanese text goes only into that language's
+// own page (31.12.26): in all of them it would be dead weight.
+// Built from the same snapshot the capture itself renders from; null (no
 // seed) if the snapshot is unreadable.
-function buildFeedSeed() {
+function buildFeedSeed(iso) {
   try {
     const snap = JSON.parse(readFileSync(join(DIST, 'feed-snapshot.json'), 'utf-8'));
     const now = Date.now();
@@ -139,7 +141,8 @@ function buildFeedSeed() {
       .map(({ posterStaleAt, updatedAt, ...rest }) => Object.fromEntries(
         Object.entries(rest).filter(([k]) => !k.startsWith('description_'))));
     const seed = { version: snap.version, generatedAt: snap.generatedAt, venue: snap.venue, locations: snap.locations, events };
-    return '<script>window.__FEED__=' + JSON.stringify(seed).replace(/</g, '\\u003c') + ';</script>';
+    const foreign = (k) => /_(ru|uk|ko|ja)$/.test(k) && !k.endsWith('_' + iso);
+    return '<script>window.__FEED__=' + JSON.stringify(seed, (k, v) => (foreign(k) ? undefined : v)).replace(/</g, '\\u003c') + ';</script>';
   } catch (err) {
     console.warn('  ! no inline feed seed — ' + err.message);
     return null;
@@ -149,7 +152,7 @@ function buildFeedSeed() {
 async function prerender() {
   console.log('\n🔍 Pre-rendering routes for SEO...\n');
 
-  const feedSeed = buildFeedSeed();
+  const feedSeeds = Object.fromEntries(LANG_PREFIXES.map((p) => [p + '/', buildFeedSeed(p.slice(1) || 'en')]));
 
   const shell = readFileSync(join(DIST, 'index.html'));
   const server = await startServer(shell);
@@ -219,7 +222,7 @@ async function prerender() {
         if (preloads) html = html.replace('</head>', preloads + '</head>');
         if (!HOME_ROUTES.has(route)) html = html.replace(HOME_ONLY_RE, '');
         // Seed goes ahead of the module bundle so useFeed sees it on first render.
-        else if (feedSeed) html = html.replace(/<script type="module"/, (m) => feedSeed + m);
+        else if (feedSeeds[route]) html = html.replace(/<script type="module"/, (m) => feedSeeds[route] + m);
 
         // Write the rendered HTML to the right place in dist/
         const outPath = route === NOT_FOUND_PROBE

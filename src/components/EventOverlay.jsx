@@ -18,6 +18,7 @@ import { LogoBox } from './Ticket';
 import { RsvpBar } from './RsvpNote';
 import useDialog from '../hooks/useDialog';
 import useFeed from '../hooks/useFeed';
+import { eventPageUrl, webappUrl } from '../lib/webapp-url';
 
 // EventOverlay — the event, opened ON TOP of the page from a calendar card,
 // row or the menu's deal ticket, rendered from feed data the page already
@@ -53,7 +54,6 @@ import useFeed from '../hooks/useFeed';
 // lives in useDialog — with ONE stable history key per opening, so swapping
 // events inside the overlay never stacks history entries.
 
-const APP_BASE = 'https://app.realitydn.com';
 const EXIT_MS = 240;
 
 function reducedMotion() {
@@ -68,8 +68,8 @@ function weekdayOf(iso, lang) {
   return dm && full.endsWith(dm) ? full.slice(0, -dm.length).trim() : full;
 }
 
-function appHref(ev, medium) {
-  return withUtm(ev.sourceUrl || `${APP_BASE}/events/${ev.id}`, medium);
+function appHref(ev, medium, lang) {
+  return withUtm(eventPageUrl(ev, lang), medium);
 }
 
 function withUtm(url, medium) {
@@ -89,7 +89,7 @@ function withUtm(url, medium) {
 function SeriesRow({ links, lang }) {
   const { series, parent } = links;
   const link = (s, medium) => (
-    <a href={withUtm(s.url, medium)} target="_blank" rel="noreferrer">{s.name}</a>
+    <a href={withUtm(webappUrl(s.url, lang), medium)} target="_blank" rel="noreferrer">{s.name}</a>
   );
   let body;
   if (parent) {
@@ -353,7 +353,7 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
                 <p className="ev-dlg-k">{nextLabel}</p>
                 <div className="ev-dlg-dates">
                   {next.map((n) => (
-                    <a key={n.id} href={appHref(n, 'event_overlay_next')} className="ev-date" onClick={(e) => swapTo(e, n)}>
+                    <a key={n.id} href={appHref(n, 'event_overlay_next', lang)} className="ev-date" onClick={(e) => swapTo(e, n)}>
                       {fmtDayDate(n.startsAt, lang)}
                     </a>
                   ))}
@@ -370,7 +370,7 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
                 <ul className="ev-also">
                   {also.map((a) => (
                     <li key={a.id}>
-                      <a href={appHref(a, 'event_overlay_also')} onClick={(e) => swapTo(e, a)} data-cat={categoryOf(a)}>
+                      <a href={appHref(a, 'event_overlay_also', lang)} onClick={(e) => swapTo(e, a)} data-cat={categoryOf(a)}>
                         <span className="ev-also-d">{fmtDayDate(a.startsAt, lang)}</span>
                         <span className="ev-also-n">{pickTitle(a, lang)}</span>
                         <span className="ev-also-go" aria-hidden="true">→</span>
@@ -393,7 +393,7 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
             <p className="ev-door-f">{CF.appFacts.replace('{n}', String(upcoming))}</p>
           </div>
           <a
-            href={appHref(ev, 'event_overlay')}
+            href={appHref(ev, 'event_overlay', lang)}
             target="_blank"
             rel="noreferrer"
             className={`btn-action ev-door-go${rsvp ? ' rsvp-cta' : ''}`}

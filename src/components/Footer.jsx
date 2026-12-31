@@ -5,6 +5,7 @@ import Logo from './Logo';
 import InkMotionMark from './InkMotionMark';
 import { URLS, STR } from '../data/translations';
 import { langByCode } from '../data/languages';
+import { webappUrl } from '../lib/webapp-url';
 import { LX_PATHS } from '../data/guides/language-exchange';
 import { COPY as LX_COPY } from '../data/guides/language-exchange-copy';
 
@@ -45,7 +46,7 @@ export default function Footer({ lang }) {
           </div>
           <div className="mt-4 flex md:justify-end gap-3 flex-wrap">
             <a
-              href={`${URLS.APP}/?utm_source=website&utm_medium=footer`}
+              href={webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=footer`, lang)}
               target="_blank"
               rel="noreferrer"
               className="btn-primary px-5 py-3 text-sm flex items-center gap-2"

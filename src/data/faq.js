@@ -3,6 +3,7 @@
 // so the Node generator imports the very same function the page uses.
 import { URLS } from './translations.js';
 import { pathFor } from './languages.js';
+import { webappUrl } from '../lib/webapp-url.js';
 import { ROOM_RATES, RATE_SLOTS } from './room-rates.js';
 
 const SITE = 'https://realitydn.com';
@@ -44,7 +45,7 @@ export function buildFaq(t, lang) {
 
   return [
     { q: ih('welcomeTitle'), a: welcomeA },
-    { q: t.use('faq.whatQ'), a: `${t.use('faq.whatA')} ${URLS.APP}/` },
+    { q: t.use('faq.whatQ'), a: `${t.use('faq.whatA')} ${webappUrl(`${URLS.APP}/`, lang)}` },
     { q: t.use('faq.freeQ'), a: t.use('faq.freeA') },
     { q: t.use('faq.hoursQ'), a: t.use('faq.hoursA') },
     { q: t.use('faq.whereQ'), a: `${t.use('faq.whereA')} https://maps.google.com/?cid=9022999249739857995` },

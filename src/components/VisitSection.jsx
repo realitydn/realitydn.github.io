@@ -3,6 +3,7 @@ import BandField from './BandField';
 import { Icons } from './Icons';
 import Reveal from './Reveal';
 import { URLS, STR } from '../data/translations';
+import { webappUrl } from '../lib/webapp-url';
 
 // The place page on Google Maps — the same cid as the LocalBusiness JSON-LD's
 // hasMap (index.html), so Directions opens the listing (reviews, hours, the
@@ -72,7 +73,7 @@ export default function VisitSection({ lang, t, embedded = false }) {
               </a>
               <a
                 className="btn-secondary px-5 py-3 text-sm flex items-center gap-2"
-                href={`${URLS.APP}/?utm_source=website&utm_medium=find_us`}
+                href={webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=find_us`, lang)}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={S.getApp.title}

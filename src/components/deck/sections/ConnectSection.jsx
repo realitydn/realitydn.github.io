@@ -2,6 +2,7 @@ import React from 'react';
 import DeckSection from '../DeckSection';
 import { Icons } from '../../Icons';
 import { URLS } from '../../../data/translations';
+import { webappUrl } from '../../../lib/webapp-url';
 
 // 08 · Get connected, opened — every way to stay in touch, one ticket each,
 // in this order (Donald, 25.11.26): the webapp, Instagram + Facebook, the
@@ -12,9 +13,9 @@ import { URLS } from '../../../data/translations';
 // reads as something to install, and that puts some people off.
 // (The "add our calendar to yours" link was taken off this card on 25.11.26.)
 const EMAIL = 'reality.dn@gmail.com';
-const utm = (medium) => `${URLS.APP}/?utm_source=website&utm_medium=${medium}`;
 
-export default function ConnectSection({ card, no, t }) {
+export default function ConnectSection({ card, no, t, lang }) {
+  const utm = (medium) => webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=${medium}`, lang);
   const S = (k) => t.use(`deck.connect.${k}`);
   return (
     <DeckSection card={card} no={no} t={t} live={`${S('app')} · Instagram · Facebook · WhatsApp`}>

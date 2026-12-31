@@ -3,6 +3,7 @@ import BandField from './BandField';
 import { Icons } from './Icons';
 import Reveal from './Reveal';
 import { URLS, STR } from '../data/translations';
+import { webappUrl } from '../lib/webapp-url';
 
 /**
  * DarkCTA — the page's ONE red ACT band (canon 22.08.26: red commands, once
@@ -39,7 +40,7 @@ export default function DarkCTA({ lang }) {
         </div>
         <div className="md:col-span-5 flex flex-wrap gap-3 md:justify-end">
           <a
-            href={`${URLS.APP}/?utm_source=website&utm_medium=after_dark`}
+            href={webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=after_dark`, lang)}
             target="_blank"
             rel="noreferrer"
             className="btn-primary act-night px-5 py-3 text-sm flex items-center gap-2"

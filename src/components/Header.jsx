@@ -7,6 +7,7 @@ import ThemeToggle from './ThemeToggle';
 import LangMenu from './LangMenu';
 import { URLS } from '../data/translations';
 import { pathFor } from '../data/languages';
+import { webappUrl } from '../lib/webapp-url';
 import { scrollBehavior } from '../hooks/motion';
 import { DECK } from './deck/deck';
 import useBuilding from './deck/useBuilding';
@@ -95,7 +96,7 @@ export default function Header({ lang, mobileOpen, setMobileOpen, t, home = fals
   const track = useBarNowPlaying();
   const current = useCurrentCard(home);
   const live = <Live t={t} lang={lang} track={track} />;
-  const appUrl = (medium) => `${URLS.APP}/?utm_source=website&utm_medium=${medium}`;
+  const appUrl = (medium) => webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=${medium}`, lang);
   const socials = [
     { key: 'wa', href: URLS.WA, icon: Icons.whatsapp, label: t.use('a11y.whatsapp') },
     { key: 'ig', href: URLS.IG, icon: Icons.instagram, label: t.use('a11y.instagram') },

@@ -4,6 +4,7 @@ import PageFrame from '../components/PageFrame';
 import SEO from '../components/SEO';
 import { langByCode, pathFor } from '../data/languages';
 import { URLS } from '../data/translations';
+import { webappUrl } from '../lib/webapp-url';
 // Built from the feed snapshot when the site is built (vite.config.js,
 // `reality-language-exchange`): the rows, and the day they were read.
 import GUIDE from 'virtual:language-exchange';
@@ -68,7 +69,7 @@ export default function LanguageExchange({ lang, t }) {
             ) : (
               <p className="font-body text-gray-700">
                 {C.none}{' '}
-                <a href={`${URLS.APP}/?utm_source=website&utm_medium=guide`} {...ext} className="underline underline-offset-4">{C.webapp}</a>
+                <a href={webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=guide`, lang)} {...ext} className="underline underline-offset-4">{C.webapp}</a>
               </p>
             )}
           </section>
@@ -91,7 +92,7 @@ export default function LanguageExchange({ lang, t }) {
               {C.else.map((x) => (
                 <li key={x.lead}>
                   <span className="font-title lx-name text-ink">{x.lead}</span> {x.body}
-                  {x.href ? <> <a href={x.href} {...ext} className="underline underline-offset-4">{x.link}</a></> : null}
+                  {x.href ? <> <a href={webappUrl(x.href, lang)} {...ext} className="underline underline-offset-4">{x.link}</a></> : null}
                 </li>
               ))}
             </ul>
@@ -102,7 +103,7 @@ export default function LanguageExchange({ lang, t }) {
             <p className="font-body text-gray-700 leading-relaxed">{C.find}</p>
             <p className="mt-4 flex flex-wrap gap-3">
               <a href={MAP} {...ext} className="btn-secondary px-5 py-3 text-sm">{C.map}</a>
-              <a href={`${URLS.APP}/?utm_source=website&utm_medium=guide`} {...ext} className="btn-secondary px-5 py-3 text-sm">{C.webapp}</a>
+              <a href={webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=guide`, lang)} {...ext} className="btn-secondary px-5 py-3 text-sm">{C.webapp}</a>
               <Link to={pathFor(lang, '/')} className="btn-secondary px-5 py-3 text-sm">{C.home}</Link>
             </p>
           </section>
@@ -129,7 +130,7 @@ function SeriesTicket({ row, lang, C }) {
       </div>
       <div className="p-5 md:p-6">
         <h3 className="font-title lx-name text-xl text-ink">
-          <a href={row.url} {...ext} className="underline-offset-4 hover:underline">{row.name[lang]}</a>
+          <a href={webappUrl(row.url, lang)} {...ext} className="underline-offset-4 hover:underline">{row.name[lang]}</a>
         </h3>
         {row.what ? <p className="mt-2 font-body text-gray-700 leading-relaxed">{row.what[lang]}</p> : null}
         {facts.length ? (
@@ -148,7 +149,7 @@ function SeriesTicket({ row, lang, C }) {
           <ul className="flex flex-wrap gap-2">
             {row.dates.map((d) => (
               <li key={d.startsAt}>
-                <a href={d.url} {...ext} className="ev-date">
+                <a href={webappUrl(d.url, lang)} {...ext} className="ev-date">
                   <span className="font-semibold">{chipDate(d.startsAt, lang)}</span>
                   {chipTime(d.startsAt) !== row.start ? <span>&nbsp;·&nbsp;{chipTime(d.startsAt)}</span> : null}
                   {d.special ? <span className="lx-special">&nbsp;·&nbsp;{d.special[lang]}</span> : null}
@@ -156,7 +157,7 @@ function SeriesTicket({ row, lang, C }) {
               </li>
             ))}
           </ul>
-          <a href={row.url} {...ext} className="mt-3 inline-block font-body text-sm underline underline-offset-4">{C.seriesLink}</a>
+          <a href={webappUrl(row.url, lang)} {...ext} className="mt-3 inline-block font-body text-sm underline underline-offset-4">{C.seriesLink}</a>
         </div>
       </div>
     </li>
@@ -165,7 +166,8 @@ function SeriesTicket({ row, lang, C }) {
 
 // WebPage + BreadcrumbList + FAQPage (the visible FAQ, word for word) + the
 // series as an ItemList of EventSeries. Each series node carries the @id of
-// its full description on the webapp, and Reality (the LocalBusiness in
+// its full description on the webapp (the plain address in every language: it
+// is one series; the url is the page's own language), and Reality (the LocalBusiness in
 // index.html, on every page) as location and organizer. ASCII "Da Nang" only
 // here (D1).
 function GuideSchema({ lang, title, description, crumb, rows, questions, asOf, id = 'guide-schema' }) {
@@ -220,7 +222,7 @@ function GuideSchema({ lang, title, description, crumb, rows, questions, asOf, i
               '@type': 'EventSeries',
               '@id': r.url + '#series',
               name: r.name[lang],
-              url: r.url,
+              url: webappUrl(r.url, lang),
               ...(r.what ? { description: r.what[lang] } : {}),
               eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
               location: { '@id': BUSINESS_ID },
@@ -241,7 +243,7 @@ function GuideSchema({ lang, title, description, crumb, rows, questions, asOf, i
                 name: (d.special && d.special[lang]) || r.name[lang],
                 startDate: d.startsAt,
                 ...(d.endsAt ? { endDate: d.endsAt } : {}),
-                url: d.url,
+                url: webappUrl(d.url, lang),
                 eventStatus: 'https://schema.org/EventScheduled',
                 eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
                 location: { '@id': BUSINESS_ID },

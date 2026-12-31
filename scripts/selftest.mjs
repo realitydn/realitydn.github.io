@@ -1062,12 +1062,51 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
     if (statSync(new URL(rel, srcDir)).isDirectory()) return n === 'lab' ? [] : walk(rel + '/');
     return /\.jsx?$/.test(n) ? [rel] : [];
   });
+  // the webapp's own language addresses (/ko, /ja, /vi) count as the plain ones
+  for (const p of ['/ko', '/ja', '/vi']) {
+    eq(`track link: ${p} home`, L(`https://app.realitydn.com${p}?utm_source=website&utm_medium=header`), 'webapp:header');
+    eq(`track link: ${p} event`, L(`https://app.realitydn.com${p}/events/abc?utm_medium=event_overlay`), 'webapp:event_overlay');
+    eq(`track link: ${p} fundraisers`, [L(`https://app.realitydn.com${p}/fundraisers`), L(`https://app.realitydn.com${p}/fundraisers/charaoke`)].join(), 'fundraiser,fundraiser');
+  }
+  eq('track link: a path that only starts like a prefix', L('https://app.realitydn.com/korea/fundraisers'), 'webapp');
+
+  // webapp-url.js: which address a page links to
+  {
+    const { webappUrl, eventPageUrl, plainWebappPath } = await import('../src/lib/webapp-url.js');
+    const A = 'https://app.realitydn.com';
+    const Q = '?utm_source=website&utm_medium=header';
+    for (const [lang, p] of [['VN', '/vi'], ['KO', '/ko'], ['JA', '/ja']]) {
+      eq(`webapp url: ${lang} home, no trailing slash`, webappUrl(`${A}/${Q}`, lang), A + p + Q);
+      eq(`webapp url: ${lang} home without a query`, [webappUrl(`${A}/`, lang), webappUrl(A, lang)].join(), [A + p, A + p].join());
+      for (const path of ['/about', '/menu', '/fundraisers', '/fundraisers/charaoke', '/events/b3909d5a-1fe0-4212-89e0-aa656d0b942e', '/series/pub-quiz', '/hosts/thien']) {
+        eq(`webapp url: ${lang} ${path}`, webappUrl(A + path + Q, lang), A + p + path + Q);
+      }
+      for (const path of ['/api/feed/v1/events.ics', '/api/analytics/collect', '/signin', '/profile', '/me', '/staff/events/1', '/events', '/events/x/edit', '/events/x.ics', '/ko', '/vi/events/x', '/vn/menu']) {
+        eq(`webapp url: ${lang} leaves ${path}`, webappUrl(A + path, lang), A + path);
+      }
+      for (const other of ['https://example.org/menu', 'https://app.realitydn.com.example.org/menu', 'https://chat.whatsapp.com/x', '/menu', '', null, undefined]) {
+        eq(`webapp url: ${lang} leaves ${other}`, webappUrl(other, lang), other);
+      }
+      eq(`webapp url: ${lang} event with no sourceUrl`, eventPageUrl({ id: 'x' }, lang), `${A}${p}/events/x`);
+      eq(`webapp url: ${lang} back to plain`, [p, `${p}/fundraisers`].map(plainWebappPath).join(), '/,/fundraisers');
+    }
+    for (const lang of ['EN', 'RU', 'UK', undefined]) {
+      check(`webapp url: ${lang} is untouched`, [`${A}/${Q}`, `${A}/events/x`, `${A}/fundraisers`].every((u) => webappUrl(u, lang) === u));
+    }
+    // no webapp link in a component or page skips the helper
+    const raw = [...walk('components/'), ...walk('pages/')].flatMap((rel) => read(rel).split('\n')
+      .filter((line) => !/^\s*(\/\/|\*)/.test(line) && !/webappUrl\(/.test(line)
+        && (/URLS\.APP\b/.test(line) || /href=.*app\.realitydn\.com/.test(line) || /href=\{[^}]*\b(sourceUrl|seriesUrl)\b/.test(line)))
+      .map((line) => `${rel}: ${line.trim()}`));
+    eq('webapp url: every link in the source goes through it', raw.join(' | '), '');
+  }
+
   const used = new Set();
   for (const rel of walk('components/')) {
     const text = read(rel);
     for (const m of text.matchAll(/utm_medium=([a-z0-9_]+)/g)) used.add(m[1]);
     for (const m of text.matchAll(/\b(?:appUrl|utm)\('([a-z0-9_]+)'\)/g)) used.add(m[1]);
-    for (const m of text.matchAll(/\bappHref\([^,()]+,\s*'([a-z0-9_]+)'\)/g)) used.add(m[1]);
+    for (const m of text.matchAll(/\bappHref\([^,()]+,\s*'([a-z0-9_]+)',\s*lang\)/g)) used.add(m[1]);
     for (const m of text.matchAll(/medium = '([a-z0-9_]+)'/g)) used.add(m[1]);
   }
   eq('track: every utm_medium in the source is in MEDIUMS (add it there)', [...used].filter((m) => !T.MEDIUMS.includes(m)).join(), '');

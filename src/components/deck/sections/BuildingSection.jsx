@@ -11,6 +11,7 @@ import { fmtDayDate, fmtDM, cfStr } from '../../../data/cal-feed';
 import { categoryOf, isDealEvent } from '../../../data/event-category';
 import { URLS } from '../../../data/translations';
 import { useWarm, warmProps } from '../../../lib/warm';
+import { eventPageUrl, webappUrl } from '../../../lib/webapp-url';
 
 // 01 · What's happening, opened (reworked 25.11.26).
 //
@@ -43,8 +44,6 @@ import { useWarm, warmProps } from '../../../lib/warm';
 // CSS: .dk-pick:nth-child in deck.css.
 const PICKS = 5;
 
-const appUrl = (medium) => `${URLS.APP}/?utm_source=website&utm_medium=${medium}`;
-const eventHref = (ev) => ev.sourceUrl || `${URLS.APP}/events/${ev.id}`;
 // "REALITY, 2nd Floor Event Space" → "2nd Floor Event Space": on REALITY's own
 // page the venue name in front of every room is noise. An event the feed
 // gives no room (a drinks deal: its location is the venue itself) prints none.
@@ -58,6 +57,8 @@ export default function BuildingSection({ card, no, t, lang }) {
   const S = (k) => t.use(`deck.building.${k}`);
   const C = (k) => t.use(`cal.${k}`);
   const CF = cfStr(lang);
+  const appUrl = (medium) => webappUrl(`${URLS.APP}/?utm_source=website&utm_medium=${medium}`, lang);
+  const eventHref = (ev) => eventPageUrl(ev, lang);
   const name = (ev) => pickTitle(ev, lang) || C('fallbackTitle');
   const span = (ev) => `${fmtTime(ev.startsAt)}${ev.endsAt ? ` – ${fmtTime(ev.endsAt)}` : ''}`;
 

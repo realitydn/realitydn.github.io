@@ -5,6 +5,7 @@ import { LX_PATHS } from '../../data/guides/language-exchange';
 import { fill, Pulse, isStill } from './parts';
 import useNow from '../../hooks/useNow';
 import { openNow } from '../../data/deck/open-hours';
+import { webappUrl } from '../../lib/webapp-url';
 
 // The hero's second line links two of its words to their series in the
 // webapp. In the copy they are marked "[language exchange](lx)" and
@@ -22,7 +23,7 @@ function meetLinks(str, lang) {
     if (!m) return part;
     if (m[2] === 'lx' && LX_PATHS[lang]) return <Link key={i} to={LX_PATHS[lang]}>{m[1]}</Link>;
     return SERIES[m[2]]
-      ? <a key={i} href={SERIES[m[2]] + utm} target="_blank" rel="noreferrer">{m[1]}</a>
+      ? <a key={i} href={webappUrl(SERIES[m[2]] + utm, lang)} target="_blank" rel="noreferrer">{m[1]}</a>
       : m[1];
   });
 }

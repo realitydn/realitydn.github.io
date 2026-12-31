@@ -1,7 +1,7 @@
 import React from 'react';
-import { URLS } from '../data/translations';
 import { cfStr } from '../data/cal-feed';
 import { tap } from '../lib/track';
+import { eventPageUrl } from '../lib/webapp-url';
 
 // RSVP notice — LIMITED-SPOT events (the feed's rsvpCapacity; needsRsvp in
 // feed-helpers.js). Donald's rule: "This event requires RSVP with a free
@@ -32,8 +32,8 @@ import { tap } from '../lib/track';
 // The event's app page, tagged for the app's analytics like the overlay's
 // door (utm_source=website). sourceUrl first; the canonical /events/:id
 // otherwise. A URL that won't parse is returned as-is.
-export function rsvpHref(ev, medium = 'rsvp_notice') {
-  const base = (ev && ev.sourceUrl) || `${URLS.APP}/events/${ev && ev.id}`;
+export function rsvpHref(ev, lang, medium = 'rsvp_notice') {
+  const base = eventPageUrl(ev, lang);
   try {
     const u = new URL(base);
     u.searchParams.set('utm_source', 'website');
@@ -45,13 +45,13 @@ export function rsvpHref(ev, medium = 'rsvp_notice') {
 }
 
 // Returns true when it handled the click (the caller then does nothing else).
-export function openRsvpDoor(e, ev) {
+export function openRsvpDoor(e, ev, lang) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
   const t = e.target;
   if (!t || typeof t.closest !== 'function' || !t.closest('[data-rsvp-door]')) return false;
   e.preventDefault();
   tap('webapp:rsvp_notice'); // counting (lib/track.js): this door is not a link
-  window.open(rsvpHref(ev), '_blank', 'noopener,noreferrer');
+  window.open(rsvpHref(ev, lang), '_blank', 'noopener,noreferrer');
   return true;
 }
 

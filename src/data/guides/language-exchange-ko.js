@@ -32,7 +32,6 @@ const named = (r) => `${r.name.KO} (${when(r)})`;
 const donationNames = (rows) => rows.filter((r) => r.price.kind === 'donation').map((r) => r.name.KO);
 
 export default {
-  chipWd: { Monday: '월', Tuesday: '화', Wednesday: '수', Thursday: '목', Friday: '금', Saturday: '토', Sunday: '일' },
   cadence,
   time,
   when,

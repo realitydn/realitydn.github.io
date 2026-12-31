@@ -1,6 +1,7 @@
 import React from 'react';
 import DeckCard from '../DeckCard';
 import useBuilding, { buildingSay } from '../useBuilding';
+import KeepDates from '../../KeepDates';
 import { Pulse, fill } from '../parts';
 import { FLOORS, roomHas } from '../../../data/deck/building';
 import { pickTitle, pickPoster } from '../../../data/feed-helpers';
@@ -85,7 +86,7 @@ export default function BuildingFace({ card, no, t, lang }) {
                 <Pulse off={!say.lit} />
                 {say.status}
               </span>
-              {ready ? <span className="dk-block">{say.next || say.always}</span> : null}
+              {ready ? <span className="dk-block"><KeepDates lang={lang}>{say.next || say.always}</KeepDates></span> : null}
             </>
           ) : (
             <>

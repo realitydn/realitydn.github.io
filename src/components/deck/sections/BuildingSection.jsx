@@ -5,6 +5,7 @@ import NowPlaying, { useNowPlaying } from '../NowPlaying';
 import { fill, Pulse, isPlainClick } from '../parts';
 import { Icons } from '../../Icons';
 import EventOverlay from '../../EventOverlay';
+import KeepDates from '../../KeepDates';
 import { FLOORS, roomsOf, roomHas } from '../../../data/deck/building';
 import { fmtTime, pickTitle, pickLocName, pickPoster, dateKey } from '../../../data/feed-helpers';
 import { fmtDayDate, fmtDM, cfStr } from '../../../data/cal-feed';
@@ -116,7 +117,7 @@ export default function BuildingSection({ card, no, t, lang }) {
         <span className="dk-pick-b">
           <span className="dk-pick-w">
             {on ? <Pulse /> : null}
-            {day} · {on ? span(ev) : fmtTime(ev.startsAt)}
+            <KeepDates lang={lang}>{day}</KeepDates> · {on ? span(ev) : fmtTime(ev.startsAt)}
           </span>
           <span className="dk-pick-n">{title}</span>
           <span className="dk-pick-r">{roomName(ev, lang)}</span>
@@ -126,7 +127,7 @@ export default function BuildingSection({ card, no, t, lang }) {
             // fetched once the first screen is done (lib/warm.js)
             <img {...warmProps(warm, { src: img })} alt={C('posterAlt').replace('{title}', title)} decoding="async" onLoad={arrived} onError={arrived} />
           ) : (
-            <span className="dk-pick-np" aria-hidden="true">{fmtDM(ev.startsAt)}</span>
+            <span className="dk-pick-np" aria-hidden="true">{fmtDM(ev.startsAt, lang)}</span>
           )}
         </span>
       </a>
@@ -200,7 +201,7 @@ export default function BuildingSection({ card, no, t, lang }) {
       live={live ? (
         <>
           <Pulse off={!say.lit} />
-          {dayLabel} · {clock.hhmm} · {say.status}
+          <KeepDates lang={lang}>{dayLabel}</KeepDates> · {clock.hhmm} · {say.status}
         </>
       ) : t.use('hours')}
     >
@@ -233,7 +234,7 @@ export default function BuildingSection({ card, no, t, lang }) {
             <p className="dk-fact dk-now-line">
               <span data-nosnippet="">
                 <Pulse off={!say.lit} />
-                {say.status} · {say.next || say.always}
+                {say.status} · <KeepDates lang={lang}>{say.next || say.always}</KeepDates>
               </span>
             </p>
           ) : null}

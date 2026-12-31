@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageFrame from '../components/PageFrame';
+import KeepDates from '../components/KeepDates';
 import SEO from '../components/SEO';
 import { langByCode, pathFor } from '../data/languages';
 import { URLS } from '../data/translations';
@@ -51,7 +52,7 @@ export default function LanguageExchange({ lang, t }) {
             <h1 className="h-section text-4xl md:text-5xl text-ink mb-5">{C.h1}</h1>
             <p className="font-body text-ink text-lg md:text-xl leading-relaxed">{line1}</p>
             <p className="mt-3 font-body text-gray-700 leading-relaxed">{line2}</p>
-            {GUIDE && GUIDE.asOf ? <p className="mt-3 type-sub">{C.asOf(dmy(GUIDE.asOf))}</p> : null}
+            {GUIDE && GUIDE.asOf ? <p className="mt-3 type-sub"><KeepDates lang={lang}>{C.asOf(dmy(GUIDE.asOf, lang))}</KeepDates></p> : null}
           </header>
 
           {C.angle ? (

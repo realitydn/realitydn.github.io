@@ -290,6 +290,30 @@ body {
 :lang(vi) .font-display, :lang(vi) .font-display-bold, :lang(vi) .h-section { line-height: 1.3; }
 :lang(vi) .font-display { font-weight: 200; }
 
+/* ── Korean + Japanese lettering (31.12.26). Montserrat and Space Grotesk have
+   no hangul, kana or kanji: Noto Sans KR / JP stand behind them, loaded on the
+   /ko/ and /ja/ pages only (lib/cjk-font.js), with the phone's own face while
+   they arrive. Latin letters, figures and Vietnamese keep the brand's own.
+   The characters fill their whole square, so lines set solid for Latin
+   capitals touch: headings get more air, as uppercase Vietnamese does. ── */
+:root:lang(ko) {
+  --mont:    'Montserrat', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --grotesk: 'Space Grotesk', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+:root:lang(ja) {
+  --mont:    'Montserrat', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  --grotesk: 'Space Grotesk', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+}
+:is(:lang(ko), :lang(ja)) :is(.font-display, .font-display-bold, .h-section) { line-height: 1.25; }
+:is(:lang(ko), :lang(ja)) .font-display { font-weight: 200; }
+/* Neither script has capitals, so uppercasing only shouts the Latin names set
+   among them: "REALITY의 정기 모임". Names keep their own case. */
+:is(:lang(ko), :lang(ja)) :is(.h-section, .btn-primary, .btn-secondary, .btn-info, .btn-action, .uppercase) { text-transform: none; }
+/* Japanese has no spaces to break at. Strict keeps ー and small kana off the
+   start of a line; headings break between phrases where the browser can. */
+:lang(ja) { line-break: strict; }
+:lang(ja) :is(h1, h2, h3, .dk-hero-lede, .dk-hero-meet, .dk-host-ask, .dk-oh-live) { word-break: auto-phrase; }
+
 /* Wordmark — Montserrat Alternates 600 (text contexts; SVG logo preferred) */
 .wordmark {
   font-family: var(--alt);
@@ -968,7 +992,7 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
   font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; letter-spacing: .01em;
   color: var(--ticket-fg); text-wrap: balance;
 }
-:lang(vi) .ev-dlg-name { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .ev-dlg-name { line-height: 1.3; }
 /* Focus lands here after a swap (a heading, not a control — no plate). */
 .ev-dlg-name:focus { outline: none; }
 /* Row keys at the 12px floor here, like every other label on this ticket. */
@@ -1261,7 +1285,7 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
 }
 .tkt-dim { display: block; font-family: var(--grotesk); font-size: 14.5px; line-height: 1.55; color: var(--ticket-dim); }
 .deal-tkt .tkt-title { font-size: 22px; }
-:lang(vi) .tkt-title { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .tkt-title { line-height: 1.3; }
 
 /* Photo slot — riso stripes, the poster at its native 4:5 (never cropped),
    else the logo box. */
@@ -1387,7 +1411,7 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
   letter-spacing: .02em; text-transform: uppercase;
 }
 .cal-card-lead .cal-card-n { font-size: 26px; }
-:lang(vi) .cal-card-n { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .cal-card-n { line-height: 1.3; }
 .cal-card .ev-qual { color: var(--ticket-dim); }
 .cal-card-desc {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
@@ -1452,7 +1476,7 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
   letter-spacing: .1em; text-transform: uppercase; color: var(--ticket-dim);
 }
 .ev-n { font-family: var(--mont); font-weight: 700; font-size: 15px; line-height: 1.15; letter-spacing: .02em; text-transform: uppercase; margin: 0; }
-:lang(vi) .ev .ev-n { line-height: 1.3; }
+:is(:lang(vi), :lang(ko), :lang(ja)) .ev .ev-n { line-height: 1.3; }
 .ev .ev-qual,
 .ev-sub { display: block; font-family: var(--grotesk); font-size: 12.5px; line-height: 1.45; color: var(--ticket-dim); }
 

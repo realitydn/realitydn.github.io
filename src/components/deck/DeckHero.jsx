@@ -9,7 +9,7 @@ import { openNow } from '../../data/deck/open-hours';
 // The hero's second line links two of its words to their series in the
 // webapp. In the copy they are marked "[language exchange](lx)" and
 // "[quiz nights](quiz)"; any other key, or none, is plain text. In a language
-// that has the language exchange guide (EN, VN), "language exchange" goes to
+// that has the language exchange guide (EN, VN, KO, JA), "language exchange" goes to
 // the guide instead, which lists every language night.
 const SERIES = {
   lx: 'https://app.realitydn.com/series/ta-tay-vietnamese-foreigner-social',

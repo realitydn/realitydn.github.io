@@ -1,14 +1,21 @@
 // The words on the language exchange guide (src/pages/LanguageExchange.jsx).
-// Two pages, not one translated twice: the English page is for anyone looking
+// Four pages, not one translated: the English page is for anyone looking
 // for a language exchange in Đà Nẵng; the Vietnamese page is written for
 // Vietnamese people who want to practise English and meet foreigners, in the
 // words they search with (giao lưu tiếng Anh, câu lạc bộ tiếng Anh miễn phí,
-// luyện nói tiếng Anh, gặp người nước ngoài).
+// luyện nói tiếng Anh, gặp người nước ngoài). The Korean and Japanese pages
+// have a file each (language-exchange-ko.js, -ja.js), and every function here
+// hands over to it.
 //
 // Anything that names a day, a time or a series is built from the rows
 // (language-exchange.js), so it can never outlive the series it names. The
 // FAQ here is also the FAQPage JSON-LD, word for word: answers are plain text.
 // Pure: scripts/build-seo-files.mjs imports it for llms.txt.
+
+import KO from './language-exchange-ko.js';
+import JA from './language-exchange-ja.js';
+
+const OWN = { KO, JA };
 
 const WD_EN = { Monday: 'Monday', Tuesday: 'Tuesday', Wednesday: 'Wednesday', Thursday: 'Thursday', Friday: 'Friday', Saturday: 'Saturday', Sunday: 'Sunday' };
 // In a sentence ("tối thứ Sáu") and on a chip ("Thứ 6 25.12"); Sunday is CN.
@@ -34,15 +41,17 @@ function dm(iso) {
 // 'YYYY-MM-DD' → d.m.yy
 export const dmy = (ymd) => { const [y, m, d] = ymd.split('-').map(Number); return `${d}.${m}.${String(y).slice(2)}`; };
 
-// 'FRI 25.12' · 'Thứ 6 25.12'
+// 'FRI 25.12' · 'Thứ 6 25.12' · '금 25.12' · '金 25.12'
 export function chipDate(iso, lang) {
   const wd = F_WD.format(new Date(iso));
+  if (OWN[lang]) return `${OWN[lang].chipWd[wd]} ${dm(iso)}`;
   return lang === 'VN' ? `${WD_VN_SHORT[wd]} ${dm(iso)}` : `${wd.slice(0, 3).toUpperCase()} ${dm(iso)}`;
 }
 export const chipTime = (iso) => F_HM.format(new Date(iso));
 
 // 'Every Friday' · 'Every other Tuesday' · 'Thứ Sáu hằng tuần' · 'Thứ Ba, hai tuần một lần'
 export function cadenceText(row, lang) {
+  if (OWN[lang]) return OWN[lang].cadence(row);
   if (lang === 'VN') {
     const wd = WD_VN[row.weekday] || row.weekday;
     if (row.cadence === 'weekly') return `${cap(wd)} hằng tuần`;
@@ -57,18 +66,21 @@ export function cadenceText(row, lang) {
 
 // 'every Friday, from 20:30' · 'thứ Sáu hằng tuần, 13:00–14:30' — inside a sentence.
 export const whenText = (row, lang) => {
+  if (OWN[lang]) return OWN[lang].when(row);
   const c = cadenceText(row, lang);
   return `${c.charAt(0).toLowerCase()}${c.slice(1)}, ${timeText(row, lang)}`;
 };
 
 // '13:00–14:30' · 'from 20:30' · 'từ 20:30'
 export function timeText(row, lang) {
+  if (OWN[lang]) return OWN[lang].time(row);
   if (row.end) return `${row.start}–${row.end}`;
   return lang === 'VN' ? `từ ${row.start}` : `from ${row.start}`;
 }
 
 export function priceText(row, lang) {
   const { kind, text } = row.price;
+  if (OWN[lang]) return OWN[lang].price[kind] || text;
   if (kind === 'free') return lang === 'VN' ? 'Miễn phí' : 'Free';
   if (kind === 'donation') return lang === 'VN' ? 'Đóng góp tuỳ tâm' : 'Donation-based';
   return text;
@@ -114,6 +126,7 @@ const has = (rows, slug) => rows.find((r) => r.slug === slug);
 
 // The two lines a search result or an assistant quotes. `rows` in the page's order.
 export function lede(rows, lang) {
+  if (OWN[lang]) return OWN[lang].lede(rows);
   const top = rows.slice(0, 3);
   if (lang === 'VN') {
     const first = top.length
@@ -133,6 +146,7 @@ export function lede(rows, lang) {
 
 // The FAQ: the questions people type, answered from the rows where a series is named.
 export function faq(rows, lang) {
+  if (OWN[lang]) return OWN[lang].faq(rows);
   const named = (r) => `${r.name[lang]} (${whenText(r, lang)})`;
   const ta = has(rows, 'ta-tay-vietnamese-foreigner-social');
   const vt = has(rows, 'vietnam-talk-culture-language');
@@ -206,8 +220,18 @@ export function faq(rows, lang) {
   ];
 }
 
+// What the page's JSON-LD says it is about.
+export const KEYWORDS = {
+  EN: 'language exchange Da Nang, Da Nang language exchange, learn Vietnamese Da Nang, meet locals Da Nang, An Thuong, My An',
+  VN: 'giao lưu tiếng Anh Đà Nẵng, giao luu tieng Anh Da Nang, câu lạc bộ tiếng Anh miễn phí, luyện nói tiếng Anh, gặp người nước ngoài, An Thuong, My An',
+  KO: KO.keywords,
+  JA: JA.keywords,
+};
+
 // Everything else on the page.
 export const COPY = {
+  KO: KO.COPY,
+  JA: JA.COPY,
   EN: {
     title: 'Language exchange in Đà Nẵng: free meetups every week at Reality',
     h1: 'Language exchange in Đà Nẵng',

@@ -297,8 +297,10 @@ stays as it is.
 
 - **Language exchange in Đà Nẵng** (18.12.26): `/language-exchange/` and a
   Vietnamese page of its own, written for Vietnamese search rather than
-  translated, at `/vn/giao-luu-tieng-anh/`. The two are each other's
-  hreflang twin; the language menu sends the other languages to their home.
+  translated, at `/vn/giao-luu-tieng-anh/`. Since 31.12.26 also in Korean
+  (`/ko/language-exchange/`) and Japanese (`/ja/language-exchange/`), each
+  written for what its readers search for. The four are each other's hreflang
+  twins; the language menu sends Russian and Ukrainian to their home.
 - **Never stale.** The series, days, times, prices, rooms, hosts and next
   dates come from the feed snapshot when the site is built
   (`virtual:language-exchange` in `vite.config.js`), so the nightly
@@ -309,9 +311,25 @@ stays as it is.
 - **The words** are in `src/data/guides/language-exchange-copy.js`: the
   first two lines, the FAQ (also the FAQPage JSON-LD, word for word) and the
   other ways to practise. Sentences that name a series are built from the
-  rows, so they go when the series goes.
+  rows, so they go when the series goes. Korean and Japanese have a file
+  each (`language-exchange-ko.js`, `language-exchange-ja.js`). Their FAQ
+  answers "is there one in my language?" from the rows: no, until the feed
+  lists one.
 - A new guide: a module + a copy file like these, its paths in `App.jsx`
   (via the module's paths), `prerender.mjs` and `build-seo-files.mjs`.
+
+## Korean + Japanese (31.12.26)
+
+- **Text from the feed**: events, series and fundraisers may carry `_ko` and
+  `_ja` next to `_vi` (`title_ko`, `description_ja`, `location.name_ko`).
+  Absent or empty means the English shows (`ownField` in
+  `src/data/feed-helpers.js`). Room names the feed hasn't translated come from
+  `ROOM_NAMES` there, which copies the webapp's own list.
+- **Lettering**: Noto Sans KR / JP, loaded by `src/lib/cjk-font.js` on `/ko/`
+  and `/ja/` pages only. The stacks, line heights and line-break rules are in
+  `src/index.css` ("Korean + Japanese lettering"). No forced capitals there.
+- **Links to the webapp** still go to its shared addresses: `/ko/` and `/ja/`
+  on app.realitydn.com weren't live on 31.12.26.
 
 ## Forms
 

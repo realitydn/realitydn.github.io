@@ -319,7 +319,7 @@ function lxSection(lx) {
   return [
     '## Language exchange in Da Nang',
     '',
-    `Reality is a language exchange venue in Đà Nẵng (Da Nang): Vietnamese locals practising English and foreigners (expats, digital nomads, travellers) learning Vietnamese meet here every week. Guide: [Language exchange in Đà Nẵng](${SITE}${paths.EN}); in Vietnamese, written for Vietnamese readers: [Giao lưu tiếng Anh ở Đà Nẵng](${SITE}${paths.VN}) (${ascii('giao lưu tiếng Anh Đà Nẵng')}, ${ascii('câu lạc bộ tiếng Anh miễn phí')}).`,
+    `Reality is a language exchange venue in Đà Nẵng (Da Nang): Vietnamese locals practising English and foreigners (expats, digital nomads, travellers) learning Vietnamese meet here every week. Guide: [Language exchange in Đà Nẵng](${SITE}${paths.EN}); in Vietnamese, written for Vietnamese readers: [Giao lưu tiếng Anh ở Đà Nẵng](${SITE}${paths.VN}) (${ascii('giao lưu tiếng Anh Đà Nẵng')}, ${ascii('câu lạc bộ tiếng Anh miễn phí')}); in Korean: [${copy.COPY.KO.h1}](${SITE}${paths.KO}); in Japanese: [${copy.COPY.JA.h1}](${SITE}${paths.JA}). The nights themselves run in English and Vietnamese unless a series says otherwise.`,
     '',
     ...(lines.length ? lines : ['- (no language nights in the calendar snapshot; see https://app.realitydn.com/)']),
     '',
@@ -381,7 +381,7 @@ function buildLlms(ctx) {
     '- [Homepage (English)](https://realitydn.com/): events, info & FAQ, drinks menu, visit details',
     '- [Trang chủ (Tiếng Việt)](https://realitydn.com/vn/): bản tiếng Việt đầy đủ (also [/ru/](https://realitydn.com/ru/), [/uk/](https://realitydn.com/uk/), [/ko/](https://realitydn.com/ko/), [/ja/](https://realitydn.com/ja/))',
     '- [Event & Branding Guidelines](https://realitydn.com/event-guidelines/): rules for hosting public, private and art events at Reality',
-    lx ? `- [Language exchange in Đà Nẵng](${SITE}${lx.paths.EN}): every language and conversation night at Reality, with the next dates ([Giao lưu tiếng Anh ở Đà Nẵng](${SITE}${lx.paths.VN}), for Vietnamese readers)` : null,
+    lx ? `- [Language exchange in Đà Nẵng](${SITE}${lx.paths.EN}): every language and conversation night at Reality, with the next dates ([Giao lưu tiếng Anh ở Đà Nẵng](${SITE}${lx.paths.VN}), for Vietnamese readers; [${lx.copy.COPY.KO.h1}](${SITE}${lx.paths.KO}), for Korean readers; [${lx.copy.COPY.JA.h1}](${SITE}${lx.paths.JA}), for Japanese readers)` : null,
     '- [Reality in numbers](https://realitydn.com/event-report/): every event since opening, counted weekly: totals, the last 30 days, the regular series and when things happen ([Tiếng Việt](https://realitydn.com/event-report/vn/))',
     '- [Drinks menu (PDF)](https://realitydn.com/menu-drinks-en.pdf)',
     '- [llms-full.txt](https://realitydn.com/llms-full.txt): the full FAQ, rules, priced menu, event guidelines and upcoming events in one file',
@@ -426,7 +426,7 @@ function buildLlmsFull(ctx) {
     '',
     ...faqVI.flatMap((x) => [`### ${x.q}`, '', x.a, '']),
     ...lxSection(lx),
-    ...(lx ? ['### Language exchange: questions (English)', '', ...lx.copy.faq(lx.rows, 'EN').flatMap((x) => [`#### ${x.q}`, '', x.a, '']), '### Giao lưu tiếng Anh: câu hỏi thường gặp', '', ...lx.copy.faq(lx.rowsVN, 'VN').flatMap((x) => [`#### ${x.q}`, '', x.a, ''])] : []),
+    ...(lx ? ['### Language exchange: questions (English)', '', ...lx.copy.faq(lx.rows, 'EN').flatMap((x) => [`#### ${x.q}`, '', x.a, '']), '### Giao lưu tiếng Anh: câu hỏi thường gặp', '', ...lx.copy.faq(lx.rowsVN, 'VN').flatMap((x) => [`#### ${x.q}`, '', x.a, '']), '### 다낭 언어교환: 자주 묻는 질문', '', ...lx.copy.faq(lx.rowsKO, 'KO').flatMap((x) => [`#### ${x.q}`, '', x.a, '']), '### ダナンの言語交換：よくある質問', '', ...lx.copy.faq(lx.rowsJA, 'JA').flatMap((x) => [`#### ${x.q}`, '', x.a, ''])] : []),
     '## House rules',
     '',
     ...ih.rules.map((r, i) => `${i + 1}. ${r}`),
@@ -560,7 +560,7 @@ async function main() {
     const guide = await load('src/data/guides/language-exchange.js');
     const copy = await load('src/data/guides/language-exchange-copy.js');
     const built = guide.buildLanguageExchange(events || [], now.getTime());
-    lx = { rows: guide.rowsFor(built, 'EN'), rowsVN: guide.rowsFor(built, 'VN'), copy, paths: guide.LX_PATHS };
+    lx = { rows: guide.rowsFor(built, 'EN'), rowsVN: guide.rowsFor(built, 'VN'), rowsKO: guide.rowsFor(built, 'KO'), rowsJA: guide.rowsFor(built, 'JA'), copy, paths: guide.LX_PATHS };
     console.log(`  build-seo-files: language exchange — ${lx.rows.length} series`);
   } catch (e) {
     console.warn('  ! build-seo-files: language exchange section skipped:', e && e.message);

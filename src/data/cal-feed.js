@@ -305,7 +305,7 @@ const CF_STR = {
     donation: '기부제',
     entryFee: '입장료 있음',
     upcomingCount: '예정 이벤트 {n}개',
-    seeAllInApp: '앱에서 이벤트 {n}개 모두 보기',
+    seeAllInApp: '웹앱에서 이벤트 {n}개 모두 보기',
     rsvpRequired: '이 이벤트는 무료 Reality 계정으로 RSVP가 필요합니다.',
     rsvpShort: 'RSVP 필수',
     rsvpInApp: '웹앱에서 RSVP하기',
@@ -328,7 +328,7 @@ const CF_STR = {
     donation: 'ドネーション制',
     entryFee: '参加費あり',
     upcomingCount: '今後のイベント{n}件',
-    seeAllInApp: 'アプリでイベント{n}件をすべて見る',
+    seeAllInApp: 'ウェブアプリでイベント{n}件をすべて見る',
     rsvpRequired: 'このイベントは無料のRealityアカウントでのRSVPが必要です。',
     rsvpShort: 'RSVP必須',
     rsvpInApp: 'ウェブアプリでRSVPする',
@@ -353,15 +353,15 @@ export function cfStr(lang = 'EN') {
 // the event overlay's ruled rows.
 //
 // CATEGORY NAMES are Donald's six groups (6.10.26 — pluses, never
-// ampersands), EN + VI. A language without its own name falls back to
-// ENGLISH, per key — so RU/UK/KO/JA read the EN names until they get theirs
-// here (TICKET_STR.RU = { cat: { arts: '…' } } — missing keys still fall back).
+// ampersands), EN + VI; KO + JA follow the webapp's own (31.12.26). A language
+// without its own name falls back to ENGLISH, per key — so RU/UK read the EN
+// names until they get theirs here (TICKET_STR.RU = { cat: { arts: '…' } } — missing keys still fall back).
 // `other` (uncategorised) has no name: the bar/meta line just omits it.
 // The names can be long ("WELLNESS + GROWTH"): bars and meta lines
 // WRAP, never truncate (index.css .tkt-top).
 //
 // WHEN / WHERE: the site had no standalone label for either in any language,
-// so EN everywhere + VI. ENTRY reuses the site's existing six-language
+// so EN + VI + KO + JA, EN elsewhere. ENTRY reuses the site's existing six-language
 // "Entry: {cost}" line (CF_STR.entry), minus its cost slot.
 // VI written 6.10.26 (Donald: "You're pretty good at Vietnamese, do it").
 const TICKET_STR = {
@@ -389,6 +389,30 @@ const TICKET_STR = {
     },
     when: 'Thời gian',
     where: 'Địa điểm',
+  },
+  KO: {
+    cat: {
+      social: '게임 + 소셜',
+      arts: '예술, 영화, 음악',
+      language: '토크 이벤트',
+      wellness: '웰니스 + 성장',
+      tech: '테크 + 비즈니스',
+      deal: '음료 + 할인',
+    },
+    when: '일시',
+    where: '장소',
+  },
+  JA: {
+    cat: {
+      social: 'ゲーム + 交流',
+      arts: 'アート、映画、音楽',
+      language: 'トークイベント',
+      wellness: 'ウェルネス + 成長',
+      tech: 'テック + ビジネス',
+      deal: 'ドリンク + お得情報',
+    },
+    when: '日時',
+    where: '場所',
   },
 };
 

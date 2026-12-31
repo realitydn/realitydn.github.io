@@ -125,10 +125,15 @@ export function fmtDayHeading(iso, lang = 'EN') {
   return `${wd} ${+day}.${+month}`;
 }
 
-// pickTitle / pickLocName — the feed only carries EN + VI content fields, so
-// 'VN' → *_vi and every other language reads the EN field (deliberate: event
-// titles/descriptions are authored bilingually; RU/UK/KO/JA get EN content
-// with a localized UI around it).
+// pickTitle / pickLocName — every event is authored in EN + VI; Korean and
+// Japanese are optional additive fields beside them (title_ko, description_ja,
+// qualifier_ko, location.name_ja — 31.12.26). 'VN' → *_vi, 'KO' → *_ko,
+// 'JA' → *_ja; one that is absent or empty reads the EN field, and so does
+// every other language (RU/UK get EN content with a localized UI around it).
+export const FEED_SUFFIX = { VN: 'vi', KO: 'ko', JA: 'ja' };
+// The field in the page's own language, or undefined (EN, RU, UK, absent).
+export const ownField = (obj, field, lang) => (FEED_SUFFIX[lang] ? obj[`${field}_${FEED_SUFFIX[lang]}`] : undefined);
+
 // The first of these that is a non-empty STRING. A feed field of another
 // type (an object where a title should be) is skipped: rendered, it threw
 // React error #31 and blanked every page, since the bar reads the events feed
@@ -137,26 +142,44 @@ const text = (...vals) => vals.find((v) => typeof v === 'string' && v) || '';
 
 export function pickTitle(ev, lang) {
   if (!ev) return '';
-  return text(lang === 'VN' ? ev.title_vi : ev.title_en, ev.title_en, ev.title_vi);
+  return text(ownField(ev, 'title', lang), ev.title_en, ev.title_vi);
 }
 
 export function pickDescription(ev, lang) {
   if (!ev) return '';
-  return text(lang === 'VN' ? ev.description_vi : ev.description_en, ev.description_en, ev.description_vi);
+  return text(ownField(ev, 'description', lang), ev.description_en, ev.description_vi);
 }
 
 // Name + qualifier split (feed additive fields qualifier_en/_vi, hub mig 0054):
-// the type line under the name. Same fallback as the hub's renderers: VN reads
-// the VI field and borrows EN when it's missing; every other language reads EN
-// only. Empty = the name renders alone, exactly as before the field existed.
+// the type line under the name. Same fallback as the hub's renderers: VN, KO
+// and JA read their own field and borrow EN when it's missing; every other
+// language reads EN only. Empty = the name renders alone, exactly as before the field existed.
 export function pickQualifier(ev, lang) {
   if (!ev) return '';
-  return lang === 'VN' ? text(ev.qualifier_vi, ev.qualifier_en) : text(ev.qualifier_en);
+  return text(ownField(ev, 'qualifier', lang), ev.qualifier_en);
 }
 
+// The rooms in Korean and Japanese, for a feed that doesn't name them itself.
+// The webapp's own words (its src/lib/event-day.ts, ROOM_I18N), keyed by the
+// feed's location code: a new room falls back to its English name.
+export const ROOM_NAMES = {
+  '1L': { KO: '1층 라운지', JA: '1階ラウンジ' },
+  '2L': { KO: '2층 라운지', JA: '2階ラウンジ' },
+  '2E': { KO: '2층 이벤트 공간', JA: '2階イベントスペース' },
+  '3P': { KO: '3층 테라스', JA: '3階テラス' },
+  'Entire Space': { KO: '전체 공간', JA: '全館' },
+};
+
+// The room as the feed writes it, venue first ("Reality, 2nd Floor Lounge");
+// a name from ROOM_NAMES keeps that "Reality, " so every reader of this treats
+// all languages alike (some strip it).
 export function pickLocName(loc, lang) {
   if (!loc) return '';
-  return text(lang === 'VN' ? loc.name_vi : loc.name_en, loc.name_en, loc.name_vi);
+  const own = text(ownField(loc, 'name', lang));
+  if (own) return own;
+  const room = ROOM_NAMES[loc.code] && ROOM_NAMES[loc.code][lang];
+  if (room) return `${(/^Reality,\s*/i.exec(text(loc.name_en)) || [''])[0]}${room}`;
+  return text(loc.name_en, loc.name_vi);
 }
 
 // needsRsvp(ev) — a LIMITED-SPOT event (feed additive field `rsvpCapacity`,

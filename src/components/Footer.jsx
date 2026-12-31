@@ -4,6 +4,7 @@ import { Icons } from './Icons';
 import Logo from './Logo';
 import InkMotionMark from './InkMotionMark';
 import { URLS, STR } from '../data/translations';
+import { langByCode } from '../data/languages';
 import { LX_PATHS } from '../data/guides/language-exchange';
 import { COPY as LX_COPY } from '../data/guides/language-exchange-copy';
 
@@ -31,7 +32,7 @@ export default function Footer({ lang }) {
             {(() => {
               const code = LX_PATHS[lang] ? lang : 'EN';
               return (
-                <Link to={LX_PATHS[code]} hrefLang={code === 'VN' ? 'vi' : 'en'} className="underline underline-offset-4">
+                <Link to={LX_PATHS[code]} hrefLang={langByCode(code).iso} className="underline underline-offset-4">
                   {code === lang ? LX_COPY[code].footer : F.lxGuide || LX_COPY.EN.footer}
                 </Link>
               );

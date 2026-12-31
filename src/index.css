@@ -1014,6 +1014,7 @@ html:not([data-theme="dark"]) .b-act.band-live.band-live .btn-secondary { backgr
 .ev-dlg-series a:hover { text-decoration-thickness: 2px; }
 .ev-dlg-series-go { font-family: var(--mont); font-weight: 700; font-size: 16px; color: var(--ticket-dim); }
 .ev-dlg-story { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ev-dlg-lang { margin: 0 0 8px; font-family: var(--grotesk); font-weight: 600; font-size: 14px; line-height: 1.45; color: var(--ticket-fg); }
 .ev-dlg-desc {
   margin: 0; font-family: var(--grotesk); font-size: 15px; line-height: 1.6; color: var(--ticket-fg);
   white-space: pre-wrap;

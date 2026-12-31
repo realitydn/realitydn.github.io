@@ -353,15 +353,13 @@ export function cfStr(lang = 'EN') {
 // the event overlay's ruled rows.
 //
 // CATEGORY NAMES are Donald's six groups (6.10.26 — pluses, never
-// ampersands), EN + VI; KO + JA follow the webapp's own (31.12.26). A language
-// without its own name falls back to ENGLISH, per key — so RU/UK read the EN
-// names until they get theirs here (TICKET_STR.RU = { cat: { arts: '…' } } — missing keys still fall back).
+// ampersands), EN + VI; the other four follow the webapp's own (31.12.26). A
+// language without its own name falls back to ENGLISH, per key.
 // `other` (uncategorised) has no name: the bar/meta line just omits it.
 // The names can be long ("WELLNESS + GROWTH"): bars and meta lines
 // WRAP, never truncate (index.css .tkt-top).
 //
-// WHEN / WHERE: the site had no standalone label for either in any language,
-// so EN + VI + KO + JA, EN elsewhere. ENTRY reuses the site's existing six-language
+// WHEN / WHERE: in all six here. ENTRY reuses the site's existing six-language
 // "Entry: {cost}" line (CF_STR.entry), minus its cost slot.
 // VI written 6.10.26 (Donald: "You're pretty good at Vietnamese, do it").
 const TICKET_STR = {
@@ -389,6 +387,30 @@ const TICKET_STR = {
     },
     when: 'Thời gian',
     where: 'Địa điểm',
+  },
+  RU: {
+    cat: {
+      social: 'Игры + общение',
+      arts: 'Искусство, кино, музыка',
+      language: 'Разговорные встречи',
+      wellness: 'Здоровье + развитие',
+      tech: 'Технологии + бизнес',
+      deal: 'Напитки + акции',
+    },
+    when: 'Когда',
+    where: 'Где',
+  },
+  UK: {
+    cat: {
+      social: 'Ігри + спілкування',
+      arts: 'Мистецтво, кіно, музика',
+      language: 'Розмовні зустрічі',
+      wellness: "Здоров'я + розвиток",
+      tech: 'Технології + бізнес',
+      deal: 'Напої + акції',
+    },
+    when: 'Коли',
+    where: 'Де',
   },
   KO: {
     cat: {
@@ -427,6 +449,50 @@ export function ticketLabel(key, lang = 'EN') {
   if (key === 'entry') return cfStr(lang).entry.replace(/\s*[:：]?\s*\{cost\}\s*$/, '');
   const own = TICKET_STR[lang];
   return (own && own[key]) || TICKET_STR.EN[key] || key;
+}
+
+// ── The language an event is held in (31.12.26) ─────────────────────────────
+// The feed's `primary_language`: a code ("en", "vi", "ru" …), or null for a
+// mixed night such as TA + TÂY. Null, missing or unknown: no line.
+// Every page but the English one always shows the line, its own language
+// included; the English page only when the event is not in English.
+// The webapp prints the same sentences: change both together.
+const HELD_IN = {
+  EN: ['The primary language of this event is {language}.',
+    { en: 'English', vi: 'Vietnamese', ru: 'Russian', uk: 'Ukrainian', ko: 'Korean', ja: 'Japanese' }],
+  VN: ['Ngôn ngữ chính của sự kiện này là {language}.',
+    { en: 'tiếng Anh', vi: 'tiếng Việt', ru: 'tiếng Nga', uk: 'tiếng Ukraina', ko: 'tiếng Hàn', ja: 'tiếng Nhật' }],
+  RU: ['Основной язык этого события — {language}.',
+    { en: 'английский', vi: 'вьетнамский', ru: 'русский', uk: 'украинский', ko: 'корейский', ja: 'японский' }],
+  UK: ['Основна мова цієї події — {language}.',
+    { en: 'англійська', vi: "в'єтнамська", ru: 'російська', uk: 'українська', ko: 'корейська', ja: 'японська' }],
+  KO: ['이 이벤트는 주로 {language}로 진행돼요.',
+    { en: '영어', vi: '베트남어', ru: '러시아어', uk: '우크라이나어', ko: '한국어', ja: '일본어' }],
+  JA: ['このイベントの主な言語は{language}です。',
+    { en: '英語', vi: 'ベトナム語', ru: 'ロシア語', uk: 'ウクライナ語', ko: '韓国語', ja: '日本語' }],
+};
+
+// Any other language ("fr"), named by the browser in the page's language. Its
+// Vietnamese names open with a capital ("Tiếng Pháp"), wrong mid-sentence.
+function otherLanguage(code, lang) {
+  try {
+    const iso = lang === 'VN' ? 'vi' : lang.toLowerCase();
+    const name = new Intl.DisplayNames([iso], { type: 'language', fallback: 'none' }).of(code) || '';
+    return lang === 'VN' ? name.replace(/^Tiếng/, 'tiếng') : name;
+  } catch {
+    return '';
+  }
+}
+
+export function primaryLanguageNote(ev, lang = 'EN') {
+  const raw = ev && ev.primary_language;
+  if (typeof raw !== 'string') return '';
+  const code = raw.trim().toLowerCase().split(/[-_]/)[0];
+  const page = HELD_IN[lang] ? lang : 'EN';
+  if (!code || (page === 'EN' && code === 'en')) return '';
+  const [line, names] = HELD_IN[page];
+  const name = Object.hasOwn(names, code) ? names[code] : otherLanguage(code, page);
+  return name ? line.replace('{language}', name) : '';
 }
 
 // ── Price: the app's Cost field + Donation-based box ────────────────────────

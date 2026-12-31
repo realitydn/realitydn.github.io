@@ -11,7 +11,7 @@ import {
   fmtTime,
   needsRsvp,
 } from '../data/feed-helpers';
-import { fmtDayDate, fmtDM, catLabel, ticketLabel, costLabel, cfStr, weekdayName, weeklyIds } from '../data/cal-feed';
+import { fmtDayDate, fmtDM, catLabel, ticketLabel, costLabel, primaryLanguageNote, cfStr, weekdayName, weeklyIds } from '../data/cal-feed';
 import { categoryOf } from '../data/event-category';
 import { seriesNext, alsoComingUp, seriesLinks } from '../data/overlay-related';
 import { LogoBox } from './Ticket';
@@ -220,6 +220,7 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
   const title = pickTitle(ev, lang) || C.fallbackTitle;
   const qualifier = pickQualifier(ev, lang);
   const desc = pickDescription(ev, lang);
+  const heldIn = primaryLanguageNote(ev, lang);
   const loc = pickLocName(ev.location, lang);
   const poster = pickPoster(ev.posters);
   const cat = categoryOf(ev);
@@ -329,11 +330,16 @@ export default function EventOverlay({ event, lang = 'EN', onClose }) {
                 under the facts, not a section of its own. */}
             {series && <SeriesRow links={series} lang={lang} />}
 
-            {desc && (
+            {(desc || heldIn) && (
               <div className="ev-dlg-story">
-                <p ref={descRef} className={`ev-dlg-desc${expanded ? ' is-open' : ''}`}>
-                  {desc}
-                </p>
+                {/* Which language it's held in: above the story, so the fold
+                    never hides it. */}
+                {heldIn && <p className="ev-dlg-lang">{heldIn}</p>}
+                {desc && (
+                  <p ref={descRef} className={`ev-dlg-desc${expanded ? ' is-open' : ''}`}>
+                    {desc}
+                  </p>
+                )}
                 {(clamped || expanded) && (
                   <button type="button" className="ev-dlg-more" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
                     {expanded ? CF.readLess : CF.readMore}

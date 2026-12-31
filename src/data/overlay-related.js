@@ -28,7 +28,7 @@ const httpUrl = (v) => {
 };
 
 // The series' name. The feed's own series title when it sends one (read
-// defensively: seriesTitle_en/_vi/_ko/_ja or seriesTitle); until then, the title its
+// defensively: seriesTitle_en/_vi/_ru/_uk/_ko/_ja or seriesTitle); until then, the title its
 // dates carry most often — a themed date ("Ho Ho Ho-Ke! - Christmas Karaoke")
 // is outvoted by the routine ones ("Karaoke!"). A tie goes to the later date.
 function seriesName(events, ev, lang) {

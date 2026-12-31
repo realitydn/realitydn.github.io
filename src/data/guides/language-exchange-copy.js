@@ -15,7 +15,7 @@
 import KO from './language-exchange-ko.js';
 import JA from './language-exchange-ja.js';
 import { dmy } from '../dates.js';
-import { fmtDayDate } from '../cal-feed.js';
+import { fmtDayDate, priceIn } from '../cal-feed.js';
 
 export { dmy };
 
@@ -64,7 +64,7 @@ export function timeText(row, lang) {
 
 export function priceText(row, lang) {
   const { kind, text } = row.price;
-  if (OWN[lang]) return OWN[lang].price[kind] || text;
+  if (OWN[lang]) return OWN[lang].price[kind] || priceIn(text, lang);
   if (kind === 'free') return lang === 'VN' ? 'Miễn phí' : 'Free';
   if (kind === 'donation') return lang === 'VN' ? 'Đóng góp tuỳ tâm' : 'Donation-based';
   return text;

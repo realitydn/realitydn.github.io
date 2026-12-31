@@ -1419,6 +1419,18 @@ for (const code of ['VN', 'RU', 'UK', 'KO', 'JA']) {
   const fv = FR.fundraisersView({ fundraisers: [{ title: 'T', title_ko: '제목', summary: 's', summary_ja: { a: 1 }, heldOn: '2026-11-01', amountVnd: 5 }] });
   eq('ko/ja: a fundraiser from the feed', [FR.rowText(fv.rows[0], 'title', 'KO'), FR.rowText(fv.rows[0], 'title', 'JA'), FR.rowText(fv.rows[0], 'summary', 'JA')].join(), '제목,T,s');
 
+  // prices: "50k" written out in RU, UK, KO and JA (the webapp's priceIn)
+  {
+    const six = (cost) => ['EN', 'VN', 'RU', 'UK', 'KO', 'JA'].map((l) => costLabel({ cost }, l)).join(' | ');
+    eq('price: 50k', six('50k'), '50k | 50k | 50\u00a0000\u00a0донгов | 50\u00a0000\u00a0донгів | 50,000동 | 50,000ドン');
+    eq('price: 120k', six(' 120K '), '120K | 120K | 120\u00a0000\u00a0донгов | 120\u00a0000\u00a0донгів | 120,000동 | 120,000ドン');
+    eq('price: a million', costLabel({ cost: '1500k' }, 'KO'), '1,500,000동');
+    eq('price: donation-based', six('Donation-based'), 'Donation-based | Ủng hộ tùy tâm | На донатах | За донати | 기부제 | ドネーション制');
+    eq('price: inside a note', costLabel({ cost: '50k at the door, 40k early' }, 'JA'), '50,000ドン at the door, 40,000ドン early');
+    for (const c of ['One drink', '1.6 tr', '50.000đ', '50kg', '2,50k', 'Pay what you like']) eq(`price: ${c} as typed`, six(c), Array(6).fill(c).join(' | '));
+    eq('price: the guide says it the same', ['EN', 'VN', 'KO', 'JA'].map((l) => CP.priceText({ price: { kind: 'entry', text: '50k' } }, l)).join(' | '), '50k | 50k | 50,000동 | 50,000ドン');
+  }
+
   // dates: month first in KO and JA, day first everywhere else
   const six6 = (f) => ['EN', 'VN', 'RU', 'UK', 'KO', 'JA'].map(f).join(' | ');
   const NIGHT = '2027-01-08T20:30:00+07:00';

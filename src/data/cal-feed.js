@@ -529,7 +529,7 @@ export function isDonationCost(cost) {
 // priceKind(ev) → 'free' | 'donation' | 'donation-note' | 'entry' | 'fee'
 //   donation      — the box's exact value: print the language's own word
 //   donation-note — a donation note in its own words: print it as typed
-//   entry         — a price ("50k"): print it as typed
+//   entry         — a price ("50k"): print it with priceIn
 //   fee           — `fee` tag, no price typed: "Entry fee", never "Free"
 export function priceKind(ev) {
   const c = String((ev && ev.cost) || '').trim();
@@ -543,6 +543,28 @@ export function priceKind(ev) {
   return 'free';
 }
 
+// "50k" is how Đà Nẵng writes a price. A visitor reading Russian, Ukrainian,
+// Korean or Japanese doesn't know it, nor the currency it leaves out, so those
+// pages say the whole amount (1.1.27). The webapp's rule and words: keep in
+// step with priceIn in its src/lib/event-cost.ts.
+const DONG = {
+  RU: { word: '\u00a0донгов', group: '\u00a0' },
+  UK: { word: '\u00a0донгів', group: '\u00a0' },
+  KO: { word: '동', group: ',' },
+  JA: { word: 'ドン', group: ',' },
+};
+
+// priceIn('50k', lang) → '50k' (EN, VN) · '50 000 донгов' · '50 000 донгів' ·
+// '50,000동' · '50,000ドン'. Only a "<number>k" changes; every other word of
+// the note stays as typed.
+export function priceIn(cost, lang = 'EN') {
+  const c = String(cost ?? '').trim();
+  const u = Object.hasOwn(DONG, lang) ? DONG[lang] : null;
+  if (!u) return c;
+  return c.replace(/(?<![\d.,])(\d{1,4})\s?k(?![\p{L}\d])/giu, (_, n) =>
+    `${String(Number(n) * 1000).replace(/\B(?=(\d{3})+$)/g, u.group)}${u.word}`);
+}
+
 // costLabel(ev, lang) — the badge text: the price when the event has one, the
 // language's donation word for the app's Donation-based box, "Entry fee" for
 // a fee with no price, and "Free" only when free (cost null, no fee/donation
@@ -552,5 +574,5 @@ export function costLabel(ev, lang = 'EN') {
   if (kind === 'donation') return cfStr(lang).donation;
   if (kind === 'fee') return cfStr(lang).entryFee;
   if (kind === 'free') return cfStr(lang).free;
-  return String(ev.cost).trim();
+  return priceIn(ev.cost, lang);
 }

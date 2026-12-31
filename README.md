@@ -329,6 +329,9 @@ stays as it is.
   first (`1월 8일 (금)`, `1月8日（金）`, `1/8` where it's tight). Every shown date
   is written by `src/data/dates.js`; pass it the page's language.
   `KeepDates` keeps a date in a sentence on one line.
+- **Prices**: the feed's "50k" is written out on the Russian, Ukrainian, Korean
+  and Japanese pages (`50,000동`): `priceIn` in `src/data/cal-feed.js`, the
+  webapp's own rule. The menu keeps its thousands and its note.
 - **The language an event is held in**: the feed's `primary_language` prints
   one line above the story in the event pop-up (`primaryLanguageNote` in
   `src/data/cal-feed.js`). Null or missing: no line. The English page shows it
